@@ -1,8 +1,17 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from backend.services_v2.providers.base import Provider
+from backend.services_v2.providers.alldebrid_client import (
+    AllDebridApiError,
+    AllDebridClient,
+    _safe_api_message,
+)
+
+logger = logging.getLogger(__name__)
+
 
 class AllDebridProvider(Provider):
     provider_name = "alldebrid"
@@ -17,15 +26,23 @@ class AllDebridProvider(Provider):
         raw = self.client.add_magnet(magnet)
         data = raw.get("data") or {}
         magnets = data.get("magnets") or []
-        magnet_info = self._extract_first_upload_item(magnets, item_name="magnet")
-        return {"id": magnet_info.get("id")}
+        magnet_info = self._extract_first_upload_item(
+            magnets,
+            item_name="magnet",
+            endpoint="/v4/magnet/upload",
+        )
+        return self._upload_result(magnet_info)
 
     def add_torrent_file(self, path: str) -> dict[str, Any]:
         raw = self.client.add_torrent_file(path)
         data = raw.get("data") or {}
         files = data.get("files") or []
-        file_info = self._extract_first_upload_item(files, item_name="torrent file")
-        return {"id": file_info.get("id")}
+        file_info = self._extract_first_upload_item(
+            files,
+            item_name="torrent file",
+            endpoint="/v4/magnet/upload/file",
+        )
+        return self._upload_result(file_info)
 
     def get_torrent_info(self, torrent_id: str) -> dict[str, Any]:
         raw = self.client.get_torrent_info(torrent_id)
@@ -141,18 +158,42 @@ class AllDebridProvider(Provider):
         return flattened
 
     @staticmethod
-    def _extract_first_upload_item(items: Any, *, item_name: str) -> dict[str, Any]:
+    def _extract_first_upload_item(
+        items: Any,
+        *,
+        item_name: str,
+        endpoint: str = "unknown",
+    ) -> dict[str, Any]:
         if not isinstance(items, list) or not items:
+            logger.warning(
+                "Unexpected AllDebrid upload response: endpoint=%s item=%s reason=missing_list",
+                endpoint,
+                item_name,
+            )
             raise AllDebridApiError(f"Unexpected AllDebrid {item_name} upload response")
 
         first_item = items[0]
         if not isinstance(first_item, dict):
+            logger.warning(
+                "Unexpected AllDebrid upload response: endpoint=%s item=%s reason=invalid_item",
+                endpoint,
+                item_name,
+            )
             raise AllDebridApiError(f"Unexpected AllDebrid {item_name} upload item format")
 
         error_payload = first_item.get("error")
         if isinstance(error_payload, dict):
             code = error_payload.get("code")
-            message = error_payload.get("message") or error_payload.get("details") or "unknown"
+            message = _safe_api_message(
+                error_payload.get("message") or error_payload.get("details") or "unknown"
+            )
+            logger.warning(
+                "AllDebrid item error: endpoint=%s item=%s code=%s message=%s",
+                endpoint,
+                item_name,
+                code or "unknown",
+                message,
+            )
             raise AllDebridApiError(f"AllDebrid API error: code={code} message={message}")
 
         item_id = first_item.get("id")
@@ -160,6 +201,15 @@ class AllDebridProvider(Provider):
             raise AllDebridApiError(f"AllDebrid {item_name} upload returned no id")
 
         return first_item
+
+    @staticmethod
+    def _upload_result(item: dict[str, Any]) -> dict[str, Any]:
+        """Keep documented upload metadata while preserving the existing id contract."""
+        return {
+            key: item.get(key)
+            for key in ("id", "hash", "name", "ready", "size")
+            if key in item
+        }
 
     @staticmethod
     def _map_status(status_code: Any) -> str:

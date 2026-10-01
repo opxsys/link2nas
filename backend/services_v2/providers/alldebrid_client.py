@@ -2,8 +2,28 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, Optional
+import logging
+import re
 
 import requests
+
+
+logger = logging.getLogger(__name__)
+
+_URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+_SECRET_VALUE_RE = re.compile(
+    r"(?i)\b(apikey|api_key|token|passkey|authorization|cookie)(\s*[:=]\s*)([^\s,;]+)"
+)
+_BEARER_RE = re.compile(r"(?i)\bbearer\s+[^\s,;]+")
+
+
+def _safe_api_message(value: object) -> str:
+    """Keep useful provider text while redacting common secret-bearing forms."""
+    text = " ".join(str(value or "").split())
+    text = _BEARER_RE.sub("Bearer <redacted>", text)
+    text = _SECRET_VALUE_RE.sub(r"\1\2<redacted>", text)
+    text = _URL_RE.sub("<url>", text)
+    return text[:500]
 
 
 class AllDebridClientError(Exception):
@@ -107,6 +127,7 @@ class AllDebridClient:
         message: Optional[str],
         *,
         status_code: Optional[int] = None,
+        endpoint: str = "unknown",
     ) -> None:
         code_value = str(code or "").strip().upper() or None
         message_value = str(message or "").strip() or None
@@ -120,10 +141,20 @@ class AllDebridClient:
             else:
                 message_value = "AllDebrid API error"
 
+        message_value = _safe_api_message(message_value)
+
         rendered = (
             f"AllDebrid API error: code={code_value} message={message_value}"
             if code_value
             else f"AllDebrid API error: message={message_value}"
+        )
+
+        logger.warning(
+            "AllDebrid API error: endpoint=%s status=%s code=%s message=%s",
+            endpoint,
+            status_code if status_code is not None else "unknown",
+            code_value or "unknown",
+            message_value,
         )
 
         if status_code in {401, 403, 429} or code_value in _AUTH_ERROR_CODES:
@@ -131,11 +162,24 @@ class AllDebridClient:
 
         raise AllDebridApiError(rendered)
 
-    def _handle_response(self, response: requests.Response, *, context: Optional[str] = None) -> Any:
+    def _handle_response(
+        self,
+        response: requests.Response,
+        *,
+        context: Optional[str] = None,
+        endpoint: str = "unknown",
+    ) -> Any:
+        content_type = response.headers.get("Content-Type", "")
+        logger.info(
+            "AllDebrid response: endpoint=%s status=%s content_type=%s context=%s",
+            endpoint,
+            response.status_code,
+            content_type or "unknown",
+            context or "default",
+        )
         try:
             payload = response.json()
         except ValueError as exc:
-            content_type = response.headers.get("Content-Type", "")
             body_preview = response.text[:300].replace("\n", " ").replace("\r", " ").strip()
 
             # AllDebrid sometimes returns HTTP 500 + empty body for fake/invalid torrent upload.
@@ -151,7 +195,7 @@ class AllDebridClient:
             raise AllDebridApiError(
                 f"Invalid JSON response from AllDebrid: HTTP {response.status_code}, "
                 f"content_type={content_type or 'unknown'}, "
-                f"body={body_preview or '<empty>'}"
+                f"body={'<non-empty redacted>' if body_preview else '<empty>'}"
             ) from exc
 
         if response.status_code >= 400:
@@ -162,7 +206,12 @@ class AllDebridClient:
                 if isinstance(error_payload, dict):
                     code = error_payload.get("code")
                     message = error_payload.get("message") or error_payload.get("details")
-            self._raise_api_error(code, message, status_code=response.status_code)
+            self._raise_api_error(
+                code,
+                message,
+                status_code=response.status_code,
+                endpoint=endpoint,
+            )
 
         if isinstance(payload, dict) and payload.get("status") == "error":
             error_payload = payload.get("error") or {}
@@ -172,7 +221,22 @@ class AllDebridClient:
             else:
                 code = None
                 message = str(error_payload or "").strip() or None
-            self._raise_api_error(code, message)
+            self._raise_api_error(code, message, endpoint=endpoint)
+
+        if not isinstance(payload, dict) or payload.get("status") != "success":
+            status_value = payload.get("status") if isinstance(payload, dict) else None
+            logger.warning(
+                "Unexpected AllDebrid response: endpoint=%s status=%s "
+                "response_status=%s response_type=%s",
+                endpoint,
+                response.status_code,
+                _safe_api_message(status_value) or "missing",
+                type(payload).__name__,
+            )
+            raise AllDebridApiError(
+                f"Unexpected AllDebrid response format: HTTP {response.status_code}, "
+                f"status={_safe_api_message(status_value) or 'missing'}"
+            )
 
         return payload
 
@@ -186,11 +250,21 @@ class AllDebridClient:
                 timeout=self.timeout,
             )
         except requests.Timeout as exc:
+            logger.exception(
+                "AllDebrid request exception: method=GET endpoint=%s exception_type=%s",
+                path,
+                type(exc).__name__,
+            )
             raise AllDebridClientError(f"AllDebrid timeout: {exc}") from exc
         except requests.RequestException as exc:
+            logger.exception(
+                "AllDebrid request exception: method=GET endpoint=%s exception_type=%s",
+                path,
+                type(exc).__name__,
+            )
             raise AllDebridClientError(f"HTTP GET failed: {exc}") from exc
 
-        return self._handle_response(response, context=context)
+        return self._handle_response(response, context=context, endpoint=path)
 
     def _post(
         self,
@@ -202,6 +276,14 @@ class AllDebridClient:
         context: Optional[str] = None,
     ) -> Any:
         url = self._build_url(path)
+        payload_kind = "multipart/form-data" if files else "json" if json is not None else "form"
+        field_names = sorted((files or data or {}).keys())
+        logger.info(
+            "AllDebrid request: method=POST endpoint=%s payload=%s fields=%s",
+            path,
+            payload_kind,
+            ",".join(field_names) or "none",
+        )
         try:
             response = self.session.post(
                 url,
@@ -212,11 +294,21 @@ class AllDebridClient:
                 timeout=self.timeout,
             )
         except requests.Timeout as exc:
+            logger.exception(
+                "AllDebrid request exception: method=POST endpoint=%s exception_type=%s",
+                path,
+                type(exc).__name__,
+            )
             raise AllDebridClientError(f"AllDebrid timeout: {exc}") from exc
         except requests.RequestException as exc:
+            logger.exception(
+                "AllDebrid request exception: method=POST endpoint=%s exception_type=%s",
+                path,
+                type(exc).__name__,
+            )
             raise AllDebridClientError(f"HTTP POST failed: {exc}") from exc
 
-        return self._handle_response(response, context=context)
+        return self._handle_response(response, context=context, endpoint=path)
 
     def get_user(self) -> Dict[str, Any]:
         data = self._get("/v4.1/user")
@@ -242,8 +334,19 @@ class AllDebridClient:
             raise AllDebridClientError(f"torrent file not found: {torrent_path}")
         if not torrent_path.is_file():
             raise AllDebridClientError(f"torrent path is not a file: {torrent_path}")
+        file_size = torrent_path.stat().st_size
+        if file_size <= 0:
+            raise AllDebridClientError("torrent file is empty")
+
+        logger.info(
+            "AllDebrid torrent upload prepared: endpoint=/v4/magnet/upload/file "
+            "source_type=torrent_file bytes=%s multipart_field=files[] "
+            "part_content_type=application/x-bittorrent",
+            file_size,
+        )
 
         with torrent_path.open("rb") as file_handle:
+            file_handle.seek(0)
             data = self._post(
                 "/v4/magnet/upload/file",
                 files={

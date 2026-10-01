@@ -274,11 +274,19 @@ def _make_cache_with_result(
     return cache, safe[0]["result_id"]
 
 
-def _mock_http_ok(content: bytes = _VALID_TORRENT):
+def _mock_http_ok(
+    content: bytes = _VALID_TORRENT,
+    *,
+    content_type: str | None = "application/x-bittorrent",
+    history: list | None = None,
+):
     """Return a mock requests.get that returns `content` with status 200."""
     mock_resp = MagicMock()
     mock_resp.status_code = 200
     mock_resp.content = content
+    mock_resp.headers = {"Content-Type": content_type} if content_type else {}
+    mock_resp.history = history or []
+    mock_resp.url = "https://indexer.example.com/final-download"
     mock_get = MagicMock(return_value=mock_resp)
     return mock_get
 
@@ -287,7 +295,20 @@ def _mock_http_status(status_code: int):
     mock_resp = MagicMock()
     mock_resp.status_code = status_code
     mock_resp.content = b""
+    mock_resp.headers = {"Content-Type": "text/plain"}
+    mock_resp.history = []
+    mock_resp.url = "https://indexer.example.com/error"
     return MagicMock(return_value=mock_resp)
+
+
+def _mock_http_redirect(status_code: int, location: str):
+    mock_resp = MagicMock()
+    mock_resp.status_code = status_code
+    mock_resp.content = b""
+    mock_resp.headers = {"Location": location}
+    mock_resp.history = []
+    mock_resp.url = _DOWNLOAD_URL
+    return mock_resp
 
 
 # ── Tests: destination resolution ─────────────────────────────────────────────
@@ -384,6 +405,16 @@ class TestDownloadUrlPath(unittest.TestCase):
         # create_job should NOT have been called (last_create_kwargs stays empty)
         self.assertEqual(svc.last_create_kwargs, {})
 
+    def test_direct_torrent_response_disables_automatic_redirects(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        mock_get = _mock_http_ok()
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 201)
+        self.assertFalse(mock_get.call_args.kwargs["allow_redirects"])
+
     def test_download_url_never_passed_to_provider(self):
         """The Prowlarr download_url must never appear in the job service call."""
         cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
@@ -399,6 +430,20 @@ class TestDownloadUrlPath(unittest.TestCase):
         self.assertNotIn("HIDDEN", kwargs_str)
         self.assertNotIn("apikey", kwargs_str)
         self.assertNotIn(_DOWNLOAD_URL, kwargs_str)
+
+    def test_download_diagnostics_never_log_url_secrets(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with self.assertLogs("backend.routes_v2.prowlarr_search", level="INFO") as captured, \
+             app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", _mock_http_ok()):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 201)
+        rendered = "\n".join(captured.output)
+        self.assertIn("origin=https://indexer.example.com", rendered)
+        self.assertNotIn("SECRETTOKEN", rendered)
+        self.assertNotIn("HIDDEN", rendered)
+        self.assertNotIn("apikey=", rendered)
 
     def test_download_url_404_returns_502(self):
         cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
@@ -418,6 +463,162 @@ class TestDownloadUrlPath(unittest.TestCase):
         self.assertEqual(r.status_code, 502)
         self.assertEqual(r.get_json().get("code"), "PROWLARR_DOWNLOAD_FAILED")
 
+    def test_download_url_403_returns_502(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", _mock_http_status(403)):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 502)
+        self.assertEqual(r.get_json().get("code"), "PROWLARR_DOWNLOAD_FAILED")
+        self.assertIn("403", r.get_json().get("error", ""))
+
+    def test_download_url_301_magnet_redirect_creates_magnet_job(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        svc = FakeJobService()
+        app = _make_app(cache=cache, job_service=svc)
+        mock_get = MagicMock(return_value=_mock_http_redirect(301, _MAGNET))
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.get_json()["source_type"], "magnet")
+        self.assertEqual(svc.last_create_kwargs["source_type"], "magnet")
+        self.assertEqual(svc.last_create_kwargs["source_value"], _MAGNET)
+        self.assertEqual(svc.last_torrent_kwargs, {})
+        self.assertEqual(mock_get.call_count, 1)
+        self.assertFalse(mock_get.call_args.kwargs["allow_redirects"])
+
+    def test_download_url_302_magnet_redirect_creates_magnet_job(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        svc = FakeJobService()
+        app = _make_app(cache=cache, job_service=svc)
+        mock_get = MagicMock(return_value=_mock_http_redirect(302, _MAGNET))
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(svc.last_create_kwargs["source_type"], "magnet")
+        self.assertEqual(svc.last_create_kwargs["source_value"], _MAGNET)
+        self.assertEqual(mock_get.call_count, 1)
+
+    def test_download_url_307_and_308_https_redirects_fetch_torrent(self):
+        for status_code in (307, 308):
+            with self.subTest(status_code=status_code):
+                target = "https://cdn.example.net/file.torrent?token=REDIRECTSECRET"
+                mock_get = MagicMock(side_effect=[
+                    _mock_http_redirect(status_code, target),
+                    _mock_http_ok().return_value,
+                ])
+                cache, result_id = _make_cache_with_result(
+                    magnet_url=None,
+                    download_url=_DOWNLOAD_URL,
+                    guid=f"redirect-{status_code}",
+                )
+                svc = FakeJobService()
+                app = _make_app(cache=cache, job_service=svc)
+                with app.test_client() as c, patch(
+                    "backend.routes_v2.prowlarr_search.requests.get", mock_get
+                ):
+                    r = _post_jobs(c, {"result_id": result_id})
+
+                self.assertEqual(r.status_code, 201)
+                self.assertIn("uploaded_path", svc.last_torrent_kwargs)
+                self.assertEqual(mock_get.call_count, 2)
+                self.assertEqual(mock_get.call_args_list[0].args[0], _DOWNLOAD_URL)
+                self.assertEqual(mock_get.call_args_list[1].args[0], target)
+                for call in mock_get.call_args_list:
+                    self.assertFalse(call.kwargs["allow_redirects"])
+                    self.assertNotIn("headers", call.kwargs)
+                    self.assertNotIn("cookies", call.kwargs)
+
+    def test_download_url_follows_multiple_http_redirects(self):
+        first_target = "https://proxy.example.net/next?ticket=FIRSTSECRET"
+        second_target = "https://cdn.example.net/file.torrent?token=SECONDSECRET"
+        mock_get = MagicMock(side_effect=[
+            _mock_http_redirect(302, first_target),
+            _mock_http_redirect(307, second_target),
+            _mock_http_ok().return_value,
+        ])
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with self.assertLogs("backend.routes_v2.prowlarr_search", level="INFO") as captured, \
+             app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(mock_get.call_count, 3)
+        self.assertEqual(
+            [call.args[0] for call in mock_get.call_args_list],
+            [_DOWNLOAD_URL, first_target, second_target],
+        )
+        rendered = "\n".join(captured.output)
+        for secret in ("SECRETTOKEN", "HIDDEN", "FIRSTSECRET", "SECONDSECRET", "apikey="):
+            self.assertNotIn(secret, rendered)
+
+    def test_download_url_redirect_limit_is_enforced(self):
+        redirects = [
+            _mock_http_redirect(302, f"https://proxy.example.net/hop/{index}")
+            for index in range(6)
+        ]
+        mock_get = MagicMock(side_effect=redirects)
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+
+        self.assertEqual(r.status_code, 502)
+        self.assertEqual(r.get_json()["code"], "PROWLARR_TOO_MANY_REDIRECTS")
+        self.assertEqual(mock_get.call_count, 6)
+
+    def test_download_url_unsupported_redirect_scheme_is_rejected_safely(self):
+        target = "ftp://files.example.net/file.torrent?token=REDIRECTSECRET"
+        mock_get = MagicMock(return_value=_mock_http_redirect(302, target))
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with self.assertLogs("backend.routes_v2.prowlarr_search", level="INFO") as captured, \
+             app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+
+        self.assertEqual(r.status_code, 502)
+        self.assertEqual(r.get_json()["code"], "PROWLARR_REDIRECT_UNSUPPORTED")
+        rendered = "\n".join(captured.output) + r.data.decode()
+        self.assertNotIn(target, rendered)
+        self.assertNotIn("REDIRECTSECRET", rendered)
+        self.assertNotIn("SECRETTOKEN", rendered)
+        self.assertNotIn("apikey=", rendered)
+
+    def test_download_url_invalid_magnet_redirect_is_rejected(self):
+        mock_get = MagicMock(return_value=_mock_http_redirect(301, "magnet:deadbeef"))
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 502)
+        self.assertEqual(r.get_json()["code"], "PROWLARR_REDIRECT_INVALID")
+
+    def test_magnet_redirect_and_download_url_secrets_are_not_logged(self):
+        secret_magnet = _MAGNET + "&xs=https%3A%2F%2Fsecret.example%2FTOPSECRETMAGNET"
+        mock_get = MagicMock(return_value=_mock_http_redirect(301, secret_magnet))
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with self.assertLogs("backend.routes_v2.prowlarr_search", level="INFO") as captured, \
+             app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+
+        self.assertEqual(r.status_code, 201)
+        rendered = "\n".join(captured.output)
+        self.assertNotIn(secret_magnet, rendered)
+        self.assertNotIn("TOPSECRETMAGNET", rendered)
+        self.assertNotIn("SECRETTOKEN", rendered)
+        self.assertNotIn("HIDDEN", rendered)
+        self.assertNotIn("apikey=", rendered)
+
     def test_download_url_invalid_content_returns_422(self):
         """Non-torrent content (e.g. HTML) returns PROWLARR_INVALID_TORRENT."""
         cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
@@ -428,6 +629,48 @@ class TestDownloadUrlPath(unittest.TestCase):
             r = _post_jobs(c, {"result_id": result_id})
         self.assertEqual(r.status_code, 422)
         self.assertEqual(r.get_json().get("code"), "PROWLARR_INVALID_TORRENT")
+
+    def test_download_url_html_content_type_rejected_even_with_d_prefix(self):
+        """A login/error page must not pass merely because its first byte is 'd'."""
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        mock_get = _mock_http_ok(b"d<html>authentication required</html>", content_type="text/html")
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", mock_get):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 422)
+        self.assertEqual(r.get_json().get("code"), "PROWLARR_INVALID_TORRENT")
+
+    def test_download_url_empty_torrent_rejected(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with app.test_client() as c, \
+             patch("backend.routes_v2.prowlarr_search.requests.get", _mock_http_ok(b"")):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 422)
+        self.assertEqual(r.get_json().get("code"), "PROWLARR_INVALID_TORRENT")
+
+    def test_octet_stream_torrent_is_accepted(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with app.test_client() as c, \
+             patch(
+                 "backend.routes_v2.prowlarr_search.requests.get",
+                 _mock_http_ok(content_type="application/octet-stream"),
+             ):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 201)
+
+    def test_torrent_without_content_type_is_accepted(self):
+        cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)
+        app = _make_app(cache=cache)
+        with app.test_client() as c, \
+             patch(
+                 "backend.routes_v2.prowlarr_search.requests.get",
+                 _mock_http_ok(content_type=None),
+             ):
+            r = _post_jobs(c, {"result_id": result_id})
+        self.assertEqual(r.status_code, 201)
 
     def test_download_url_timeout_returns_502(self):
         cache, result_id = _make_cache_with_result(magnet_url=None, download_url=_DOWNLOAD_URL)

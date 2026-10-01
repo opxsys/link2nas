@@ -148,7 +148,9 @@ export default function ProwlarrResultList({
                     <div className="flex flex-col items-end gap-1">
                       <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
                         <AlertCircle size={12} aria-hidden="true" />
-                        {t('prowlarrJobNotStarted')}
+                        {errMsg
+                          ? `${t('prowlarrJobNotStarted')}: ${errMsg}`
+                          : t('prowlarrJobNotStarted')}
                       </span>
                       <button type="button" onClick={() => handleViewJob(jobId)}
                         className="text-xs text-muted-foreground hover:underline">
@@ -159,7 +161,7 @@ export default function ProwlarrResultList({
                     <span className="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400"
                       title={errMsg}>
                       <XCircle size={12} aria-hidden="true" />
-                      {t('prowlarrAddJobFailed')}
+                      {errMsg ?? t('prowlarrAddJobFailed')}
                     </span>
                   ) : (
                     <Button size="sm" variant="outline"
