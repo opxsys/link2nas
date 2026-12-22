@@ -5,7 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MagnetResumeGate from '@/components/auth/MagnetResumeGate'
 import Magnet from '@/pages/Magnet'
-import { captureMagnetFromLocation } from '@/lib/magnet'
+import { captureMagnetFromLocation, markAuthDetour } from '@/lib/magnet'
+import { getMagnetAfter, setMagnetAfter } from '@/lib/magnetReturn'
 import { invalidateMe } from '@/lib/useMe'
 import { getMe } from '@/api/me'
 import { createBulkJobs } from '@/api/jobs'
@@ -102,5 +103,72 @@ describe('magnet flow', () => {
     signedInAs('alice')
     renderApp()
     await screen.findByText('No default destination is configured or enabled.')
+  })
+
+  describe('return to the previous page', () => {
+    let back: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+      vi.spyOn(window.history, 'length', 'get').mockReturnValue(3)
+      signedInAs('alice')
+    })
+    afterEach(() => { vi.restoreAllMocks() })
+
+    const item = (extra: object) =>
+      ({ jobs: [{ job: { id: 'job-1', status: 'started' }, reused: false, error: null, ...extra }] }) as never
+
+    it('stays by default', async () => {
+      clickMagnet()
+      renderApp()
+      await screen.findByText(/jobs .*magnet-created/)
+      expect(back).not.toHaveBeenCalled()
+    })
+
+    it('goes back once after a success, and only for the user who chose it', async () => {
+      setMagnetAfter('alice', 'back')
+      expect(getMagnetAfter('bob')).toBe('stay')
+      clickMagnet()
+      renderApp()
+      await screen.findByText('The link was added. Returning to the previous page…')
+      expect(back).toHaveBeenCalledTimes(1)
+      expect(create).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      ['a job that could not start', item({ error: 'nope' })],
+      ['a reused failed job', item({ reused: true, job: { id: 'job-1', status: 'failed' } })],
+    ])('stays for %s', async (_label, answer) => {
+      setMagnetAfter('alice', 'back')
+      create.mockResolvedValue(answer)
+      clickMagnet()
+      renderApp()
+      await screen.findByText(/jobs .*selectedJobId/)
+      expect(back).not.toHaveBeenCalled()
+    })
+
+    it('stays without history, and after a sign-in step', async () => {
+      setMagnetAfter('alice', 'back')
+      vi.spyOn(window.history, 'length', 'get').mockReturnValue(1)
+      clickMagnet()
+      renderApp()
+      await screen.findByText(/jobs .*magnet-created/)
+      cleanup()
+      vi.spyOn(window.history, 'length', 'get').mockReturnValue(3)
+      clickMagnet()
+      markAuthDetour()
+      renderApp()
+      await screen.findByText(/jobs .*magnet-created/)
+      expect(back).not.toHaveBeenCalled()
+    })
+
+    it('stays after a manual confirmation', async () => {
+      setMagnetAfter('alice', 'back')
+      clickMagnet('forged')
+      renderApp()
+      fireEvent.click(await screen.findByRole('button', { name: 'Add and start' }))
+      await screen.findByText(/jobs .*magnet-created/)
+      expect(back).not.toHaveBeenCalled()
+    })
   })
 })

@@ -22,6 +22,8 @@ export interface PendingMagnet {
   submitted: boolean
   /** already shown on the magnet page: no automatic redirect to it anymore */
   presented: boolean
+  /** a sign-in or password step happened: the history no longer leads to the source page */
+  authDetour?: boolean
 }
 
 // ── Validation ─────────────────────────────────────────────────────────────
@@ -128,6 +130,11 @@ export function captureMagnetFromLocation(now = Date.now()): boolean {
   })
   window.history.replaceState(null, '', MAGNET_PATH)
   return true
+}
+
+export function markAuthDetour(): void {
+  const pending = getPendingMagnet()
+  if (pending) savePendingMagnet({ ...pending, authDetour: true })
 }
 
 // ── Identity and activation ────────────────────────────────────────────────

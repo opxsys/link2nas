@@ -4,6 +4,7 @@ import { AlertCircle, Info } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import { useI18n } from '@/i18n'
 import { useJobsState } from './useJobsState'
+import { useMagnetSelection } from './useMagnetSelection'
 import JobsToolbar from './JobsToolbar'
 import JobsTable from './JobsTable'
 import JobDetailsSheet from './JobDetailsSheet'
@@ -12,6 +13,7 @@ import JobDeleteModal from './JobDeleteModal'
 export default function Jobs() {
   const { t } = useI18n()
   const state = useJobsState()
+  useMagnetSelection(state)
   const location = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<string | null>(null)

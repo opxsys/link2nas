@@ -4,7 +4,7 @@ import { ApiError } from '@/api/client'
 import { clearPendingMagnet, savePendingMagnet, type PendingMagnet } from './magnet'
 
 export type SubmitOutcome =
-  | { kind: 'created' | 'reused' | 'job-failed'; jobId: string }
+  | { kind: 'created' | 'reused' | 'job-failed'; jobId: string; inactive?: true }
   /** the server refused the request: nothing was created */
   | { kind: 'rejected'; message: string }
   /** the session expired: the link is kept and resumed after sign-in */
@@ -43,11 +43,15 @@ async function send(pending: PendingMagnet, magnet: string): Promise<SubmitOutco
     clearPendingMagnet()
     const jobId = item.job.id
     if (item.error) return { kind: 'job-failed', jobId }
-    return { kind: item.reused ? 'reused' : 'created', jobId }
+    if (!item.reused) return { kind: 'created', jobId }
+    // An existing failed or cancelled job is not restarted: the user must see it.
+    return ['failed', 'cancelled'].includes(item.job.status)
+      ? { kind: 'reused', jobId, inactive: true }
+      : { kind: 'reused', jobId }
   } catch (err) {
     const status = err instanceof ApiError ? err.status : 0
     if (status === 401) {
-      savePendingMagnet({ ...pending, submitted: false, presented: false })
+      savePendingMagnet({ ...pending, submitted: false, presented: false, authDetour: true })
       return { kind: 'auth' }
     }
     if (REFUSED.has(status)) {

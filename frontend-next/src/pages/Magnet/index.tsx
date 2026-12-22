@@ -38,6 +38,11 @@ export default function Magnet() {
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
             {t('magnetSending')}
           </div>
+        ) : view.kind === 'returning' ? (
+          <>
+            <p role="status" className="mb-4 text-sm text-foreground">{t('magnetReturning')}</p>
+            <Link to="/jobs" className={LINK}>{t('magnetOpenJobs')}</Link>
+          </>
         ) : view.kind === 'confirm' ? (
           <>
             <p className="mb-3 text-sm text-foreground">{t('magnetConfirmText')}</p>

@@ -72,3 +72,5 @@ If a checklist item fails, fix it before continuing the next page refactor.
 - [ ] Click a magnet link: one job, selected on the jobs page.
 - [ ] Click while signed out: the job is created after sign-in.
 - [ ] New Job: multiline bulk submission still works.
+- [ ] "Return to the previous page": returns after success, stays on error and after sign-in.
+- [ ] A second jobs tab refreshes and selects the job without interrupting input.

@@ -21,6 +21,25 @@ your default provider and default destination, then opens the jobs page on that 
 - A confirmation is requested instead of automatic creation when the key does not match, the account
   did not activate the feature on this browser, or the signed-in account changed since the link arrived.
 
+## After a link is added
+
+Settings > Magnet links offers two choices, stored per browser and per account:
+
+- **Stay on Link2NAS** (default): the jobs page opens on the new job.
+- **Return to the previous page**: after a successful automatic submission, the browser goes back.
+
+Link2NAS stays open when the job could not be started, when an existing failed or cancelled job was
+found, after a manual confirmation, after a sign-in or password step, and when the tab has no previous
+page (for example a link opened in a new tab). Returning reloads or restores the previous page:
+unsaved input there may be lost. A Cloudflare Access sign-in happens before Link2NAS loads and can
+only be detected from the referrer; if in doubt, keep the default.
+
+## Other open Link2NAS tabs
+
+Tabs of the same instance are informed through `BroadcastChannel`. Only the job and user identifiers
+are sent. The dashboard and jobs pages refresh; the jobs page also selects the job, unless a field is
+focused, a dialog or choice is open, or a status filter is active. No tab is brought to the front.
+
 ## Security considerations
 
 Once the handler is registered, **any website able to open a `magnet:` link can start a download**
@@ -51,3 +70,5 @@ over HTTPS:
 2. Check the job is created once, selected, and that the link name is intact.
 3. Repeat while signed out, and behind Cloudflare Access with an expired session if used.
 4. Dissociate and check the link no longer creates a job automatically.
+5. Choose "Return to the previous page", click a link from another site and check you are returned
+   there once, with one job. Repeat with a second Link2NAS tab open on the jobs page.

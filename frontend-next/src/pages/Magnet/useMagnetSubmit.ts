@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { getMe } from '@/api/me'
 import {
   canAutoSubmit, clearPendingMagnet, getPendingMagnet, magnetDisplayName,
-  savePendingMagnet, type PendingMagnet,
+  markAuthDetour, savePendingMagnet, type PendingMagnet,
 } from '@/lib/magnet'
 import { submitPendingMagnet } from '@/lib/magnetSubmit'
+import { publishMagnetJob } from '@/lib/magnetChannel'
+import { canGoBack } from '@/lib/magnetReturn'
 
 export type MagnetView =
-  | { kind: 'sending' | 'empty' | 'invalid' | 'unknown' | 'auth' }
+  | { kind: 'sending' | 'returning' | 'empty' | 'invalid' | 'unknown' | 'auth' }
   | { kind: 'confirm'; name: string | null; account: string }
   | { kind: 'rejected'; message: string }
 
@@ -16,10 +18,14 @@ export function useMagnetSubmit() {
   const navigate = useNavigate()
   const [view, setView] = useState<MagnetView>({ kind: 'sending' })
   const mounted = useRef(true)
+  const userId = useRef('')
 
-  const submit = useCallback(async (pending: PendingMagnet) => {
+  // 'automatic' is false after a manual confirmation: the page then stays.
+  const submit = useCallback(async (pending: PendingMagnet, automatic: boolean) => {
     setView({ kind: 'sending' })
     const outcome = await submitPendingMagnet(pending)
+    // The job exists even if this page was left in the meantime.
+    if ('jobId' in outcome) publishMagnetJob(userId.current, outcome.jobId)
     if (!mounted.current) return
     switch (outcome.kind) {
       case 'rejected':
@@ -33,6 +39,12 @@ export function useMagnetSubmit() {
         setView({ kind: 'unknown' })
         break
       default:
+        if (automatic && outcome.kind !== 'job-failed' && !outcome.inactive
+          && canGoBack(pending, userId.current)) {
+          setView({ kind: 'returning' })
+          window.history.back()
+          return
+        }
         navigate('/jobs', {
           replace: true,
           state: { selectedJobId: outcome.jobId, notice: `magnet-${outcome.kind}` },
@@ -54,11 +66,15 @@ export function useMagnetSubmit() {
           clearPendingMagnet()
           return setView({ kind: 'invalid' })
         }
-        if (me.force_password_change) return navigate('/settings', { replace: true })
+        if (me.force_password_change) {
+          markAuthDetour()
+          return navigate('/settings', { replace: true })
+        }
+        userId.current = me.id
 
         const shown = { ...pending, presented: true }
         savePendingMagnet(shown)
-        if (shown.submitted || canAutoSubmit(shown, me.id)) return void submit(shown)
+        if (shown.submitted || canAutoSubmit(shown, me.id)) return void submit(shown, true)
         setView({ kind: 'confirm', name: magnetDisplayName(pending.magnet), account: me.email })
       })
       // Nothing was sent: the link stays pending and a reload tries again.
@@ -72,7 +88,7 @@ export function useMagnetSubmit() {
 
   function confirm() {
     const pending = getPendingMagnet()
-    if (pending) void submit(pending)
+    if (pending) void submit(pending, false)
     else setView({ kind: 'empty' })
   }
 

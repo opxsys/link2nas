@@ -7,6 +7,7 @@ import { useMe } from '@/lib/useMe'
 import {
   activateMagnetHandler, deactivateMagnetHandler, handlerSupport, isActivatedFor,
 } from '@/lib/magnet'
+import { getMagnetAfter, setMagnetAfter } from '@/lib/magnetReturn'
 
 const NOTE = 'flex items-start gap-2 rounded-md bg-muted/50 p-3 text-sm text-muted-foreground'
 
@@ -63,6 +64,24 @@ export default function MagnetSettings() {
               </Button>
             </div>
           </>
+        )}
+
+        {me && support === 'supported' && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium text-foreground">{t('magnetAfterTitle')}</legend>
+            {(['stay', 'back'] as const).map((choice) => (
+              <label key={choice} className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="radio"
+                  name="magnet-after"
+                  checked={getMagnetAfter(me.id) === choice}
+                  onChange={() => { setMagnetAfter(me.id, choice); setRevision((r) => r + 1) }}
+                />
+                {t(choice === 'stay' ? 'magnetAfterStay' : 'magnetAfterBack')}
+              </label>
+            ))}
+            <p className="text-xs text-muted-foreground">{t('magnetAfterHint')}</p>
+          </fieldset>
         )}
 
         {message && <p role="status" className="text-sm text-foreground">{t(message)}</p>}

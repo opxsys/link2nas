@@ -5,6 +5,7 @@
 ### Added
 
 - Native `magnet:` link handling in the browser, enabled in Settings > Magnet links. See [MAGNET_LINKS.md](MAGNET_LINKS.md).
+- Magnet links: optional return to the previous page, and refresh of other open Link2NAS tabs.
 - Frontend tests (`npm test` in `frontend-next/`).
 
 ### Fixed
