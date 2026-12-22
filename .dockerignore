@@ -30,3 +30,6 @@ export_frontend_backend.txt
 # frontend-next build context — node_modules built in Docker stage; dist copied from builder
 frontend-next/node_modules/
 frontend-next/dist/
+
+# browser scenarios: installed on the host, never part of the image
+scripts/tests/e2e/node_modules/

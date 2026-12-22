@@ -366,3 +366,8 @@ OIDC and magic link sign-in) with a faked API. It needs Node.js 20.19 or later.
 After changing a dependency, run `npm audit` and `npm audit --omit=dev`. npm 9.2
 (Debian) fails to resolve Vitest 4 (`Cannot read properties of null`): update the
 lockfile with `npx npm@10 install ...`, which leaves the system npm untouched.
+
+## Browser scenarios
+
+`scripts/tests/e2e/run.sh` builds a throwaway instance with Docker and runs 15
+Playwright scenarios in Chromium. See [scripts/tests/e2e/README.md](../scripts/tests/e2e/README.md).

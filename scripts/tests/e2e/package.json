@@ -1,0 +1,11 @@
+{
+  "name": "link2nas-e2e",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
