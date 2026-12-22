@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security
+
+- Frontend npm dependencies updated; `npm audit` reports no known vulnerability (checked 2026-12-22).
+  React Router 7.18.8, Vite 6.4.6, PostCSS 8.5.35, Vitest 4.1.12, jsdom 29.1.1.
+- Developing or building `frontend-next/` now requires Node.js 20.19 or later.
+
 ### Added
 
 - Native `magnet:` link handling in the browser, enabled in Settings > Magnet links. See [MAGNET_LINKS.md](MAGNET_LINKS.md).
