@@ -361,7 +361,8 @@ npm run build
 ```
 
 `npm test` covers the magnet flow and the sign-in routes (protected routes, local,
-OIDC and magic link sign-in) with a faked API. It needs Node.js 20.19 or later.
+OIDC and magic link sign-in) with a faked API. The Docker image and CI use
+Node.js 24 LTS; local development also works with Node.js 20.19 or later.
 
 After changing a dependency, run `npm audit` and `npm audit --omit=dev`. npm 9.2
 (Debian) fails to resolve Vitest 4 (`Cannot read properties of null`): update the
