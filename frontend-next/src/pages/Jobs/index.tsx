@@ -46,6 +46,14 @@ export default function Jobs() {
         </div>
       )}
 
+      {(notice === 'magnet-created' || notice === 'magnet-reused' || notice === 'magnet-job-failed') && (
+        <div role="status" className="mb-4 flex items-start gap-2 rounded-md border border-border bg-muted/50 px-4 py-3 text-sm text-foreground">
+          <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+          {t(notice === 'magnet-created' ? 'magnetNoticeCreated'
+            : notice === 'magnet-reused' ? 'magnetNoticeReused' : 'magnetNoticeJobFailed')}
+        </div>
+      )}
+
       {state.error && (
         <div className="mb-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />

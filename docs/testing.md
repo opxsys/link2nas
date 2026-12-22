@@ -342,3 +342,15 @@ ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/tests/email/run_
 | `scripts/tests/manual/` | Requires a real NAS or live provider — manual execution only |
 | `scripts/inspect/` | Static wiring checks — no app required, run separately as needed |
 | `scripts/tests/auth/test_account_expired_existing_token.sh` | Requires PostgreSQL + direct `docker exec` access — not part of SQLite runner |
+
+---
+
+## Frontend tests
+
+```bash
+cd frontend-next
+npm ci
+npm test
+npm run type-check
+npm run build
+```

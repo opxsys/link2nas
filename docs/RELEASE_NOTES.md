@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Native `magnet:` link handling in the browser, enabled in Settings > Magnet links. See [MAGNET_LINKS.md](MAGNET_LINKS.md).
+- Frontend tests (`npm test` in `frontend-next/`).
+
 ### Fixed
 
 - `POST /api/v2/jobs/bulk` now enforces the local space permission.

@@ -7,6 +7,7 @@ export type SettingsSection =
   | 'prowlarr'
   | 'accessibility'
   | 'space'
+  | 'magnet'
 
 export interface MockProwlarrConfig {
   enabled: boolean

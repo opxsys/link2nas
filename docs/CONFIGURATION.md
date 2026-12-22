@@ -392,3 +392,8 @@ See [SECURITY.md](SECURITY.md) for:
 - Key rotation warnings
 - Deployment hardening recommendations
 - Pre-publication checklist
+
+## Magnet links
+
+No server setting is required. The application must be served over HTTPS (or accessed through
+`localhost`). Each user enables the feature per browser. See [MAGNET_LINKS.md](MAGNET_LINKS.md).

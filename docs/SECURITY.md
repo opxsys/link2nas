@@ -236,3 +236,8 @@ Confirm:
 If you discover a security issue, please **open a GitHub issue** describing the problem without including any secrets, tokens, or private data in the report.
 
 If the issue requires confidential disclosure, contact the maintainer directly. A private reporting channel may be added in the future.
+
+## 11. Magnet link handler
+
+Once a user associates `magnet:` links with Link2NAS, any website able to open such a link can start
+a download for that user without confirmation. See [MAGNET_LINKS.md](MAGNET_LINKS.md).

@@ -1,6 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AppShell from '@/components/layout/AppShell'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
+import MagnetResumeGate from '@/components/auth/MagnetResumeGate'
+import Magnet from '@/pages/Magnet'
 import LoginPage from '@/pages/Auth/LoginPage'
 import MagicLoginConfirmPage from '@/pages/Auth/MagicLoginConfirmPage'
 import OidcCallbackPage from '@/pages/Auth/OidcCallbackPage'
@@ -46,19 +48,22 @@ export default function App() {
 
       {/* Protected app routes — redirect to /login if no token */}
       <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
-          {/* Index applies the home_page preference then redirects — never stays here */}
-          <Route index element={<HomeRedirect />} />
-          {/* Dashboard has its own stable route — always accessible from the sidebar */}
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="jobs" element={<Jobs />} />
-          <Route path="jobs/new" element={<NewJob />} />
-          <Route path="prowlarr" element={<Prowlarr />} />
-          <Route path="announcements" element={<Announcements />} />
-          <Route path="notifications" element={<Notifications />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="admin" element={<Admin />} />
-          <Route path="maintenance" element={<Maintenance />} />
+        <Route element={<MagnetResumeGate />}>
+          <Route element={<AppShell />}>
+            {/* Index applies the home_page preference then redirects — never stays here */}
+            <Route index element={<HomeRedirect />} />
+            {/* Dashboard has its own stable route — always accessible from the sidebar */}
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="jobs" element={<Jobs />} />
+            <Route path="jobs/new" element={<NewJob />} />
+            <Route path="magnet" element={<Magnet />} />
+            <Route path="prowlarr" element={<Prowlarr />} />
+            <Route path="announcements" element={<Announcements />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="admin" element={<Admin />} />
+            <Route path="maintenance" element={<Maintenance />} />
+          </Route>
         </Route>
       </Route>
     </Routes>
