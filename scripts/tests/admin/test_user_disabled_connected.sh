@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="http://127.0.0.1:5000/api/v2"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
+BASE_URL="$BASE_URL/api/v2"
 
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@link2nas.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-${ADMIN_PASS:-change-me-strong-password}}"

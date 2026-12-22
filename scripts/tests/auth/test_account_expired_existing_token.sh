@@ -4,7 +4,8 @@ set -euo pipefail
 # It is NOT part of the SQLite runner (test_v3_sqlite.sh).
 # Run it manually against a PostgreSQL-backed instance with a known container name.
 
-BASE_URL="http://127.0.0.1:5000/api/v2"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
+BASE_URL="$BASE_URL/api/v2"
 
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@link2nas.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-${ADMIN_PASS:-change-me-strong-password}}"
@@ -12,7 +13,7 @@ ADMIN_PASSWORD="${ADMIN_PASSWORD:-${ADMIN_PASS:-change-me-strong-password}}"
 USER_EMAIL="expire-token-test@local"
 USER_PASS="${USER_PASS:-TestPassword123!}"
 
-POSTGRES_CONTAINER="link2nas-postgres"
+: "${POSTGRES_CONTAINER:?name the PostgreSQL container of the instance under test}"
 POSTGRES_USER="link2nas"
 POSTGRES_DB="link2nas_v2"
 

@@ -10,7 +10,7 @@ set -euo pipefail
 #   TEST_USER_EMAIL / TEST_USER_PASSWORD — credentials for test user (created by script or pre-existing)
 #                                           Leave blank to let the script create a fresh user.
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 ADMIN_API_KEY="${ADMIN_API_KEY:-}"
 USERDATA_DIR="${USERDATA_DIR:-./data/userdata}"
 TEST_USER_EMAIL="${TEST_USER_EMAIL:-}"

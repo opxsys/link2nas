@@ -22,6 +22,13 @@ CI_FERNET_KEY="$(python3 -c "import os, base64; print(base64.urlsafe_b64encode(o
 echo "FLASK_SECRET_KEY:         ${CI_FLASK_SECRET:0:8}..."
 echo "V2_SECRET_ENCRYPTION_KEY: ${CI_FERNET_KEY:0:8}..."
 
+# This overwrites and deletes .env, and removes Docker volumes (down -v).
+if [[ "${CI:-}" != "true" || -e .env || -n "$(docker ps -aq --filter 'name=^link2nas-')" ]]; then
+  echo "[KO] Refusing to run: only for a disposable CI machine with no .env and no link2nas containers." >&2
+  exit 2
+fi
+export LINK2NAS_TEST_ALLOW_PORT_5000=1
+
 # Build .env from sample, replacing the two placeholder values
 cp .env.docker.sample .env
 sed -i "s|FLASK_SECRET_KEY=CHANGE_ME_long_random_string|FLASK_SECRET_KEY=${CI_FLASK_SECRET}|" .env

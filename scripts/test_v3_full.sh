@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$ROOT_DIR/scripts/tests/lib/target.sh"
 export BASE_URL
 
 export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"

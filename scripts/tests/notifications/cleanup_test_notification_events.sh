@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/database.sh"
 
 echo "=== Link2NAS V2 cleanup test notification events ==="
 echo "Backend=${V2_DATABASE_BACKEND:-sqlite}"

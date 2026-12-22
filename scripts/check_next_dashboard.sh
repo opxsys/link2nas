@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE="${BASE:-http://127.0.0.1:5000}"
+BASE_URL="${BASE:-${BASE_URL:-}}"
+source "$(dirname "${BASH_SOURCE[0]}")/tests/lib/target.sh"
+BASE="$BASE_URL"
 API_KEY="${API_KEY:-${TOKEN:-}}"
 
 need() {
@@ -18,7 +20,7 @@ if [[ -z "$API_KEY" ]]; then
   echo "ERREUR: API_KEY manquant."
   echo
   echo "Utilisation :"
-  echo "  API_KEY='ton_token_admin' BASE='http://127.0.0.1:5000' ./scripts/check_next_dashboard.sh"
+  echo "  API_KEY='ton_token_admin' BASE='http://127.0.0.1:PORT' ./scripts/check_next_dashboard.sh"
   echo
   echo "Tu peux aussi utiliser TOKEN=... si c'est déjà ta variable habituelle."
   exit 1

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 TOKEN="${ADMIN_API_KEY:-${TOKEN:-}}"
 
 echo "[TEST] Link2NAS multi-user mode"

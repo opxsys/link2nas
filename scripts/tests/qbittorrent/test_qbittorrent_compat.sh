@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
-DB_PATH="${DB_PATH-data/link2nas_v2.sqlite3}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
+DB_PATH="${DB_PATH-${V2_SQLITE_PATH?set V2_SQLITE_PATH or DB_PATH of the instance under test (DB_PATH empty skips the SQLite check)}}"
 
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-AdminPassword123!}"

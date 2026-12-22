@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$ROOT_DIR/scripts/tests/lib/target.sh"
 export BASE_URL
 
 export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"
@@ -12,7 +12,8 @@ export ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
 export ADMIN_API_KEY="${ADMIN_API_KEY:-}"
 
 export V2_DATABASE_BACKEND="postgres"
-export V2_POSTGRES_DSN="${V2_POSTGRES_DSN:-postgresql://link2nas:link2nas_dev_password@127.0.0.1:5432/link2nas_v2}"
+: "${V2_POSTGRES_DSN:?V2_POSTGRES_DSN is required: the database of the instance under test}"
+export V2_POSTGRES_DSN
 
 unset POSTGRES_DSN
 unset TOKEN

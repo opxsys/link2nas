@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-AdminPassword123!}"
 
@@ -273,16 +273,18 @@ check_event_state() {
   assert_non_empty "$ACTUAL_ERROR" "last_error present"
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/notification_retries.sh"
+
 echo
 echo "8.5) Dispatcher pass 1"
 api_post_json "/api/v2/admin/notifications/dispatcher/run-once" '{"limit":25}' | jq
 check_event_state "1" "retrying"
 
 echo
-echo "8.6) Dispatcher passes 2 to 5"
+echo "8.6) Attempts 2 to 5, following the retry schedule"
 for i in 2 3 4 5; do
-  echo "PASS $i"
-  api_post_json "/api/v2/admin/notifications/dispatcher/run-once" '{"limit":25}' >/dev/null
+  check_backoff "$((i - 1))"
+  wait_for_attempt "$i"
 
   if [ "$i" -lt 5 ]; then
     check_event_state "$i" "retrying"

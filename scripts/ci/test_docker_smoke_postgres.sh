@@ -25,6 +25,13 @@ echo "FLASK_SECRET_KEY:         ${CI_FLASK_SECRET:0:8}..."
 echo "V2_SECRET_ENCRYPTION_KEY: ${CI_FERNET_KEY:0:8}..."
 echo "POSTGRES_PASSWORD:        ${CI_PG_PASSWORD:0:8}..."
 
+# This overwrites and deletes .env, and removes Docker volumes (down -v).
+if [[ "${CI:-}" != "true" || -e .env || -n "$(docker ps -aq --filter 'name=^link2nas-')" ]]; then
+  echo "[KO] Refusing to run: only for a disposable CI machine with no .env and no link2nas containers." >&2
+  exit 2
+fi
+export LINK2NAS_TEST_ALLOW_PORT_5000=1
+
 # Build .env from postgres sample, replacing all three placeholder values.
 # CHANGE_ME_postgres_password appears in both V2_POSTGRES_DSN and POSTGRES_PASSWORD lines.
 cp .env.docker.postgres.sample .env

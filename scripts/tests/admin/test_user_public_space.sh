@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@link2nas.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-${ADMIN_PASS:-change-me-strong-password}}"
 USER_EMAIL="${USER_EMAIL:-}"
@@ -78,6 +78,17 @@ check() {
     PASSES=$((PASSES+1))
   else
     echo "[KO] $label: expected HTTP $expected, got $status"
+    FAILS=$((FAILS+1))
+  fi
+}
+
+check_val() {
+  local label="$1" actual="$2" expected="$3"
+  if [[ "$actual" == "$expected" ]]; then
+    echo "[OK] $label"
+    PASSES=$((PASSES+1))
+  else
+    echo "[KO] $label: expected '$expected', got '$actual'"
     FAILS=$((FAILS+1))
   fi
 }
@@ -314,25 +325,24 @@ check "non-existent file returns 404" "$STATUS" "404"
 echo ""
 echo "--- Step 11: Path traversal blocked"
 
-# Encoded traversal in files route
-TRAV1="$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/u/${SLUG}/files/..%2F..%2Fetc%2Fpasswd")"
-if [[ "$TRAV1" == "400" || "$TRAV1" == "404" ]]; then
-  echo "[OK] Step 11: encoded traversal in files blocked (HTTP $TRAV1)"
-  PASSES=$((PASSES+1))
-else
-  echo "[KO] Step 11: encoded traversal in files not blocked (HTTP $TRAV1)"
-  FAILS=$((FAILS+1))
-fi
+# curl collapses ".." before sending unless --path-as-is is given, which would test
+# another URL. Each case checks the URL really sent and the route's own answer:
+# 400 for a known space, and 404 for an unknown slug, since the route resolves the
+# slug first. Another route would not answer that pair.
+check_traversal() {
+  local label="$1" suffix="$2" result status sent unknown
+  result="$(curl --path-as-is -s -o /dev/null -w "%{http_code} %{url_effective}" "$BASE_URL/u/${SLUG}/${suffix}")"
+  status="${result%% *}"
+  sent="${result#* }"
+  unknown="$(curl --path-as-is -s -o /dev/null -w "%{http_code}" "$BASE_URL/u/no-such-space/${suffix}")"
+  check_val "$label: path sent unchanged" "$sent" "$BASE_URL/u/${SLUG}/${suffix}"
+  check "$label: rejected by the route" "$status" "400"
+  check "$label: unknown slug reaches the same route" "$unknown" "404"
+}
 
-# Double-dot in path component (files)
-TRAV2="$(api_status GET "/u/${SLUG}/files/oki/../../../etc/passwd")"
-if [[ "$TRAV2" == "400" || "$TRAV2" == "404" ]]; then
-  echo "[OK] Step 11: .. in files path blocked (HTTP $TRAV2)"
-  PASSES=$((PASSES+1))
-else
-  echo "[KO] Step 11: .. in files path not blocked (HTTP $TRAV2)"
-  FAILS=$((FAILS+1))
-fi
+check_traversal "Step 11: encoded traversal in files" "files/..%2F..%2Fetc%2Fpasswd"
+check_traversal "Step 11: .. in files path" "files/oki/../../../etc/passwd"
+check_traversal "Step 11: encoded .. segments in files" "files/oki/%2e%2e/%2e%2e/%2e%2e/etc/passwd"
 
 # Hidden directory in browse route (starts with dot)
 TRAV3="$(api_status GET "/u/${SLUG}/browse/.hidden")"
