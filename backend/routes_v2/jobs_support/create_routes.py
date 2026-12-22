@@ -131,6 +131,14 @@ def register_create_job_routes(jobs_v2_bp):
                 send_to_destination,
             )
 
+            err = _check_local_space_permission(
+                ctx,
+                destination_config_id=destination_config_id,
+                destination_name=destination_name,
+            )
+            if err:
+                return err
+
             results = service.create_jobs_from_lines(
                 context=ctx,
                 raw_text=raw_text,

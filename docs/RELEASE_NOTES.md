@@ -1,5 +1,11 @@
 # Release Notes
 
+## Unreleased
+
+### Fixed
+
+- `POST /api/v2/jobs/bulk` now enforces the local space permission.
+
 ## v3.7.0-beta.7
 
 ### Fixed
