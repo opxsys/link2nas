@@ -263,6 +263,28 @@ else
   FAILS=$((FAILS+1))
 fi
 
+# --- Step 13: A profile created while allowed is unusable after revocation ---
+echo ""
+echo "--- Step 13: Existing local profile after revocation"
+api PATCH "/api/v2/admin/users/$USER_ID" '{"can_use_local_space":true}' "$ADMIN_API_KEY" > /dev/null
+DEST_ID="$(api POST "/api/v2/destinations" \
+  '{"destination_type":"local","name":"revoked-local","config_json":"{\"base_path\":\"downloads\"}"}' \
+  "$TOKEN" | jq -r '.id // empty')"
+api PATCH "/api/v2/admin/users/$USER_ID" '{"can_use_local_space":false}' "$ADMIN_API_KEY" > /dev/null
+
+STATUS="$(api_status POST "/api/v2/destinations/${DEST_ID}/test" "" "$TOKEN")"
+check "Test of existing local destination returns 403" "$STATUS" "403"
+
+STATUS="$(api_status POST "/api/v2/settings/destination/test" \
+  "{\"destination_config_id\":\"$DEST_ID\"}" "$TOKEN")"
+check "Settings test of existing local destination returns 403" "$STATUS" "403"
+
+STATUS="$(api_status GET "/api/v2/destinations/${DEST_ID}" "" "$TOKEN")"
+check "Existing local profile stays readable" "$STATUS" "200"
+
+STATUS="$(api_status DELETE "/api/v2/destinations/${DEST_ID}" "" "$TOKEN")"
+check "Existing local profile can be deleted" "$STATUS" "204"
+
 # --- Cleanup: delete test user ---
 echo ""
 echo "--- Cleanup: delete test user and files"

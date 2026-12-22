@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from flask import current_app
 
 from backend.models.destination_config import DestinationConfig
+from backend.services_v2.destination_permissions import (
+    DestinationPermissions,
+    DestinationPermissionUnavailableError,
+)
 from backend.services_v2.destination_registry import DESTINATION_ALIAS_KEYS, DESTINATION_KEYS
 from backend.services_v2.destinations.base import Destination
 from backend.services_v2.destinations.links_only_destination import LinksOnlyDestination
@@ -43,8 +47,9 @@ class ResolvedDestination:
 
 
 class UserDestinationFactory:
-    def __init__(self, destination_config_repository, settings=None):
+    def __init__(self, destination_config_repository, user_repository, settings=None):
         self.destination_config_repository = destination_config_repository
+        self.permissions = DestinationPermissions(user_repository)
         self.settings = settings
 
     def get_destination_for_user(
@@ -71,7 +76,7 @@ class UserDestinationFactory:
         destination_config_id: str | None = None,
         allow_links_only: bool = False,
     ) -> ResolvedDestination:
-        config = self._resolve_config(
+        config = self._resolve_permitted_config(
             user_id=user_id,
             destination_name=destination_name,
             destination_config_id=destination_config_id,
@@ -146,12 +151,30 @@ class UserDestinationFactory:
         destination_config_id: str | None = None,
         allow_none: bool = False,
     ) -> DestinationConfig | None:
-        return self._resolve_config(
+        return self._resolve_permitted_config(
             user_id=user_id,
             destination_name=destination_name,
             destination_config_id=destination_config_id,
             allow_links_only=allow_none,
         )
+
+    def ensure_allowed(self, user_id: str, destination_type: str) -> None:
+        destination_type = DESTINATION_ALIAS_KEYS.get(destination_type, destination_type)
+        self.permissions.ensure_allowed(user_id, destination_type)
+
+    def _resolve_permitted_config(self, user_id: str, **selection) -> DestinationConfig | None:
+        """Every resolution goes through here: the rule applies to the result."""
+        try:
+            config = self._resolve_config(user_id, **selection)
+        except (DestinationConfigNotFoundError, DestinationConfigDisabledError, UnknownDestinationError):
+            raise
+        except Exception as exc:
+            raise DestinationPermissionUnavailableError() from exc
+
+        if config is not None:
+            self.ensure_allowed(user_id, config.destination_type)
+
+        return config
 
     def list_enabled_real_destination_names_for_user(self, user_id: str) -> list[str]:
         # Temporary V2 compatibility.

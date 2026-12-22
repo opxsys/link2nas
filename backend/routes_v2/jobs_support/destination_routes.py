@@ -11,7 +11,6 @@ from backend.routes_v2.jobs_support.errors import (
 from backend.routes_v2.jobs_support.serialization import serialize_job
 
 from backend.routes_v2.jobs_support.request_validation import (
-    _check_local_space_permission,
     validate_destination_name,
 )
 
@@ -32,10 +31,6 @@ def register_destination_job_routes(jobs_v2_bp):
 
         if destination_name == "links_only":
             return _error("links_only is not a real send destination")
-
-        err = _check_local_space_permission(ctx, destination_config_id=destination_config_id, destination_name=destination_name)
-        if err:
-            return err
 
         try:
             job = service.send_to_destination(
@@ -66,10 +61,6 @@ def register_destination_job_routes(jobs_v2_bp):
 
         if destination_name == "links_only":
             return _error("links_only is not a real send destination")
-
-        err = _check_local_space_permission(ctx, destination_config_id=destination_config_id, destination_name=destination_name)
-        if err:
-            return err
 
         try:
             job = service.resend_to_destination(

@@ -25,6 +25,9 @@ def send_to_local_destination_impl(
         min_free_bytes=settings.LOCAL_DOWNLOAD_MIN_FREE_BYTES,
     )
 
+    # Read again right before the job is handed to the worker queue.
+    service.destination_factory.ensure_allowed(context.user_id, "local")
+
     job.destination_status = "queued"
     job.destination_message = "Local download queued"
     job.destination_message_key = "destination.message.local.queued"

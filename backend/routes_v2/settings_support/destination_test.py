@@ -5,6 +5,10 @@ from backend.services_v2.destination_factory import (
     DestinationConfigNotFoundError,
     UnknownDestinationError,
 )
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
+)
 from backend.services_v2.job_support.destination_failure import (
     safe_destination_error_message,
     is_destination_client_error,
@@ -26,6 +30,10 @@ def test_destination(ctx, data):
             destination_name=destination_name,
             allow_links_only=False,
         )
+    except DestinationPermissionError as exc:
+        return _error(str(exc), 403)
+    except DestinationPermissionUnavailableError as exc:
+        return _error(str(exc), 503)
     except DestinationConfigNotFoundError as exc:
         return _error(str(exc), 404)
     except DestinationConfigDisabledError as exc:

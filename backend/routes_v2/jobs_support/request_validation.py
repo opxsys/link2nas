@@ -22,23 +22,6 @@ def validate_destination_name(destination_name):
     return None
 
 
-def _check_local_space_permission(ctx, destination_config_id=None, destination_name=None):
-    """Return a 403 error response if destination is local and user lacks permission, else None."""
-    is_local = destination_name == "local"
-    if not is_local and destination_config_id:
-        dest_service = current_app.config.get("DESTINATION_CONFIG_SERVICE_V2")
-        if dest_service:
-            config = dest_service.get_destination_config(ctx, destination_config_id=destination_config_id)
-            if config and config.destination_type == "local":
-                is_local = True
-    if is_local:
-        user_repo = current_app.config["USER_REPO_V2"]
-        user = user_repo.get_by_id(ctx.user_id)
-        if not user or not user.can_use_local_space:
-            return _error("Local space is not allowed for this account.", 403)
-    return None
-
-
 def _resolve_destination_ref_for_request(
     ctx,
     destination_name,

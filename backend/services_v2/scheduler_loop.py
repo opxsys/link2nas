@@ -5,6 +5,7 @@ import time
 
 from app import create_app
 from backend.services_v2.user_context import UserContext
+from backend.services_v2.destination_permissions import DestinationPermissionError
 
 logger = logging.getLogger(__name__)
 
@@ -145,6 +146,10 @@ def _run_jobs_once(app, orchestrator_settings: dict) -> dict:
                     result["sent_to_destination"] += 1
                     continue
 
+                result["skipped"] += 1
+
+            except DestinationPermissionError:
+                # Expected and already recorded on the job, which is not retried.
                 result["skipped"] += 1
 
             except Exception as exc:

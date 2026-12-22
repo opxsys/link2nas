@@ -83,7 +83,9 @@ class BulkRouteTests(unittest.TestCase):
         destinations = [_config("local", "dest-1")] if destinations is None else destinations
 
         self.jobs = MemoryJobs()
-        destination_factory = UserDestinationFactory(_repo(destinations))
+        user_repo = MagicMock()
+        user_repo.get_by_id.return_value = SimpleNamespace(can_use_local_space=local_space)
+        destination_factory = UserDestinationFactory(_repo(destinations), user_repo)
         service = JobService(
             job_repository=self.jobs,
             provider_factory=UserProviderFactory(settings=None, provider_config_repository=_repo(providers)),
@@ -96,8 +98,6 @@ class BulkRouteTests(unittest.TestCase):
         destination_service.get_destination_config.side_effect = (
             lambda _ctx, destination_config_id: next((c for c in destinations if c.id == destination_config_id), None)
         )
-        user_repo = MagicMock()
-        user_repo.get_by_id.return_value = SimpleNamespace(can_use_local_space=local_space)
 
         app = Flask(__name__)
         app.config.update(

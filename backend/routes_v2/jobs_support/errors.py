@@ -8,6 +8,11 @@ from backend.services_v2.destination_factory import (
     UnknownDestinationError,
 )
 
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
+)
+
 from backend.services_v2.provider_factory import (
     ProviderConfigDisabledError,
     ProviderConfigNotFoundError,
@@ -41,7 +46,21 @@ def _error(message: str, status_code: int = 400):
     return jsonify({"error": message}), status_code
 
 
+def _permission_error_response(exc):
+    """403 for a refusal, 503 when permissions could not be read, else None."""
+    if isinstance(exc, DestinationPermissionError):
+        return _error(str(exc), 403)
+
+    if isinstance(exc, DestinationPermissionUnavailableError):
+        return _error(str(exc), 503)
+
+    return None
+
+
 def _handle_provider_exception(exc):
+    if response := _permission_error_response(exc):
+        return response
+
     if isinstance(exc, ValueError):
         return _error(str(exc), 400)
 
@@ -62,6 +81,9 @@ def _handle_provider_exception(exc):
 
 
 def _handle_destination_exception(exc):
+    if response := _permission_error_response(exc):
+        return response
+
     if isinstance(exc, ValueError):
         return _error(str(exc), 400)
 
