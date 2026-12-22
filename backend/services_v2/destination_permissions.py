@@ -4,7 +4,11 @@ It is applied to the destination that was actually resolved, and always reads
 the user again from the database: a permission is never cached.
 """
 
+from datetime import UTC, datetime
+
 LOCAL_NOT_ALLOWED_MESSAGE = "Local space is not allowed for this account."
+ACCOUNT_DISABLED_MESSAGE = "This account is disabled."
+ACCOUNT_EXPIRED_MESSAGE = "This account has expired."
 UNAVAILABLE_MESSAGE = "Destination permissions could not be checked. Please retry later."
 
 
@@ -27,17 +31,42 @@ class DestinationPermissionUnavailableError(Exception):
         super().__init__(message)
 
 
+def _is_expired(raw) -> bool:
+    if not raw:
+        return False
+
+    try:
+        expires_at = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return True  # An unreadable expiry date authorizes nothing.
+
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=UTC)
+
+    return expires_at <= datetime.now(UTC)
+
+
 class DestinationPermissions:
     def __init__(self, user_repository):
         self.user_repository = user_repository
 
     def ensure_allowed(self, user_id: str, destination_type: str) -> None:
-        if destination_type != "local":
-            return
-
         user = self._read_user(user_id)
 
-        if user is None or not user.can_use_local_space:
+        # Account state applies to every destination, not only the local one.
+        if user is None or not user.is_active:
+            raise DestinationPermissionError(
+                ACCOUNT_DISABLED_MESSAGE,
+                "destination.message.account.disabled",
+            )
+
+        if _is_expired(user.account_expires_at):
+            raise DestinationPermissionError(
+                ACCOUNT_EXPIRED_MESSAGE,
+                "destination.message.account.expired",
+            )
+
+        if destination_type == "local" and not user.can_use_local_space:
             raise DestinationPermissionError(
                 LOCAL_NOT_ALLOWED_MESSAGE,
                 "destination.message.local.not_allowed",

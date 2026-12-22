@@ -84,7 +84,8 @@ class BulkRouteTests(unittest.TestCase):
 
         self.jobs = MemoryJobs()
         user_repo = MagicMock()
-        user_repo.get_by_id.return_value = SimpleNamespace(can_use_local_space=local_space)
+        user_repo.get_by_id.return_value = SimpleNamespace(
+            can_use_local_space=local_space, is_active=True, account_expires_at=None)
         destination_factory = UserDestinationFactory(_repo(destinations), user_repo)
         service = JobService(
             job_repository=self.jobs,

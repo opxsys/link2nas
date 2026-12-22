@@ -39,6 +39,7 @@ from backend.services_v2 import local_download_worker, scheduler_loop
 from backend.services_v2.destination_config_service import DestinationConfigService
 from backend.services_v2.destination_factory import UserDestinationFactory
 from backend.services_v2.destinations.local_destination import LocalDestination
+from backend.services_v2.destinations.synology_destination import SynologyDestination
 from backend.services_v2.job_service import JobService
 from backend.services_v2.prowlarr_result_cache import ProwlarrResultCache
 from backend.services_v2.provider_factory import UserProviderFactory
@@ -108,6 +109,8 @@ class PermissionTestCase(unittest.TestCase):
         self._patch(LocalDestination, "send",
                     lambda dest, links, **kw: self.written.append(dest.user_id) or {"destination_path": "x"})
 
+        self._patch(SynologyDestination, "send", lambda dest, links: self.written.append("synology") or {})
+
         self.user, self.headers = self._make_user()
         self.provider_id = self._make_provider(self.user.id, default=True)
         self.other_provider_id = self._make_provider(self.user.id, default=False)
@@ -133,6 +136,7 @@ class PermissionTestCase(unittest.TestCase):
             USER_API_KEY_SERVICE_V2=UserApiKeyService(repos.user_api_key_repository),
             EXTERNAL_CLIENT_SUBMISSION_REPO_V2=repos.external_client_submission_repository,
             PROWLARR_RESULT_CACHE_V2=ProwlarrResultCache(ttl_minutes=5),
+            CRYPTO_SERVICE_V2=None,
         )
         for blueprint in (jobs_v2_bp, destinations_v2_bp, settings_v2_bp, prowlarr_search_bp,
                           qbittorrent_compat_v2_bp):
@@ -164,7 +168,8 @@ class PermissionTestCase(unittest.TestCase):
         config = DestinationConfig(
             id=str(uuid.uuid4()), user_id=user_id or self.user.id, destination_type=kind,
             name=uuid.uuid4().hex, is_enabled=True, is_default=default,
-            config_json='{"base_path":"downloads"}', created_at=now(), updated_at=now())
+            config_json=json.dumps({"base_path": "downloads", "synology_url": "https://nas.invalid",
+                                    "username": "u"}), created_at=now(), updated_at=now())
         self.repos.destination_config_repository.upsert(config)
         return config
 
