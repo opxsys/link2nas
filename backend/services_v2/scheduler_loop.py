@@ -5,7 +5,11 @@ import time
 
 from app import create_app
 from backend.services_v2.user_context import UserContext
-from backend.services_v2.destination_permissions import DestinationPermissionError
+from backend.services_v2.job_support.destination_refusal import DESTINATION_REFUSALS
+from backend.services_v2.job_support.scheduler_guards import (
+    ProviderCallGate,
+    fail_jobs_queued_for_a_deleted_profile,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -92,13 +96,31 @@ def _run_jobs_once(app, orchestrator_settings: dict) -> dict:
         job_repository = app.config["JOB_REPOSITORY_V2"]
         job_service = app.config["JOB_SERVICE_V2"]
 
+        try:
+            fail_jobs_queued_for_a_deleted_profile(
+                job_service,
+                app.config["USER_DESTINATION_FACTORY_V2"].destination_config_repository,
+            )
+        except Exception:
+            result["errors"] += 1
+            logger.exception("[V2_SCHEDULER_QUEUE_CHECK_ERROR]")
+
+        provider_calls = ProviderCallGate(app.config["USER_REPO_V2"])
         jobs = job_repository.list_runnable_for_scheduler()
 
-        for job in jobs[:max_jobs]:
-            result["processed"] += 1
+        for job in jobs:
+            if result["processed"] >= max_jobs:
+                break
 
             ctx = UserContext(user_id=job.user_id, role="user")
             status = str(job.status or "").strip().lower()
+
+            # Skipped before being counted, so blocked jobs do not use up the batch.
+            if status in REFRESH_STATUSES | UNRESTRICT_STATUSES and not provider_calls.allows(job.user_id):
+                result["skipped"] += 1
+                continue
+
+            result["processed"] += 1
 
             try:
                 if status in REFRESH_STATUSES:
@@ -148,7 +170,7 @@ def _run_jobs_once(app, orchestrator_settings: dict) -> dict:
 
                 result["skipped"] += 1
 
-            except DestinationPermissionError:
+            except DESTINATION_REFUSALS:
                 # Expected and already recorded on the job, which is not retried.
                 result["skipped"] += 1
 

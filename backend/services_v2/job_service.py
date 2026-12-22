@@ -61,10 +61,10 @@ from backend.services_v2.job_support.non_local_destination_send import send_to_n
 from backend.services_v2.job_support.destination_prepare import prepare_destination_send
 from backend.services_v2.job_support.destination_error import apply_destination_failure
 from backend.services_v2.job_support.destination_refusal import (
+    DESTINATION_REFUSALS,
     mark_destination_refused,
     refusal_concerns_job,
 )
-from backend.services_v2.destination_permissions import DestinationPermissionError
 from backend.services_v2.job_support.start import start_job_impl
 
 now = utc_now_iso
@@ -357,7 +357,7 @@ class JobService:
                 destination_name,
                 destination_config_id,
             )
-        except DestinationPermissionError as exc:
+        except DESTINATION_REFUSALS as exc:
             if refusal_concerns_job(job, destination_config_id):
                 self._record_destination_refusal(job, exc)
             raise
@@ -388,7 +388,7 @@ class JobService:
                 previous_status,
             )
 
-        except DestinationPermissionError as exc:
+        except DESTINATION_REFUSALS as exc:
             job = self.get_job(context, job_id)
             if job is not None and refusal_concerns_job(job, destination_config_id):
                 self._record_destination_refusal(job, exc)
@@ -413,7 +413,7 @@ class JobService:
 
             raise
 
-    def _record_destination_refusal(self, job: Job, exc: DestinationPermissionError) -> None:
+    def _record_destination_refusal(self, job: Job, exc: Exception) -> None:
         mark_destination_refused(job, exc)
         self.job_repository.update_destination_state(job)
         self._emit_notification_event(

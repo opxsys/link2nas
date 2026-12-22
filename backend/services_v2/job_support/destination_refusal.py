@@ -2,12 +2,26 @@ import logging
 
 from backend.utils.time import utc_now_iso as now
 from backend.models.job import Job
+from backend.services_v2.destination_factory import (
+    DestinationConfigDisabledError,
+    DestinationConfigNotFoundError,
+)
+from backend.services_v2.destination_permissions import DestinationPermissionError
 
 logger = logging.getLogger(__name__)
 
 # A download in one of these states is already owned by a worker: a refused
 # request must not overwrite its progress.
 _IN_FLIGHT_STATUSES = frozenset({"queued", "sending", "downloading", "cancel_requested"})
+
+
+# Errors that a later attempt cannot fix on its own. Anything else, such as an
+# unreachable database, is temporary and must not be recorded as a failure.
+DESTINATION_REFUSALS = (
+    DestinationPermissionError,
+    DestinationConfigNotFoundError,
+    DestinationConfigDisabledError,
+)
 
 
 def refusal_concerns_job(job: Job, requested_config_id: str | None) -> bool:

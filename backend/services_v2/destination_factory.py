@@ -16,11 +16,11 @@ from backend.services_v2.destinations.synology_destination import SynologyDestin
 
 
 class DestinationConfigNotFoundError(Exception):
-    pass
+    message_key = "destination.message.config_not_found"
 
 
 class DestinationConfigDisabledError(Exception):
-    pass
+    message_key = "destination.message.config_disabled"
 
 
 class UnknownDestinationError(Exception):

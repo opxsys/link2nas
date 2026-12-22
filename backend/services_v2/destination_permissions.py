@@ -51,9 +51,19 @@ class DestinationPermissions:
         self.user_repository = user_repository
 
     def ensure_allowed(self, user_id: str, destination_type: str) -> None:
+        # Account state applies to every destination, not only the local one.
+        user = self.ensure_account_active(user_id)
+
+        if destination_type == "local" and not user.can_use_local_space:
+            raise DestinationPermissionError(
+                LOCAL_NOT_ALLOWED_MESSAGE,
+                "destination.message.local.not_allowed",
+            )
+
+    def ensure_account_active(self, user_id: str):
+        """Return the user, freshly read, or raise when they may not act."""
         user = self._read_user(user_id)
 
-        # Account state applies to every destination, not only the local one.
         if user is None or not user.is_active:
             raise DestinationPermissionError(
                 ACCOUNT_DISABLED_MESSAGE,
@@ -66,11 +76,7 @@ class DestinationPermissions:
                 "destination.message.account.expired",
             )
 
-        if destination_type == "local" and not user.can_use_local_space:
-            raise DestinationPermissionError(
-                LOCAL_NOT_ALLOWED_MESSAGE,
-                "destination.message.local.not_allowed",
-            )
+        return user
 
     def _read_user(self, user_id: str):
         try:

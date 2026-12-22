@@ -9,7 +9,10 @@ from backend.services_v2.redis_connection import build_redis_connection
 from backend.services_v2.job_service import now
 from backend.services_v2.destinations.local_destination import LocalDownloadCancelled
 from backend.services_v2.job_support.destination_error import apply_destination_failure
-from backend.services_v2.job_support.destination_refusal import mark_destination_refused
+from backend.services_v2.job_support.destination_refusal import (
+    DESTINATION_REFUSALS,
+    mark_destination_refused,
+)
 from backend.services_v2.destination_permissions import (
     DestinationPermissionError,
     DestinationPermissionUnavailableError,
@@ -75,7 +78,7 @@ def perform_local_download_job(user_id: str, job_id: str, destination_config_id:
                 destination_config_id=destination_config_id or job.destination_config_id,
                 destination_name=job.destination_name if not destination_config_id else None,
             )
-        except DestinationPermissionError as exc:
+        except DESTINATION_REFUSALS as exc:
             _refuse_download(job_repository, job, exc)
             return
         except DestinationPermissionUnavailableError as exc:

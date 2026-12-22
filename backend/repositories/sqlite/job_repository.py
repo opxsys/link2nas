@@ -102,6 +102,14 @@ class JobRepository:
 
         return [self._map_row(row) for row in rows]
 
+    def list_queued_for_destination(self) -> list[Job]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM jobs WHERE destination_status = 'queued' ORDER BY updated_at ASC"
+            ).fetchall()
+
+        return [self._map_row(row) for row in rows]
+
     def list_runnable_for_scheduler(self) -> list[Job]:
         with self.db.connect() as conn:
             rows = conn.execute(
