@@ -49,13 +49,11 @@ def main():
 
 def measure_startup(jobs, total):
     """A start that fills every row's list columns, then one with nothing to fill."""
+    placeholder = getattr(jobs, "placeholder", None)
+    if placeholder is None:
+        return  # a revision without the columns
     with jobs.db.connect() as conn:
-        columns = "PRAGMA table_info(jobs)" if jobs.placeholder == "?" else None
-        if columns and "derived_version" not in {row[1] for row in conn.execute(columns)}:
-            return  # a revision without the columns
-        if not columns and not conn.execute("SELECT 1 FROM information_schema.columns WHERE table_name = 'jobs' "
-                                            "AND column_name = 'derived_version'").fetchone():
-            return
+        columns = "PRAGMA table_info(jobs)" if placeholder == "?" else None
         conn.execute("UPDATE jobs SET derived_version = NULL")
     for name in ("first-start-fill", "start"):
         start = time.perf_counter()

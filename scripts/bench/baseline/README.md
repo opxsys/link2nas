@@ -27,3 +27,17 @@ scripts/bench/compare.py scripts/bench/baseline/5d1c525-sqlite.jsonl scripts/ben
 
 `bb4d234-*.jsonl`, compared with `5467405-*.jsonl`. control-center and the status
 filter are faster; the full list and its payload are unchanged.
+
+## Paginated list: d427a4a, against b51541a
+
+`http-page`, `writes` and `startup` lines. The b51541a files are the same code
+base without the endpoint and the derived columns, for the write cost.
+
+No index was added for sorting or facets. Measured at 10 000 jobs, indexes on
+provider/destination/name, name, size and update date gained 10 to 30 ms on
+queries already under 60 ms, and grew the job indexes from 16 to 25 MB
+(SQLite) and 15 to 26 MB (PostgreSQL); median write times moved by 0 to 12 %.
+
+The SQLite worker's resident memory grows with use (up to about 270 MB after
+8 000 searches over HTTP). It is not a leak: the Python heap stays flat and
+`malloc_trim` returns the process to its idle size.

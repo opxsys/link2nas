@@ -1,0 +1,63 @@
+{"phase": "meta", "backend": "postgres", "revision": "d427a4a", "python": "3.13.5", "cpus": 4, "date": "2026-12-23"}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "list", "queries": 5, "connections": 5, "db_ms": 48, "total_ms": 60, "bytes": 973842, "gzip_bytes": 115965}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "status", "queries": 6, "connections": 6, "db_ms": 58, "total_ms": 62, "bytes": 23222}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "detail", "queries": 5, "connections": 5, "db_ms": 47, "total_ms": 50, "bytes": 2993}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 56, "total_ms": 61, "bytes": 822}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "page", "queries": 4, "connections": 4, "db_ms": 38, "total_ms": 40, "bytes": 23334}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 38, "total_ms": 40, "bytes": 13272}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 41, "total_ms": 44, "bytes": 46099}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "page-last", "queries": 3, "connections": 3, "db_ms": 28, "total_ms": 30, "bytes": 483}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "list", "queries": 5, "connections": 5, "db_ms": 60, "total_ms": 135, "bytes": 7006846, "gzip_bytes": 728972}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "status", "queries": 6, "connections": 6, "db_ms": 60, "total_ms": 69, "bytes": 467259}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 47, "total_ms": 49, "bytes": 4011}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 58, "total_ms": 62, "bytes": 831}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "page", "queries": 4, "connections": 4, "db_ms": 39, "total_ms": 42, "bytes": 23264}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 41, "total_ms": 44, "bytes": 23335}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 43, "total_ms": 48, "bytes": 91787}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "page-last", "queries": 3, "connections": 3, "db_ms": 29, "total_ms": 31, "bytes": 496}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "list", "queries": 5, "connections": 5, "db_ms": 93, "total_ms": 472, "bytes": 35421168, "gzip_bytes": 3702663}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "status", "queries": 6, "connections": 6, "db_ms": 66, "total_ms": 95, "bytes": 2137246}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 46, "total_ms": 49, "bytes": 4014}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 60, "total_ms": 64, "bytes": 836}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "page", "queries": 4, "connections": 4, "db_ms": 43, "total_ms": 46, "bytes": 23289}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 51, "total_ms": 54, "bytes": 23343}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 57, "total_ms": 67, "bytes": 92149}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "page-last", "queries": 3, "connections": 3, "db_ms": 34, "total_ms": 36, "bytes": 506}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "list", "queries": 5, "connections": 5, "db_ms": 143, "total_ms": 960, "bytes": 71502391, "gzip_bytes": 7503970}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "status", "queries": 6, "connections": 6, "db_ms": 75, "total_ms": 131, "bytes": 3954168}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 47, "total_ms": 49, "bytes": 4011}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 66, "total_ms": 71, "bytes": 838}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "page", "queries": 4, "connections": 4, "db_ms": 49, "total_ms": 55, "bytes": 23319}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 71, "total_ms": 74, "bytes": 23350}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 71, "total_ms": 82, "bytes": 92189}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "page-last", "queries": 4, "connections": 4, "db_ms": 68, "total_ms": 71, "bytes": 23288}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 100, "status": 200, "seconds": 0.06}
+{"phase": "http-page", "backend": "postgres", "size": 100, "call": "page", "runs": 20, "median_ms": 41.3, "max_ms": 41.9, "bytes": 23334, "cpu_ms": 24.5, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 100, "call": "page-search-filter-sort", "runs": 20, "median_ms": 41.3, "max_ms": 43.9, "bytes": 13272, "cpu_ms": 25.0, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 100, "call": "page-200-by-size", "runs": 20, "median_ms": 42.9, "max_ms": 46.4, "bytes": 46099, "cpu_ms": 26.0, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 100, "call": "page-last", "runs": 20, "median_ms": 30.8, "max_ms": 32.7, "bytes": 483, "cpu_ms": 18.5, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http", "backend": "postgres", "size": 100, "gunicorn_timeout_s": 900, "runs": 7, "list_median_ms": 65, "list_max_ms": 68, "bytes": 973842, "content_encoding": null, "cpu_s": 0.041, "rss_idle_mb": 73, "rss_peak_mb": 76, "detail_while_busy_ms": 104, "control_center_ms": 65}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 1000, "status": 200, "seconds": 0.14}
+{"phase": "http-page", "backend": "postgres", "size": 1000, "call": "page", "runs": 20, "median_ms": 46.3, "max_ms": 55.5, "bytes": 23264, "cpu_ms": 27.0, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 1000, "call": "page-search-filter-sort", "runs": 20, "median_ms": 45.3, "max_ms": 54.0, "bytes": 23335, "cpu_ms": 25.5, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 1000, "call": "page-200-by-size", "runs": 20, "median_ms": 50.8, "max_ms": 60.4, "bytes": 91787, "cpu_ms": 30.0, "rss_idle_mb": 73, "rss_peak_mb": 74}
+{"phase": "http-page", "backend": "postgres", "size": 1000, "call": "page-last", "runs": 20, "median_ms": 32.3, "max_ms": 34.7, "bytes": 496, "cpu_ms": 19.0, "rss_idle_mb": 73, "rss_peak_mb": 74}
+{"phase": "http", "backend": "postgres", "size": 1000, "gunicorn_timeout_s": 900, "runs": 5, "list_median_ms": 134, "list_max_ms": 143, "bytes": 7006846, "content_encoding": null, "cpu_s": 0.104, "rss_idle_mb": 73, "rss_peak_mb": 99, "detail_while_busy_ms": 147, "control_center_ms": 60}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 5000, "status": 200, "seconds": 0.5}
+{"phase": "http-page", "backend": "postgres", "size": 5000, "call": "page", "runs": 20, "median_ms": 46.1, "max_ms": 50.5, "bytes": 23289, "cpu_ms": 25.5, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 5000, "call": "page-search-filter-sort", "runs": 20, "median_ms": 52.5, "max_ms": 58.4, "bytes": 23343, "cpu_ms": 25.0, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 5000, "call": "page-200-by-size", "runs": 20, "median_ms": 66.1, "max_ms": 84.1, "bytes": 92149, "cpu_ms": 36.0, "rss_idle_mb": 73, "rss_peak_mb": 76}
+{"phase": "http-page", "backend": "postgres", "size": 5000, "call": "page-last", "runs": 20, "median_ms": 36.4, "max_ms": 47.0, "bytes": 506, "cpu_ms": 19.0, "rss_idle_mb": 73, "rss_peak_mb": 76}
+{"phase": "http", "backend": "postgres", "size": 5000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 511, "list_max_ms": 545, "bytes": 35421168, "content_encoding": null, "cpu_s": 0.437, "rss_idle_mb": 73, "rss_peak_mb": 203, "detail_while_busy_ms": 466, "control_center_ms": 62}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 10000, "status": 200, "seconds": 1.03}
+{"phase": "http-page", "backend": "postgres", "size": 10000, "call": "page", "runs": 20, "median_ms": 50.3, "max_ms": 53.8, "bytes": 23319, "cpu_ms": 25.0, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 10000, "call": "page-search-filter-sort", "runs": 20, "median_ms": 64.2, "max_ms": 68.3, "bytes": 23350, "cpu_ms": 25.5, "rss_idle_mb": 73, "rss_peak_mb": 73}
+{"phase": "http-page", "backend": "postgres", "size": 10000, "call": "page-200-by-size", "runs": 20, "median_ms": 77.1, "max_ms": 86.0, "bytes": 92189, "cpu_ms": 36.0, "rss_idle_mb": 73, "rss_peak_mb": 76}
+{"phase": "http-page", "backend": "postgres", "size": 10000, "call": "page-last", "runs": 20, "median_ms": 94.7, "max_ms": 97.7, "bytes": 23288, "cpu_ms": 24.5, "rss_idle_mb": 73, "rss_peak_mb": 76}
+{"phase": "http", "backend": "postgres", "size": 10000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 972, "list_max_ms": 1002, "bytes": 71502391, "content_encoding": null, "cpu_s": 0.847, "rss_idle_mb": 73, "rss_peak_mb": 337, "detail_while_busy_ms": 882, "control_center_ms": 66}
+{"phase": "writes", "backend": "postgres", "size": 10000, "call": "refresh", "rounds": 300, "median_ms": 13.26, "p95_ms": 15.39}
+{"phase": "writes", "backend": "postgres", "size": 10000, "call": "refresh-unchanged", "rounds": 300, "median_ms": 11.15, "p95_ms": 12.7}
+{"phase": "writes", "backend": "postgres", "size": 10000, "call": "destination-progress", "rounds": 300, "median_ms": 10.71, "p95_ms": 12.54}
+{"phase": "writes", "backend": "postgres", "size": 10000, "call": "create", "rounds": 300, "median_ms": 12.15, "p95_ms": 13.9}
+{"phase": "startup", "backend": "postgres", "size": 16100, "call": "first-start-fill", "median_ms": 5869.8}
+{"phase": "startup", "backend": "postgres", "size": 16100, "call": "start", "median_ms": 48.3}
