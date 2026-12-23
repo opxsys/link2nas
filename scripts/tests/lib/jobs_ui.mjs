@@ -3,6 +3,8 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import pw from '../e2e/node_modules/playwright-core/index.js'
 import { scenarios } from './jobs_ui_scenarios.mjs'
 import { dashboardScenarios, measureDashboard } from './jobs_ui_dashboard.mjs'
+import { measureLoad } from './jobs_ui_load.mjs'
+import { updateScenarios } from './jobs_ui_update.mjs'
 import { measurePolling, pollingScenarios, soak } from './jobs_ui_polling.mjs'
 
 const { BASE_URL, BENCH_WORK, BENCH_STATE, BENCH_RESULTS, UI_OUT, UI_STEPS } = process.env
@@ -133,21 +135,26 @@ async function screenshots(token) {
 }
 
 let failed = 0
-if (UI_STEPS.includes('measure')) {
+const steps = UI_STEPS.split(' ')
+if (steps.includes('measure')) {
   for (const [size, user] of Object.entries(state)) await measure(size, user.token)
   await screenshots((state['1000'] ?? Object.values(state)[0]).token)
 }
-if (UI_STEPS.includes('dashboard')) {
+if (steps.includes('dashboard')) {
   for (const [size, user] of Object.entries(state)) await measureDashboard({ size, token: user.token, open, record })
 }
-const steps = UI_STEPS.split(' ')
+if (steps.includes('loadmeasure')) {
+  await measureLoad({ browser, base: BASE_URL, token: (state['1000'] ?? Object.values(state)[0]).token, record })
+}
 if (steps.includes('pollmeasure')) await measurePolling({ state, open, record })
 if (steps.includes('soak')) await soak({ state, open, record })
-if (steps.includes('scenarios') || steps.includes('polling')) {
+if (steps.some((step) => ['scenarios', 'polling', 'update'].includes(step))) {
   // The polling ones come last: they change what the accounts hold.
   const all = [
     ...(steps.includes('scenarios') ? [...scenarios({ state, open, api }), ...dashboardScenarios({ state, open, api })] : []),
-    ...pollingScenarios({ state, open, api }),
+    ...(steps.includes('scenarios') || steps.includes('update')
+      ? updateScenarios({ state, open, browser, base: BASE_URL }) : []),
+    ...(steps.includes('scenarios') || steps.includes('polling') ? pollingScenarios({ state, open, api }) : []),
   ]
   for (const [name, scenario] of all) {
     try {

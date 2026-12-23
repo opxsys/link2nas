@@ -68,3 +68,18 @@ main-thread time from 61–103 to 34–51 ms per minute while a job moves.
 
 Soak (SQLite, 1000 jobs): 2641 DOM nodes and 396 listeners after 10 as after
 200 visits, then six minutes of polling at 12 requests per minute.
+
+## Loading
+
+`UI_STEPS=loadmeasure` (`baseline/loading-lot7-*.jsonl`): Chromium, median of 5,
+"wan" being 100 ms of latency and 10 Mbit/s.
+
+| | Before | After |
+|---|---|---|
+| Static bytes, cold cache | 884 KB | 135 KB |
+| Dashboard usable, wan, cold / warm | 1465 / 665 ms | 817 / 560 ms |
+| Jobs usable, wan, cold / warm | 1382 / 571 ms | 731 / 474 ms |
+| Sign-in usable, wan, cold / warm | 1153 / 330 ms | 473 / 225 ms |
+
+On the local network the differences stay within a few frames.
+`scripts/tests/run_docker_update_test.sh` covers updates of real images.

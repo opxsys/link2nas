@@ -8,6 +8,8 @@
 # UI_STEPS=measure       skips the scenarios, which need the paginated page
 #          polling       only the polling scenarios (several minutes)
 #          pollmeasure   one minute of polling per page and situation
+#          update        only the routes and update scenarios
+#          loadmeasure   load times and transferred bytes, cold and warm cache
 #          soak          200 visits then UI_SOAK_MINUTES (6) of polling
 # UI_OUT=/path           keeps results and screenshots there
 # UI_SIZES="100 1000"    other account sizes (the scenarios expect the default three)
@@ -50,7 +52,7 @@ mkdir -p "$APP/frontend-next"
 rm -rf "$APP/frontend-next/dist"
 cp -r "$DIST" "$APP/frontend-next/dist"
 start_instance
-export BENCH_RESULTS="$OUT/$BACKEND.jsonl" BENCH_REVISION="$REVISION" UI_OUT="$OUT" UI_STEPS PYTHON BENCH
+export BENCH_RESULTS="$OUT/$BACKEND.jsonl" BENCH_REVISION="$REVISION" UI_OUT="$OUT" UI_STEPS PYTHON BENCH APP
 : >"$BENCH_RESULTS"
 
 cd "$APP"
