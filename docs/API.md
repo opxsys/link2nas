@@ -10,18 +10,21 @@ All API routes use the prefix `/api/v2` unless stated otherwise.
 
 ### Multi-user mode
 
-Every protected endpoint requires an `X-Api-Key` header carrying either:
-
-- a **session token** obtained from `POST /api/v2/auth/login`, or
-- a **user API key** created under `POST /api/v2/me/api-keys`.
+Every protected `/api/v2` endpoint requires an `X-Api-Key` header carrying a
+**session token** obtained from `POST /api/v2/auth/login` (or another sign-in
+method).
 
 ```
-X-Api-Key: l2n_a1b2c3d4.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+X-Api-Key: l2n_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
+
+**User API keys** (`POST /api/v2/me/api-keys`) are for external clients of the
+[qBittorrent-compatible API](QBITTORRENT_COMPATIBILITY.md); `/api/v2` does not
+accept them.
 
 ### Single-user mode
 
-When `V2_SINGLE_USER_MODE=true`, authentication is bypassed. The `X-Api-Key` header is accepted but not required.
+When `LINK2NAS_SINGLE_USER_MODE=true`, authentication is bypassed. The `X-Api-Key` header is accepted but not required.
 
 ### User roles
 

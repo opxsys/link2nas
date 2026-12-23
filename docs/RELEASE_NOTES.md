@@ -1,5 +1,77 @@
 # Release Notes
 
+## v3.7.0-beta.10
+
+Changes since `v3.7.0-beta.9`. This release is about large job lists and about how a version gets published.
+
+### Before upgrading
+
+- **Back up** the database and `V2_SECRET_ENCRYPTION_KEY`.
+- The database is migrated automatically at the first start: new columns and a trigger on `jobs`, two indexes,
+  then the new columns are filled from the existing jobs. Nothing is removed.
+- On a very large PostgreSQL database the service does not answer until that filling is done. Let it finish;
+  an interrupted start resumes. See [CONFIGURATION.md](CONFIGURATION.md).
+- Rolling back to `v3.7.0-beta.9` works on the migrated database. Jobs it writes are recomputed at the next upgrade.
+- Reload the tabs left open after the upgrade.
+
+### Performance
+
+Measured on one 4-core machine with synthetic data, on throwaway instances; other machines will differ.
+
+| With 10 000 jobs | beta.9 | beta.10 |
+|---|---|---|
+| `GET /api/v2/jobs` with the default 30 s Gunicorn timeout | HTTP 500 | answers in about 1 s |
+| Same request, SQLite, timeout raised | 39 s, 60 003 SQL queries | 0.9 s, 5 queries |
+| One page of the new list (SQLite / PostgreSQL) | — | 25 / 50 ms, 23 KB |
+| Jobs page in the browser | tab crashed | usable in 0.2 to 0.4 s |
+| `control-center` (SQLite) | about 930 ms | about 10 ms |
+| Data read by each Dashboard refresh | 71.5 MB | 12.7 KB |
+
+- Interface on first load: 135 KB transferred instead of about 880 KB (Brotli). With 100 ms of latency the
+  Jobs page is usable in 0.73 s instead of 1.38 s with an empty cache.
+- Requests per minute, Jobs / Dashboard: unchanged at 12 / 36 while a job is moving; 2 / 6 at rest instead of
+  12 / 36; none while the tab is hidden.
+- `GET /api/v2/jobs` keeps its response, so it is still large (72 MB at 10 000 jobs).
+- One thing got slower: a search now goes to the server, so results appear after about 0.35 to 0.4 s
+  (including a 0.3 s pause while typing) instead of about 30 ms on a small account.
+
+### Jobs and Dashboard
+
+- The Jobs page is paginated: 50 per page by default, 25, 100 or 200 on demand. Search, filters and sorting
+  apply to all jobs, on the server, and are kept in the address.
+- Details are loaded when a job is selected. The selection stays across pages and filters.
+- A magnet link added from another tab is selected even when a filter hides it.
+- A direct link without a file name is listed by its address without credentials or parameters.
+- Recent jobs on the Dashboard use the same names, and no longer show a raw magnet or URL.
+- Job details open from the keyboard.
+- Pages refresh every 5 s while a job is moving, every 30 s otherwise, and not at all in a hidden tab.
+  A job added from outside (Prowlarr, API) can take 30 s to appear on an idle page.
+
+### Sessions and errors
+
+- A lost network or a server error no longer signs you out; only a refusal does.
+- A tab reloads when another account signs in elsewhere in the same browser.
+
+### API
+
+- New: `GET /api/v2/jobs/page` and `GET /api/v2/jobs/day-counts`. See [API.md](API.md).
+- Existing endpoints keep their shape. Jobs created at the same instant are now ordered by id.
+- API responses are sent with `Cache-Control: private, no-store`.
+
+### Deployment
+
+- Hashed assets are cached for good, the page is revalidated, and compressed files are built in the image.
+- A missing asset now answers 404 instead of the page.
+- The GHCR image has a description and complete OCI metadata. `latest` still follows betas, and no longer
+  moves back when an older tag is published again.
+- A version is published only after the tests of its commit and a smoke test of its image, then announced
+  as a GitHub Release.
+
+### Known issue
+
+- The **session inactivity** setting is not enforced: a session lasts until sign-out. This was already the case
+  in earlier versions. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
 ## v3.7.0-beta.9
 
 Changes since `v3.7.0-beta.8`.
