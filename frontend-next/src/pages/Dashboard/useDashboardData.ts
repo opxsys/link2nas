@@ -1,19 +1,20 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { getControlCenter } from '@/api/system'
-import { fetchDayCounts, fetchRecentJobs } from './dashboard.api'
 import { getMaintenanceStatus } from '@/api/admin-maintenance'
 import { listProviderConfigs } from '@/api/provider-configs'
 import { listDestinationConfigs } from '@/api/destination-configs'
 import { ApiError } from '@/api/client'
+import { useI18n } from '@/i18n'
+import { useMagnetJobs } from '@/lib/magnetChannel'
+import { keepUnchanged } from '@/lib/keepUnchanged'
+import { superseded } from '@/lib/polling/poller'
+import { usePoller } from '@/lib/polling/usePoller'
+import { fetchDayCounts, fetchRecentJobs } from './dashboard.api'
 import type { ControlCenter } from '@/api/system'
 import type { JobListItem } from '@/api/jobs'
 import type { MaintenanceStatus } from '@/pages/Admin/admin.types'
 import type { ProviderConfig } from '@/api/provider-configs'
 import type { DestinationConfig } from '@/api/destination-configs'
-import { useI18n } from '@/i18n'
-import { useMagnetJobs } from '@/lib/magnetChannel'
-
-const POLL_MS = 5_000
 
 export interface DashboardState {
   controlCenter: ControlCenter | null
@@ -45,63 +46,60 @@ export function useDashboardData(): DashboardState {
   const [maintenance, setMaintenance] = useState<MaintenanceStatus | null>(null)
   const [providers, setProviders] = useState<ProviderConfig[] | null>(null)
   const [destinations, setDestinations] = useState<DestinationConfig[] | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [settled, setSettled] = useState({ config: false, jobs: false })
   const [error, setError] = useState<string | null>(null)
   const [canViewStorage, setCanViewStorage] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  // Lightweight poll: only refresh frequently-changing data
-  const fetchPolled = useCallback(async () => {
-    try {
-      const [cc, recent, counts] = await Promise.all([getControlCenter(), fetchRecentJobs(), fetchDayCounts()])
-      setControlCenter(cc)
-      setRecentJobs(recent)
-      setDayCounts(counts)
-    } catch {
-      // Silently ignore poll errors; the initial error banner is enough
-    }
+  // Read once: these change from the settings pages, not by themselves.
+  const loadConfig = useCallback(async () => {
+    const [maint, provs, dests] = await Promise.all([
+      fetchMaintenance(),
+      listProviderConfigs().catch(() => null),
+      listDestinationConfigs().catch(() => null),
+    ])
+    setMaintenance(maint.data)
+    setCanViewStorage(maint.canView)
+    setProviders(provs)
+    setDestinations(dests)
+    setSettled((previous) => ({ ...previous, config: true }))
   }, [])
+  useEffect(() => { void loadConfig() }, [loadConfig])
 
-  useMagnetJobs(() => { void fetchPolled() })
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+  const refreshJobs = usePoller(async (signal, reason) => {
     try {
-      const [cc, recent, counts, maintResult, provs, dests] = await Promise.all([
-        getControlCenter(),
-        fetchRecentJobs(),
-        fetchDayCounts(),
-        fetchMaintenance(),
-        listProviderConfigs().catch(() => null),
-        listDestinationConfigs().catch(() => null),
+      const [cc, recent, day] = await Promise.all([
+        getControlCenter(signal), fetchRecentJobs(signal), fetchDayCounts(signal),
       ])
-      setControlCenter(cc)
-      setRecentJobs(recent)
-      setDayCounts(counts)
-      setMaintenance(maintResult.data)
-      setCanViewStorage(maintResult.canView)
-      setProviders(provs)
-      setDestinations(dests)
+      signal.throwIfAborted()
+      // The time of the answer is not shown: alone, it is not a change.
+      setControlCenter((previous) =>
+        keepUnchanged(previous, { ...cc, generated_at: previous?.generated_at ?? cc.generated_at }))
+      setRecentJobs((previous) => keepUnchanged(previous, recent.items))
+      setDayCounts((previous) => keepUnchanged(previous, day.counts))
+      setError(null)
+      setSettled((previous) => (previous.jobs ? previous : { ...previous, jobs: true }))
+      return { active: recent.active, maxDelayMs: day.msUntilTomorrow }
     } catch (err) {
       // 401 → client.ts already cleared the token and dispatched auth-expired;
       // ProtectedRoute will redirect to login, no need to show a banner.
       const isAuthError = err instanceof ApiError && err.status === 401
-      if (!isAuthError) {
-        setError(t('dashboardLoadFailed'))
+      if (!superseded(signal) && (reason === 'start' || reason === 'manual')) {
+        if (!isAuthError) setError(t('dashboardLoadFailed'))
+        setSettled((previous) => ({ ...previous, jobs: true }))
       }
-    } finally {
-      setLoading(false)
+      throw err
     }
-  }, [])
+  }, 'dashboard')
 
-  useEffect(() => {
-    void load()
-    timerRef.current = setInterval(() => { void fetchPolled() }, POLL_MS)
-    return () => {
-      if (timerRef.current !== null) clearInterval(timerRef.current)
-    }
-  }, [load, fetchPolled])
+  useMagnetJobs(() => { void refreshJobs('sync') })
 
-  return { controlCenter, recentJobs, dayCounts, maintenance, providers, destinations, loading, error, canViewStorage, refresh: load }
+  const refresh = useCallback(() => {
+    void loadConfig()
+    void refreshJobs('manual')
+  }, [loadConfig, refreshJobs])
+
+  return {
+    controlCenter, recentJobs, dayCounts, maintenance, providers, destinations,
+    loading: !(settled.config && settled.jobs), error, canViewStorage, refresh,
+  }
 }

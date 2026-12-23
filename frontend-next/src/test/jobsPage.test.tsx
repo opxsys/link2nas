@@ -34,16 +34,18 @@ const item = (n: number): JobListItem => ({
 
 /** A server holding `total` jobs. */
 let total = 120
+let removed = new Set<string>()
+let active = false
 let requests: URLSearchParams[] = []
 
 function answer(query: string): JobPage {
   const params = new URLSearchParams(query)
   const page = Number(params.get('page'))
   const perPage = Number(params.get('per_page'))
-  const all = Array.from({ length: total }, (_, i) => item(i + 1))
+  const all = Array.from({ length: total }, (_, i) => item(i + 1)).filter((job) => !removed.has(job.id))
   return {
     items: all.slice((page - 1) * perPage, page * perPage), total, page, per_page: perPage,
-    pages: Math.ceil(total / perPage), sort: 'created_at', order: 'desc',
+    pages: Math.ceil(total / perPage), sort: 'created_at', order: 'desc', active,
     facets: {
       statuses: [{ value: 'completed', count: total }],
       providers: [{ value: 'main', count: total }],
@@ -78,6 +80,8 @@ beforeEach(() => {
   localStorage.clear()
   invalidateMe()
   total = 120
+  removed = new Set()
+  active = false
   requests = []
   vi.mocked(getMe).mockResolvedValue({ id: 'alice', preferred_language: 'en' } as never)
   vi.mocked(listJobPage).mockReset().mockImplementation(async (query) => {
@@ -205,7 +209,7 @@ describe('selection', () => {
     await open()
     fireEvent.click(row(3))
     await tick()
-    expect(getJob).toHaveBeenCalledWith('job-3')
+    expect(getJob).toHaveBeenCalledWith('job-3', expect.anything())
     await click('Next page')
     expect(screen.getByText('details of job-3')).toBeTruthy()
   })
@@ -214,8 +218,9 @@ describe('selection', () => {
     await open()
     fireEvent.click(row(3))
     await tick()
+    removed.add('job-3')
     vi.mocked(getJob).mockRejectedValue(new ApiError('Not found', 404))
-    await tick(5000)
+    await tick(30_000)
     expect(screen.queryByText('details of job-3')).toBeNull()
   })
 
@@ -255,7 +260,7 @@ describe('keyboard', () => {
   it('opens the details from the row button and moves to the panel', async () => {
     await open()
     await press(name(3))
-    expect(getJob).toHaveBeenCalledWith('job-3')
+    expect(getJob).toHaveBeenCalledWith('job-3', expect.anything())
     expect(document.activeElement).toBe(panel())
     expect(name(3).getAttribute('aria-expanded')).toBe('true')
   })

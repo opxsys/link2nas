@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { cn } from '@/lib/utils'
 import DashboardDefaultConfig from './DashboardDefaultConfig'
 import DashboardStorage from './DashboardStorage'
@@ -13,7 +14,7 @@ interface Props {
   canViewStorage: boolean
 }
 
-export default function DashboardConfigGrid({ providers, destinations, disk, loading, canViewStorage }: Props) {
+function DashboardConfigGrid({ providers, destinations, disk, loading, canViewStorage }: Props) {
   return (
     <div className={cn('grid grid-cols-1 gap-4', canViewStorage && 'lg:grid-cols-2')}>
       <DashboardDefaultConfig providers={providers} destinations={destinations} loading={loading} />
@@ -21,3 +22,5 @@ export default function DashboardConfigGrid({ providers, destinations, disk, loa
     </div>
   )
 }
+
+export default memo(DashboardConfigGrid)

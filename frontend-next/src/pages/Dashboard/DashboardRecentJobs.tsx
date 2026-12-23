@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import SectionCard from '@/components/common/SectionCard'
 import StatusBadge from '@/components/status/StatusBadge'
@@ -18,7 +19,7 @@ function formatDate(iso: string): string {
   })
 }
 
-export default function DashboardRecentJobs({ jobs, loading }: Props) {
+function DashboardRecentJobs({ jobs, loading }: Props) {
   const { t } = useI18n()
 
   return (
@@ -78,3 +79,5 @@ export default function DashboardRecentJobs({ jobs, loading }: Props) {
     </SectionCard>
   )
 }
+
+export default memo(DashboardRecentJobs)

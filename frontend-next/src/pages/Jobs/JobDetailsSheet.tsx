@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { memo, useState, useEffect } from 'react'
 import {
   X, Copy, CheckCircle2, Send, Trash2, Play, RefreshCcw, CircleX,
   Loader2, AlertCircle, Link as LinkIcon, Unlock, RefreshCw,
@@ -75,7 +75,7 @@ function InlineSelector<T extends { id: string }>({ items, onSelect, onCancel, t
   )
 }
 
-export default function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, onDeleteRequest, onDismissError }: Props) {
+function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, onDeleteRequest, onDismissError }: Props) {
   const { t } = useI18n()
   const [tab, setTab] = useState<Tab>('summary')
   const [showDestSelector, setShowDestSelector] = useState<'send' | 'other' | null>(null)
@@ -467,3 +467,6 @@ export default function JobDetailsSheet({ job, actionPending, actionError, onClo
     </div>
   )
 }
+
+/** Unchanged details are not rendered again while the list is polled. */
+export default memo(JobDetailsSheet)

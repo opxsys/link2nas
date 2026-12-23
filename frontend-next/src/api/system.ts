@@ -25,6 +25,6 @@ export interface ControlCenter {
   restart_cooldowns: Record<string, number>
 }
 
-export function getControlCenter(): Promise<ControlCenter> {
-  return request<ControlCenter>('/api/v2/system/control-center')
+export function getControlCenter(signal?: AbortSignal): Promise<ControlCenter> {
+  return request<ControlCenter>('/api/v2/system/control-center', { signal })
 }

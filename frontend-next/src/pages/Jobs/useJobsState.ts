@@ -14,8 +14,9 @@ import type { ProviderConfig } from '@/api/provider-configs'
 export function useJobsState() {
   const { t } = useI18n()
   const { query, ready, setQuery } = useJobsQuery()
-  const list = useJobPage(ready ? toApiQuery(query) : null)
-  const selection = useSelectedJob(list.data)
+  const selection = useSelectedJob()
+  const list = useJobPage(ready ? toApiQuery(query) : null, (page, reason) =>
+    selection.sync(page, reason === 'manual' || reason === 'resume'))
   const [configuredProviders, setConfiguredProviders] = useState<ProviderConfig[] | null>(null)
   const [actionPending, setActionPending] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -48,7 +49,7 @@ export function useJobsState() {
         const updated = await runJobAction(action, jobId, payload, t('missingFileId'))
         if (selection.selectedIdRef.current === updated.id) selection.showJob(updated)
       }
-      void list.load({ silent: true })
+      void list.refresh('sync')
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : t('actionFailed'))
     } finally {
@@ -62,7 +63,7 @@ export function useJobsState() {
     try {
       await apiDeleteJob(jobId)
       if (selection.selectedIdRef.current === jobId) selection.clearSelection()
-      await list.load({ silent: true })
+      await list.refresh('sync')
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : t('deleteFailed'))
     } finally {
@@ -89,7 +90,7 @@ export function useJobsState() {
     deletePendingId, setDeletePendingId, confirmDelete,
     refresh: async (options?: { silent?: boolean }) => {
       if (!options?.silent) void loadProviders()
-      await list.load(options)
+      await list.refresh(options?.silent ? 'sync' : 'manual')
     },
   }
 }

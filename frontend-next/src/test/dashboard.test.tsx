@@ -34,7 +34,7 @@ beforeEach(() => {
   invalidateMe()
   vi.mocked(getMe).mockResolvedValue({ id: 'alice', preferred_language: 'en' } as never)
   vi.mocked(listJobPage).mockReset().mockResolvedValue(
-    { items: Array.from({ length: 25 }, (_, i) => item(i + 1)) } as never)
+    { items: Array.from({ length: 25 }, (_, i) => item(i + 1)), active: true } as never)
   vi.mocked(getJobDayCounts).mockReset().mockResolvedValue({ completed: 7, failed: 3 })
 })
 afterEach(() => {
@@ -50,7 +50,7 @@ describe('dashboard', () => {
     open()
     await screen.findByText('Release 10')
     expect(screen.queryByText('Release 11')).toBeNull()
-    expect(listJobPage).toHaveBeenCalledWith('sort=updated_at&order=desc&per_page=25')
+    expect(listJobPage).toHaveBeenCalledWith('sort=updated_at&order=desc&per_page=25', expect.any(AbortSignal))
     expect(card('Completed Today')).toContain('7')
     expect(card('Failed Today')).toContain('3')
     expect(card('Active Jobs')).toContain('3')
@@ -61,9 +61,9 @@ describe('dashboard', () => {
     vi.useFakeTimers({ now: new Date('2026-03-28T22:59:58Z') })
     open()
     await act(() => vi.advanceTimersByTimeAsync(0))
-    expect(vi.mocked(getJobDayCounts).mock.lastCall).toEqual(['2026-03-27T23:00:00.000Z', '2026-03-28T23:00:00.000Z'])
+    expect(vi.mocked(getJobDayCounts).mock.lastCall).toEqual(['2026-03-27T23:00:00.000Z', '2026-03-28T23:00:00.000Z', expect.any(AbortSignal)])
     await act(() => vi.advanceTimersByTimeAsync(5000))
-    expect(vi.mocked(getJobDayCounts).mock.lastCall).toEqual(['2026-03-28T23:00:00.000Z', '2026-03-29T22:00:00.000Z'])
+    expect(vi.mocked(getJobDayCounts).mock.lastCall).toEqual(['2026-03-28T23:00:00.000Z', '2026-03-29T22:00:00.000Z', expect.any(AbortSignal)])
     expect(listJobPage).toHaveBeenCalledTimes(2)
   })
 

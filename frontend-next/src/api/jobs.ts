@@ -111,8 +111,8 @@ export interface CloneResult {
 
 // ── Get ─────────────────────────────────────────────────────────────
 
-export const getJob = (id: string): Promise<RealJob> =>
-  request<RealJob>(`/api/v2/jobs/${id}`)
+export const getJob = (id: string, signal?: AbortSignal): Promise<RealJob> =>
+  request<RealJob>(`/api/v2/jobs/${id}`, { signal })
 
 /** A row of the paginated list: no source, payload or link. */
 export interface JobListItem {
@@ -141,6 +141,8 @@ export interface JobPage {
   page: number
   per_page: number
   pages: number
+  /** Over all of the user's jobs: whether any is expected to change by itself. */
+  active: boolean
   sort: string
   order: string
   facets: { statuses: JobFacet[]; providers: JobFacet[]; destinations: JobFacet[] }
@@ -150,8 +152,10 @@ export const listJobPage = (queryString: string, signal?: AbortSignal): Promise<
   request<JobPage>(`/api/v2/jobs/page?${queryString}`, { signal })
 
 /** Jobs completed and failed between two instants: the browser's own day. */
-export const getJobDayCounts = (since: string, until: string): Promise<{ completed: number; failed: number }> =>
-  request(`/api/v2/jobs/day-counts?${new URLSearchParams({ since, until })}`)
+export const getJobDayCounts = (
+  since: string, until: string, signal?: AbortSignal,
+): Promise<{ completed: number; failed: number }> =>
+  request(`/api/v2/jobs/day-counts?${new URLSearchParams({ since, until })}`, { signal })
 
 // ── Lifecycle ──────────────────────────────────────────────────────────────
 

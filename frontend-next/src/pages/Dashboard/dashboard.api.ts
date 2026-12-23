@@ -16,11 +16,15 @@ export function localDayBounds(now: Date = new Date()): { since: string; until: 
   return { since: midnight(0), until: midnight(1) }
 }
 
-export async function fetchRecentJobs(): Promise<JobListItem[]> {
-  return (await listJobPage(RECENT_QUERY)).items.slice(0, RECENT_LIMIT)
+/** The last updated jobs, and whether any job of the user is moving. */
+export async function fetchRecentJobs(signal?: AbortSignal): Promise<{ items: JobListItem[]; active: boolean }> {
+  const page = await listJobPage(RECENT_QUERY, signal)
+  return { items: page.items.slice(0, RECENT_LIMIT), active: page.active }
 }
 
-export function fetchDayCounts() {
+export async function fetchDayCounts(signal?: AbortSignal) {
   const { since, until } = localDayBounds()
-  return getJobDayCounts(since, until)
+  const counts = await getJobDayCounts(since, until, signal)
+  // The counters start over at midnight: ask again then.
+  return { counts, msUntilTomorrow: Math.max(Date.parse(until) - Date.now(), 0) + 500 }
 }

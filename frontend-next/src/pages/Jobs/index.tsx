@@ -13,12 +13,20 @@ import JobDetailsPlaceholder from './JobDetailsPlaceholder'
 import JobsPagination from './JobsPagination'
 import { hasFilters } from './jobsQuery'
 import { usePanelFocus } from './usePanelFocus'
+import { useStableCallback } from '@/lib/useStableCallback'
 
 export default function Jobs() {
   const { t } = useI18n()
   const state = useJobsState()
   useMagnetSelection(state)
   const panel = usePanelFocus(state.selectedJobId, state.clearSelection)
+  const select = useStableCallback((id: string, fromKeyboard: boolean) => {
+    panel.opening(fromKeyboard)
+    void state.selectJob(id)
+  })
+  const act = useStableCallback(state.performAction)
+  const askDelete = useStableCallback(state.setDeletePendingId)
+  const dismissError = useStableCallback(state.clearActionError)
   const location = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<string | null>(null)
@@ -93,10 +101,7 @@ export default function Jobs() {
                 sort={query.sort}
                 order={query.order}
                 onSort={(sort, order) => setQuery({ sort, order })}
-                onSelect={(id, fromKeyboard) => {
-                  panel.opening(fromKeyboard)
-                  void state.selectJob(id)
-                }}
+                onSelect={select}
                 onClearFilters={state.clearAllFilters}
               />
             </div>
@@ -122,9 +127,9 @@ export default function Jobs() {
                   actionPending={state.actionPending}
                   actionError={state.actionError}
                   onClose={state.clearSelection}
-                  onAction={state.performAction}
-                  onDeleteRequest={(id) => state.setDeletePendingId(id)}
-                  onDismissError={state.clearActionError}
+                  onAction={act}
+                  onDeleteRequest={askDelete}
+                  onDismissError={dismissError}
                 />
               ) : (
                 <JobDetailsPlaceholder error={state.detailError} onClose={state.clearSelection} />

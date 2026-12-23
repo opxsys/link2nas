@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Activity, Clock, CircleCheck, CircleX } from 'lucide-react'
 import MetricCard from '@/components/common/MetricCard'
 import { useI18n } from '@/i18n'
@@ -14,7 +15,7 @@ const ACTIVE_STATUSES = [
   'downloading', 'sending', 'cancel_requested',
 ]
 
-export default function DashboardMetrics({ controlCenter, dayCounts, loading }: Props) {
+function DashboardMetrics({ controlCenter, dayCounts, loading }: Props) {
   const { t } = useI18n()
   const sc = controlCenter?.status_counts ?? {}
   const activeJobs  = ACTIVE_STATUSES.reduce((sum, s) => sum + (sc[s] ?? 0), 0)
@@ -59,3 +60,5 @@ export default function DashboardMetrics({ controlCenter, dayCounts, loading }: 
     </div>
   )
 }
+
+export default memo(DashboardMetrics)
