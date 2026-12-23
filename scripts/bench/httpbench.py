@@ -14,7 +14,7 @@ import time
 import urllib.error
 import urllib.request
 
-from guard import STATE, record
+from guard import PAGE_CALLS, STATE, record
 
 BASE = os.environ["BASE_URL"]
 TIMEOUT = int(os.environ["BENCH_GUNICORN_TIMEOUT"])
@@ -104,6 +104,25 @@ def measure(size, user):
            detail_while_busy_ms=round(blocked * 1000), control_center_ms=round(control * 1000))
 
 
+def measure_pages(size, user, runs=20):
+    """A fresh worker serving only pages, so that its peak memory is theirs."""
+    token = user["token"]
+    with Server("-t", str(TIMEOUT)) as server:
+        pid = server.worker()
+        idle = memory_mb(pid, "VmRSS")
+        for name, url in PAGE_CALLS.items():
+            before = cpu_seconds(pid)
+            samples = [get(url, token) for _ in range(runs)]
+            if samples[0][2] == 404:
+                return
+            assert all(s[2] == 200 for s in samples), samples
+            record("http-page", size=size, call=name, runs=runs,
+                   median_ms=round(statistics.median(s[0] for s in samples) * 1000, 1),
+                   max_ms=round(max(s[0] for s in samples) * 1000, 1), bytes=samples[0][1],
+                   cpu_ms=round((cpu_seconds(pid) - before) / runs * 1000, 1),
+                   rss_idle_mb=idle, rss_peak_mb=memory_mb(pid, "VmHWM"))
+
+
 def main():
     with open(STATE, encoding="utf-8") as handle:
         state = json.load(handle)
@@ -113,6 +132,7 @@ def main():
         with Server():
             seconds, _, status, _ = get("/api/v2/jobs", user["token"])
         record("http-default-timeout", size=size, status=status, seconds=round(seconds, 2))
+        measure_pages(size, user)
         if internal[size] > MAX_SECONDS:
             record("http", size=size, skipped=f"internal call over {MAX_SECONDS:.0f} s")
             continue

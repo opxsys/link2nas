@@ -19,6 +19,11 @@ from backend.routes_v2.jobs_support.request_validation import (
 from backend.routes_v2.jobs_support.create_routes import register_create_job_routes
 from backend.routes_v2.jobs_support.destination_routes import register_destination_job_routes
 from backend.routes_v2.jobs_support.lifecycle_routes import register_lifecycle_job_routes
+from backend.services_v2.job_support.page import (
+    PageParameterError,
+    build_job_page,
+    parse_page_request,
+)
 
 jobs_v2_bp = Blueprint("jobs_v2", __name__, url_prefix="/api/v2/jobs")
 
@@ -36,6 +41,19 @@ def list_jobs_v2():
     jobs = service.list_jobs(ctx, status=status)
     context = build_serialization_context(ctx)
     return jsonify([serialize_job(j, context) for j in jobs])
+
+
+@jobs_v2_bp.get("/page")
+def list_job_page_v2():
+    ctx = get_user_context()
+    service: JobService = current_app.config["JOB_SERVICE_V2"]
+
+    try:
+        page_request = parse_page_request(request.args)
+    except PageParameterError as exc:
+        return _error(str(exc), 400)
+
+    return jsonify(build_job_page(service.job_repository, ctx.user_id, page_request))
 
 
 @jobs_v2_bp.get("/<job_id>")

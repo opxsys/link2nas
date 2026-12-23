@@ -47,6 +47,13 @@ class JobRepository(ABC):
     def summarize_for_user(self, user_id: str) -> list[StatusSummary]: ...
 
     @abstractmethod
+    def group_for_list(self, user_id: str, search: str) -> list[tuple[str, str, str, int]]: ...
+
+    @abstractmethod
+    def page_for_list(self, user_id: str, search: str, *, statuses: list[str] | None, provider: str,
+                      destination: str, sort: str, descending: bool, limit: int, offset: int) -> list[dict]: ...
+
+    @abstractmethod
     def get_existing_by_source(
         self,
         user_id: str,

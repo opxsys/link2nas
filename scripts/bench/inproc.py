@@ -5,7 +5,7 @@ import os
 import platform
 import time
 
-from guard import BACKEND, STATE, record
+from guard import BACKEND, PAGE_CALLS, STATE, record
 
 totals = {"queries": 0, "connections": 0, "db": 0.0}
 
@@ -66,11 +66,13 @@ for size, user in state.items():
     headers = {"X-Api-Key": user["token"]}
     for name, url in (("list", "/api/v2/jobs"), ("status", "/api/v2/jobs?status=failed"),
                       ("detail", "/api/v2/jobs/" + user["job"]),
-                      ("control-center", "/api/v2/system/control-center")):
+                      ("control-center", "/api/v2/system/control-center"), *PAGE_CALLS.items()):
         totals.update(queries=0, connections=0, db=0.0)
         start = time.perf_counter()
         response = client.get(url, headers=headers)
         elapsed = time.perf_counter() - start
+        if response.status_code == 404 and name in PAGE_CALLS:
+            continue
         assert response.status_code == 200, (url, response.status_code)
         extra = {}
         if name == "list":

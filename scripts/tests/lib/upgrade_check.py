@@ -1,6 +1,8 @@
 """Steps of run_upgrade_test.sh, run from inside a copy of one version of the code."""
 import hashlib
 import json
+import os
+import subprocess
 import sys
 import time
 
@@ -76,7 +78,86 @@ def explain(sql, params):
     return [dict(row)["QUERY PLAN" if BACKEND == "postgres" else "detail"] for row in result]
 
 
-def snapshot(path):
+def table_hash(table, columns):
+    """Hash of the given columns, or of all of them; returns (columns, hash)."""
+    data = rows(f"SELECT * FROM {table} ORDER BY id")
+    columns = columns or sorted(data[0]) if data else columns or []
+    text = json.dumps([[row[c] for c in columns] for row in data], default=str)
+    return columns, hashlib.sha256(text.encode()).hexdigest()
+
+
+def stale_rows():
+    """(jobs not filled yet, jobs)."""
+    row = rows("SELECT COUNT(*) AS total, SUM(CASE WHEN derived_version IS NULL THEN 1 ELSE 0 END) AS stale "
+               "FROM jobs")[0]
+    return int(row["stale"] or 0), int(row["total"])
+
+
+def interrupt():
+    """Kills a first start of the new code while it fills the columns."""
+    code = ("from config import Settings; from backend.repositories.factory import build_repositories; "
+            "build_repositories(Settings())")
+    process = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        while process.poll() is None:
+            try:
+                stale, total = stale_rows()
+            except Exception:  # the column does not exist yet
+                stale = total = 0
+            if 0 < stale < total:
+                process.kill()
+                break
+            time.sleep(0.002)
+    finally:
+        process.wait()
+    stale, total = stale_rows()
+    if not 0 < stale < total:
+        sys.exit(f"[KO] not interrupted half way: {stale} of {total} rows left")
+    print(f"[INFO] killed during the fill: {stale} of {total} rows left to fill")
+
+
+def check_filled():
+    """Every row carries what its sources give."""
+    from backend.services_v2.job_support.list_fields import derive_list_fields
+
+    wrong = []
+    for row in rows("SELECT * FROM jobs"):
+        expected = derive_list_fields(
+            job_id=row["id"], source_type=row["source_type"], source_value=row["source_value"],
+            provider_payload_json=row["provider_payload_json"], output_links_json=row["output_links_json"])
+        if row["derived_version"] is None or tuple(row[c] for c in expected._fields) != tuple(expected):
+            wrong.append(row["id"])
+    if wrong:
+        sys.exit(f"[KO] {len(wrong)} rows not filled or wrong")
+    print(f"[INFO] list columns correct on all {stale_rows()[1]} jobs")
+
+
+def old_writes():
+    """The previous release, back on the migrated database, creates and updates jobs."""
+    from backend.repositories.factory import build_repositories
+
+    jobs = build_repositories(Settings()).job_repository
+    with open(STATE, encoding="utf-8") as handle:
+        user = json.load(handle)[COMPARED[0]]["user"]
+    first, second, third = jobs.list_for_user(user)[:3]
+    first.provider_payload_json = json.dumps({"filename": "refreshed by the old release", "bytes": 5})
+    first.updated_at = "2030-01-01T00:00:00+00:00"
+    jobs.update_refresh_state(first)
+    second.output_links_json = json.dumps([{"filename": "unrestricted by the old release", "filesize": 6}])
+    jobs.update_unrestrict_state(second)
+    third.id = "created-by-the-old-release"
+    jobs.create(third)
+    print("[INFO] old release: 2 jobs updated and 1 created;", "%d rows stale" % stale_rows()[0])
+
+
+def check_old_writes():
+    check_filled()
+    names = [row["display_name"] for row in rows("SELECT display_name FROM jobs")]
+    if "refreshed by the old release" not in names:
+        sys.exit("[KO] the old release's update is not in the list columns")
+
+
+def snapshot(path, reference=None):
     seen = capture_job_queries()
     from app import create_app
 
@@ -105,13 +186,15 @@ def snapshot(path):
                     plans.setdefault(name, []).append(
                         {"sql": " ".join(sql.split())[:160], "plan": explain(sql, params),
                          "ms": round((time.perf_counter() - start) * 1000, 1)})
-    hashes = {table: hashlib.sha256(json.dumps(rows(f"SELECT * FROM {table} ORDER BY id"), sort_keys=True,
-                                               default=str).encode()).hexdigest() for table in TABLES}
+    previous = json.load(open(reference, encoding="utf-8"))["columns"] if reference else {}
+    columns, hashes = {}, {}
+    for table in TABLES:
+        columns[table], hashes[table] = table_hash(table, previous.get(table))
     index_sql = ("SELECT indexname AS name FROM pg_indexes WHERE tablename = 'jobs'" if BACKEND == "postgres"
                  else "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'jobs'")
     indexes = sorted(row["name"] for row in rows(index_sql))
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump({"responses": responses, "hashes": hashes, "indexes": indexes, "plans": plans}, handle)
+        json.dump({"responses": responses, "columns": columns, "hashes": hashes, "indexes": indexes, "plans": plans}, handle)
 
 
 def compare(before_path, after_path, again_path):
@@ -137,4 +220,5 @@ def compare(before_path, after_path, again_path):
 
 if __name__ == "__main__":
     step, arguments = sys.argv[1], sys.argv[2:]
-    {"prepare": prepare, "snapshot": snapshot, "compare": compare}[step](*arguments)
+    {"prepare": prepare, "snapshot": snapshot, "compare": compare, "interrupt": interrupt,
+     "check-filled": check_filled, "old-writes": old_writes, "check-old-writes": check_old_writes}[step](*arguments)

@@ -7,6 +7,9 @@ KEYS = {
     "internal": ["queries", "connections", "total_ms", "bytes"],
     "http-default-timeout": ["status", "seconds"],
     "http": ["list_median_ms", "cpu_s", "rss_peak_mb", "bytes", "detail_while_busy_ms", "control_center_ms"],
+    "http-page": ["median_ms", "bytes", "cpu_ms", "rss_peak_mb"],
+    "writes": ["median_ms", "p95_ms"],
+    "startup": ["median_ms"],
 }
 
 

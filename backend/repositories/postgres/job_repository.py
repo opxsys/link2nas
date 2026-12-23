@@ -1,7 +1,11 @@
 from backend.models.job import Job, StatusSummary
+from backend.repositories.job_list_mixin import JobListMixin
 
 
-class JobRepository:
+class JobRepository(JobListMixin):
+    placeholder = "%s"
+    position_function = "strpos"
+
     def __init__(self, db):
         self.db = db
 
@@ -74,6 +78,7 @@ class JobRepository:
                     job.destination_progress,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def get_by_id(self, user_id: str, job_id: str) -> Job | None:
         with self.db.connect() as conn:
@@ -283,6 +288,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def record_provider_failure(self, job: Job, fingerprint: str, *, terminal: bool) -> tuple[bool, bool]:
         """Atomically record a provider failure; return (job_exists, first_occurrence)."""
@@ -337,6 +343,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_after_select_files(self, job: Job) -> None:
         with self.db.connect() as conn:
@@ -362,6 +369,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_unrestrict_state(self, job: Job) -> None:
         with self.db.connect() as conn:
@@ -389,6 +397,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_destination_state(self, job: Job) -> None:
         with self.db.connect() as conn:
@@ -493,6 +502,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_status_state(self, job: Job) -> None:
         with self.db.connect() as conn:

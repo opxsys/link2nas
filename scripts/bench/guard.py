@@ -16,6 +16,14 @@ if (not work or not database.startswith(work + os.sep)
 BACKEND = os.environ["V2_DATABASE_BACKEND"]
 STATE = os.environ["BENCH_STATE"]
 
+# Variants of GET /api/v2/jobs/page; skipped on revisions without the endpoint.
+PAGE_CALLS = {
+    "page": "/api/v2/jobs/page",
+    "page-search-filter-sort": "/api/v2/jobs/page?q=release&status=completed&provider=p-realdebrid&sort=name&order=asc",
+    "page-200-by-size": "/api/v2/jobs/page?per_page=200&sort=size",
+    "page-last": "/api/v2/jobs/page?page=200",
+}
+
 
 def record(phase: str, **values) -> None:
     line = json.dumps({"phase": phase, "backend": BACKEND, **values})

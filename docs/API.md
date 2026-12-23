@@ -395,6 +395,32 @@ curl "http://localhost:5000/api/v2/jobs?status=done" \
 
 ---
 
+### `GET /api/v2/jobs/page`
+
+One page of jobs in a light form, for lists. Use `GET /api/v2/jobs/<job_id>` for
+files and links.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `page` | 1 and above | `1` |
+| `per_page` | `25`, `50`, `100`, `200` | `50` |
+| `q` | part of the name, case-insensitive, accents significant | |
+| `status` | as for `GET /api/v2/jobs` | |
+| `provider` | provider profile name, or provider type without a profile | |
+| `destination` | destination profile name, type, or `links-only` | |
+| `sort` | `created_at`, `updated_at`, `name`, `size`, `status` | `created_at` |
+| `order` | `asc`, `desc` | `desc` |
+
+The response holds `items`, `total`, `pages`, `page`, `per_page`, `sort`,
+`order` and `facets` (`statuses`, `providers`, `destinations`, each a list of
+`{value, count}`). A facet applies the search and the other filters, not its
+own. A page past the end has no items. An invalid `page`, `per_page`, `sort` or
+`order` returns HTTP 400.
+
+Items carry no source value, provider payload or link. A direct link without a
+file name is named by its URL without credentials, query or fragment. Sorting by
+name or status follows the database's collation.
+
 ### `GET /api/v2/jobs/<job_id>`
 
 Returns details for a single job.

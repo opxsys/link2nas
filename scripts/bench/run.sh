@@ -51,6 +51,8 @@ step "internal calls (Flask test client)"
 "$PYTHON" "$BENCH/inproc.py" 2>"$WORK/inproc.log" || { tail -20 "$WORK/inproc.log"; exit 1; }
 step "HTTP (gunicorn)"
 "$PYTHON" "$BENCH/httpbench.py" 2>"$WORK/http.log" || { tail -20 "$WORK/http.log"; exit 1; }
+step "write cost (repositories)"
+"$PYTHON" "$BENCH/writes.py" 2>"$WORK/writes.log" || { tail -20 "$WORK/writes.log"; exit 1; }
 
 if [[ "$BROWSER" == --browser ]]; then
   [[ -d "$REPO/frontend-next/dist" ]] || { echo "[KO] Build frontend-next first." >&2; exit 2; }
