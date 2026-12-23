@@ -4,6 +4,7 @@ import MetricCard from '@/components/common/MetricCard'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { formatAppVersion } from '@/lib/appVersion'
 import { useI18n } from '@/i18n'
 import { getMaintenanceStatus } from '@/api/admin-maintenance'
 import { getSmtpSettings } from '@/api/admin-smtp'
@@ -202,7 +203,7 @@ export default function AdminOverview({ singleUserMode }: Props) {
             {general && (
               <ConfigRow
                 label="App"
-                value={`${general.app_name}${maintenance ? ` v${maintenance.app.version}` : ''}`}
+                value={`${general.app_name}${maintenance ? ` ${formatAppVersion(maintenance.app.version)}` : ''}`}
               />
             )}
             {general?.effective_public_base_url && (
