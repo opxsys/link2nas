@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Rehearses the publication of the Docker workflow against a throwaway registry
 # on this machine: candidate by digest, smoke test, tags, OCI metadata.
-# Nothing is sent to GHCR and no git tag is created.
+# Nothing is sent to GHCR and no git tag is created: Docker runs with an empty
+# configuration (no registry login), and every tag is checked to be local.
 #
 #   scripts/tests/run_publish_test.sh [tag name to rehearse]
 set -euo pipefail
@@ -10,10 +11,13 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TAG="${1:-v3.7.0-beta.10}"
 ID="l2n-pub-$$"
 WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/$ID.XXXXXX")"
+# No stored login can be used, whatever this machine is signed in to.
+export DOCKER_CONFIG="$WORK/docker-config"
+mkdir "$DOCKER_CONFIG"
 cleanup() {
   docker rm -fv "$ID-registry" >/dev/null 2>&1 || true
   docker buildx rm "$ID" >/dev/null 2>&1 || true
-  [[ -z "${IMAGE:-}" ]] || docker images --format '{{.Repository}}@{{.Digest}}' | grep "^$IMAGE@" \
+  [[ -z "${IMAGE:-}" ]] || docker images --digests --format '{{.Repository}}@{{.Digest}}' | grep "^$IMAGE@sha256:" \
     | xargs -r docker rmi >/dev/null 2>&1 || true
   rm -rf "$WORK"
 }
@@ -58,7 +62,39 @@ docker pull -q "$IMAGE@$DIGEST" >/dev/null
 scripts/ci/smoke_image.sh "$IMAGE@$DIGEST" sqlite >"$WORK/smoke.log" 2>&1 || { tail -30 "$WORK/smoke.log"; exit 1; }
 echo "[OK] candidate passed the smoke test"
 
-scripts/ci/promote_image.sh "$IMAGE@$DIGEST" <"$WORK/tags"
+# The workflow's own steps, with the repository's tags given by a stand-in for gh.
+mkdir "$WORK/bin"
+cat >"$WORK/bin/gh" <<'GH'
+#!/usr/bin/env bash
+cat "$TAG_LIST"
+GH
+chmod +x "$WORK/bin/gh"
+export PATH="$WORK/bin:$PATH" TAG_LIST="$WORK/taglist" IMAGE GITHUB_REPOSITORY=rehearsal/link2nas
+export GITHUB_SHA="$SHA" GITHUB_REF="refs/tags/$TAG"
+{ git tag --list 'v*' | grep -vx "$TAG" | while read -r t; do echo "$t $(git rev-list -n1 "$t")"; done
+  echo "$TAG $SHA"; } >"$TAG_LIST"
+
+# Assigned first: inside [[ ]], the failure of a command would go unnoticed.
+existing="$(scripts/ci/existing_image.sh "$IMAGE:$TAG" "$SHA")"
+[[ -z "$existing" ]] || { echo "[KO] $TAG is already there" >&2; exit 1; }
+final="$(scripts/ci/final_tags.sh)"
+if grep -v "^localhost:$PORT/link2nas:" <<<"$final"; then echo "[KO] a tag is not local" >&2; exit 1; fi
+scripts/ci/promote_image.sh "$IMAGE@$DIGEST" <<<"$final"
+
+echo "--- the same publication run again"
+[[ "$(scripts/ci/existing_image.sh "$IMAGE:$TAG" "$SHA")" == "digest=$DIGEST" ]] \
+  || { echo "[KO] the published image is not reused" >&2; exit 1; }
+scripts/ci/final_tags.sh | scripts/ci/promote_image.sh "$IMAGE@$DIGEST"
+if scripts/ci/existing_image.sh "$IMAGE:$TAG" 0000000000000000000000000000000000000000 2>/dev/null; then
+  echo "[KO] another commit could replace $TAG" >&2; exit 1
+fi
+echo "[OK] a version tag is reused for its commit and refused for another"
+
+echo "--- an older version published after it"
+echo "v0.0.1 $SHA" >>"$TAG_LIST"
+older="$(GITHUB_REF=refs/tags/v0.0.1 scripts/ci/final_tags.sh)"
+grep -q ':latest$' <<<"$older" && { echo "[KO] an older version would take latest" >&2; exit 1; }
+echo "[OK] an older version does not take latest"
 
 echo "--- docker buildx imagetools inspect (index)"
 docker buildx imagetools inspect --raw "$IMAGE:latest" >"$WORK/index.json"

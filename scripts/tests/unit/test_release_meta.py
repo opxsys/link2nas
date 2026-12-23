@@ -87,7 +87,7 @@ class NotesTests(unittest.TestCase):
         self.assertIn("Magnet", release_meta.notes("v3.7.0-beta.9", text))
 
 
-def run_ci(script, *args, env=None, fakes=None):
+def run_ci(script, *args, env=None, fakes=None, stdin=""):
     """Runs a CI script with fake commands first on PATH. Returns (code, output, calls)."""
     with tempfile.TemporaryDirectory() as folder:
         for name, body in (fakes or {}).items():
@@ -98,7 +98,7 @@ def run_ci(script, *args, env=None, fakes=None):
         log = os.path.join(folder, "log")
         full = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "LOG": log, **(env or {})}
         done = subprocess.run(["bash", os.path.join(ROOT, "scripts", "ci", script), *args],
-                              env=full, capture_output=True, text=True, cwd=ROOT)
+                              env=full, capture_output=True, text=True, cwd=ROOT, input=stdin)
         calls = ""
         if os.path.exists(log):
             with open(log, encoding="utf-8") as handle:
@@ -164,11 +164,13 @@ esac
 """
 
     def tags(self, published, listed=None, ref="refs/tags/v3.7.0-beta.10", broken=""):
-        env = {"GITHUB_REF": ref, "GITHUB_SHA": SHA, "GITHUB_REPOSITORY": "o/r", "IMAGE": "img",
+        env = {"GITHUB_REF": ref, "GITHUB_SHA": SHA, "GITHUB_REPOSITORY": "o/r", "IMAGE": "localhost:5999/link2nas",
                "LISTED": listed or f"v3.7.0-beta.10 {SHA}\nv3.7.0-beta.9 abc",
                "VERSION": published, "REVISION": "", "BROKEN": broken}
         code, out, _ = run_ci("final_tags.sh", env=env, fakes={"gh": GH, "docker": self.DOCKER})
-        return code, [line.split(":")[1] for line in out.split()]
+        # Full references: a tag name alone hid tags aimed at another registry.
+        self.assertTrue(all(line.startswith("localhost:5999/link2nas:") for line in out.split()), out)
+        return code, [line.rsplit(":", 1)[1] for line in out.split()]
 
     def test_latest_is_last_and_follows_a_newer_version_only(self):
         for published in ("", "v3.7.0-beta.9", "v3.7.0-beta.10", "master"):
@@ -186,6 +188,22 @@ esac
         for result in (self.tags("", listed="v3.7.0-beta.10 " + "f" * 40), self.tags("", broken="1")):
             self.assertNotEqual(result[0], 0)
             self.assertEqual(result[1], [])
+
+    def test_no_tag_outside_the_repository_of_the_image_is_ever_pushed(self):
+        docker = 'echo "$*" >>"$LOG"\n[[ "$*" != *Manifest.Digest* ]] || echo sha256:abc\n'
+        source = "localhost:5999/link2nas@sha256:abc"
+        for wanted in (["ghcr.io/opxsys/link2nas:latest"],
+                       ["localhost:5999/link2nas:v1", "ghcr.io/opxsys/link2nas:latest"],
+                       ["localhost:5999/other:v1"]):
+            with self.subTest(wanted=wanted):
+                code, _, calls = run_ci("promote_image.sh", source, fakes={"docker": docker},
+                                        stdin="\n".join(wanted))
+                self.assertNotEqual(code, 0)
+                self.assertEqual(calls, "")
+        code, _, calls = run_ci("promote_image.sh", source, fakes={"docker": docker},
+                                stdin="localhost:5999/link2nas:v1")
+        self.assertEqual(code, 0)
+        self.assertIn("imagetools create -t localhost:5999/link2nas:v1", calls)
 
     def test_a_branch_cannot_take_a_release_tag_name(self):
         for branch in ("latest", "v3.7.0", "sha-0123456"):

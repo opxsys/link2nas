@@ -48,7 +48,8 @@ def notes(tag: str, text: str) -> str:
     return body + "\n"
 
 
-def plan(ref: str, sha: str, existing_tags: list[str], created: str, published: str = "") -> dict:
+def plan(ref: str, sha: str, existing_tags: list[str], created: str, published: str = "",
+         image: str = IMAGE) -> dict:
     kind, _, name = ref.removeprefix("refs/").partition("/")
     if kind not in ("tags", "heads") or not name:
         raise SystemExit(f"[KO] Nothing to publish from {ref!r}")
@@ -72,21 +73,21 @@ def plan(ref: str, sha: str, existing_tags: list[str], created: str, published: 
         "version": version,
         "release": "true" if release else "false",
         "prerelease": "true" if release and "-" in name else "false",
-        "tags": [f"{IMAGE}:{tag}" for tag in tags],
+        "tags": [f"{image}:{tag}" for tag in tags],
         "labels": [f"org.opencontainers.image.{k}={v}" for k, v in metadata.items()],
         # On the image and on the index: GHCR reads the description from the latter.
         "annotations": [f"index,manifest:org.opencontainers.image.{k}={v}" for k, v in metadata.items()],
     }
 
 
-def finalize(ref: str, sha: str, listed: str, published: str) -> dict:
+def finalize(ref: str, sha: str, listed: str, published: str, image: str) -> dict:
     """The tags to give now. Refuses a git tag that no longer names the built commit."""
     commits = dict(line.split()[:2] for line in listed.splitlines() if line.strip())
     name = ref.removeprefix("refs/tags/")
     if ref.startswith("refs/tags/") and commits.get(name) != sha:
         raise SystemExit(f"[KO] Tag {name} is {commits.get(name, 'gone')}, not the built commit {sha}")
-    result = plan(ref, sha, list(commits), "", published)
-    return {"tags": result["tags"], "latest": "true" if f"{IMAGE}:latest" in result["tags"] else "false"}
+    result = plan(ref, sha, list(commits), "", published, image)
+    return {"tags": result["tags"], "latest": "true" if f"{image}:latest" in result["tags"] else "false"}
 
 
 def as_output(values: dict) -> str:
@@ -109,6 +110,7 @@ def main(argv: list[str]) -> None:
     finalizing.add_argument("--ref", required=True)
     finalizing.add_argument("--sha", required=True)
     finalizing.add_argument("--published", default="")
+    finalizing.add_argument("--image", default=IMAGE)
     commands.add_parser("notes").add_argument("tag")
     args = parser.parse_args(argv)
 
@@ -117,7 +119,7 @@ def main(argv: list[str]) -> None:
             sys.stdout.write(notes(args.tag, handle.read()))
         return
     if args.command == "finalize":
-        print(as_output(finalize(args.ref, args.sha, sys.stdin.read(), args.published)))
+        print(as_output(finalize(args.ref, args.sha, sys.stdin.read(), args.published, args.image)))
         return
     tags = subprocess.run(["git", "tag", "--list", "v*"], check=True, capture_output=True, text=True)
     created = datetime.now(UTC).isoformat(timespec="seconds")
