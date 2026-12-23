@@ -1,5 +1,8 @@
 name: Docker
 
+# preflight -> tests (same commit) -> candidate (pushed without any tag, smoke
+# tested, then tagged) -> GitHub Release. A failure stops everything after it,
+# and no tag, latest included, has moved.
 on:
   push:
     tags: [ "v*" ]
@@ -7,40 +10,120 @@ on:
 
 permissions:
   contents: read
-  packages: write
+
+# One publication at a time: two could otherwise race for latest.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/opxsys/link2nas
 
 jobs:
-  docker:
+  preflight:
+    name: What will be published
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      tags: ${{ steps.plan.outputs.tags }}
+      labels: ${{ steps.plan.outputs.labels }}
+      annotations: ${{ steps.plan.outputs.annotations }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every tag, to know whether this one is the newest
+          persist-credentials: false
+
+      - name: Plan
+        id: plan
+        shell: bash # pipefail: a refused ref must not be hidden by tee
+        run: python3 scripts/ci/release_meta.py plan --ref "$GITHUB_REF" --sha "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Release notes exist
+        if: steps.plan.outputs.release == 'true'
+        run: python3 scripts/ci/release_meta.py notes "$GITHUB_REF_NAME"
+
+  tests:
+    name: Tests
+    needs: preflight
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
+  candidate:
+    name: Build, validate and tag the image
+    runs-on: ubuntu-latest
+    needs: [preflight, tests]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/opxsys/link2nas
-          tags: |
-            type=ref,event=branch
-            type=ref,event=tag
-            type=sha,prefix=sha-
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+      - name: Push the candidate, by digest only
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64
+          provenance: mode=max # also makes the index that carries the annotations
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          labels: ${{ needs.preflight.outputs.labels }}
+          annotations: ${{ needs.preflight.outputs.annotations }}
           build-args: |
             APP_VERSION=${{ github.ref_name }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test that exact image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE@$DIGEST"
+          scripts/ci/smoke_image.sh "$IMAGE@$DIGEST" sqlite
+          scripts/ci/smoke_image.sh "$IMAGE@$DIGEST" postgres
+
+      - name: Tag the validated image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ needs.preflight.outputs.tags }}
+        run: scripts/ci/promote_image.sh "$IMAGE@$DIGEST" <<<"$TAGS"
+
+  release:
+    name: GitHub Release
+    runs-on: ubuntu-latest
+    needs: [preflight, candidate]
+    if: needs.preflight.outputs.release == 'true'
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create it, unless it is already there
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
+          TAGS: ${{ needs.preflight.outputs.tags }}
+        run: scripts/ci/publish_release.sh "$GITHUB_REF_NAME"
