@@ -1,0 +1,10 @@
+{"phase": "meta", "backend": "sqlite", "revision": "5d1c525", "python": "3.13.5", "cpus": 4, "date": "2026-12-23"}
+{"phase":"browser","size":100,"view":"jobs","ready_ms":243,"dom_nodes":2340,"heap_mb":10,"polls_in_20s":4,"cpu_ms_per_poll":10,"script_ms_per_poll":6,"longest_task_ms":0,"keystroke_ms":12,"select_ms":29}
+{"phase":"browser","size":100,"view":"dashboard","ready_ms":317,"dom_nodes":440,"heap_mb":8,"polls_in_20s":4,"cpu_ms_per_poll":11,"script_ms_per_poll":2,"longest_task_ms":0}
+{"phase":"browser","size":1000,"view":"jobs","ready_ms":467,"dom_nodes":20464,"heap_mb":41,"polls_in_20s":4,"cpu_ms_per_poll":69,"script_ms_per_poll":29,"longest_task_ms":0,"keystroke_ms":29,"select_ms":128}
+{"phase":"browser","size":1000,"view":"dashboard","ready_ms":304,"dom_nodes":417,"heap_mb":15,"polls_in_20s":4,"cpu_ms_per_poll":32,"script_ms_per_poll":3,"longest_task_ms":0}
+{"phase":"browser","size":5000,"view":"jobs","ready_ms":1762,"dom_nodes":101090,"heap_mb":145,"polls_in_20s":4,"cpu_ms_per_poll":233,"script_ms_per_poll":141,"longest_task_ms":180,"keystroke_ms":119,"select_ms":616}
+{"phase":"browser","size":5000,"view":"dashboard","ready_ms":841,"dom_nodes":417,"heap_mb":91,"polls_in_20s":4,"cpu_ms_per_poll":95,"script_ms_per_poll":6,"longest_task_ms":54}
+{"phase":"browser","size":10000,"view":"jobs","ready_ms":3236,"dom_nodes":201862,"heap_mb":452,"polls_in_20s":4,"cpu_ms_per_poll":477,"script_ms_per_poll":249,"longest_task_ms":274,"keystroke_ms":342,"select_ms":1307}
+{"phase":"browser","size":10000,"view":"dashboard","ready_ms":1528,"dom_nodes":419,"heap_mb":121,"polls_in_20s":4,"cpu_ms_per_poll":191,"script_ms_per_poll":15,"longest_task_ms":140}
+{"phase":"browser","view":"login","fcp_ms":104,"assets":[{"name":"index-D8LMGRks.css","bytes":40184,"encoding":null,"cache":"no-cache"},{"name":"index-CHB8hXiM.js","bytes":851933,"encoding":null,"cache":"no-cache"}]}

@@ -1,0 +1,2529 @@
+{
+ "/api/v2/jobs": [
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "start",
+    "cancel"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-12T00:00:11+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-011",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": false,
+   "provider_config_id": null,
+   "provider_name": null,
+   "provider_payload_json": null,
+   "provider_profile_name": null,
+   "provider_resource_id": null,
+   "provider_status": null,
+   "provider_type": null,
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000011&dn=Example+11",
+   "started_at": null,
+   "status": "created",
+   "torrent_id": null,
+   "torrent_status": null,
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "refresh",
+    "select_files",
+    "cancel"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-11T00:00:10+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-010",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": "[\"not\", \"a\", \"dict\"]",
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r10",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "torrent_file",
+   "source_value": "torrent:abc",
+   "started_at": null,
+   "status": "waiting_files_selection",
+   "torrent_id": "r10",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "resend",
+    "send_to_destination"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-10T00:00:09+00:00",
+   "debrid_link": null,
+   "destination_available": false,
+   "destination_config_id": "gone",
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": "unknown-kind",
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": "unknown-kind",
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-009",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 100,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": null,
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r9",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000009&dn=Example+9",
+   "started_at": null,
+   "status": "completed",
+   "torrent_id": "r9",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "resend",
+    "send_to_destination"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-09T00:00:08+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": "N-d-off",
+   "destination_display_path": "/elsewhere/c",
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": "local",
+   "destination_path": "/elsewhere/c",
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": "local",
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-008",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 100,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": null,
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r8",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000008&dn=Example+8",
+   "started_at": null,
+   "status": "completed",
+   "torrent_id": "r8",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "resend",
+    "send_to_destination"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-08T00:00:07+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-007",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 100,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": "{\"files\": \"not-a-list\"}",
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r7",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "direct_link",
+   "source_value": "https://example.invalid/file",
+   "started_at": null,
+   "status": "completed",
+   "torrent_id": "r7",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "restart"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-07T00:00:06+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-006",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": false,
+   "provider_config_id": null,
+   "provider_name": "torbox",
+   "provider_payload_json": null,
+   "provider_profile_name": null,
+   "provider_resource_id": "r6",
+   "provider_status": "downloaded",
+   "provider_type": "torbox",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000006&dn=Example+6",
+   "started_at": null,
+   "status": "failed",
+   "torrent_id": "r6",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "restart"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-06T00:00:05+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": "boom",
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-005",
+   "last_message": "boom",
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": true,
+   "provider_config_id": "N-p-off",
+   "provider_name": "realdebrid",
+   "provider_payload_json": null,
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r5",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000005&dn=Example+5",
+   "started_at": null,
+   "status": "failed",
+   "torrent_id": "r5",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "refresh",
+    "cancel"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-05T00:00:04+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-004",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": "{broken",
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": "{broken",
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r4",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000004&dn=Example+4",
+   "started_at": null,
+   "status": "downloading",
+   "torrent_id": "r4",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "send_to_destination",
+    "cancel"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-04T00:00:03+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": "dl1",
+   "download_url": "https://example.invalid/a",
+   "error_message": null,
+   "filename": "a.mkv",
+   "files": [
+    {
+     "bytes": 11,
+     "debrid_link": "https://example.invalid/da",
+     "download_url": "https://example.invalid/a",
+     "filename": "a.mkv",
+     "filesize": 11,
+     "id": 1,
+     "path": "dir/a.mkv"
+    }
+   ],
+   "filesize": 11,
+   "id": "N-job-003",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [
+    {
+     "debrid_link": "https://example.invalid/da",
+     "file_id": 1,
+     "filename": "a.mkv",
+     "filesize": 11,
+     "provider_download_id": "dl1",
+     "relative_path": "dir/a.mkv",
+     "url": "https://example.invalid/a"
+    }
+   ],
+   "output_links_json": "[{\"file_id\": 1, \"filename\": \"a.mkv\", \"filesize\": 11, \"relative_path\": \"dir/a.mkv\", \"url\": \"https://example.invalid/a\", \"debrid_link\": \"https://example.invalid/da\", \"provider_download_id\": \"dl1\"}, \"junk\"]",
+   "output_mode": "single",
+   "progress": 100,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": null,
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r3",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000003&dn=Example+3",
+   "started_at": null,
+   "status": "ready",
+   "torrent_id": "r3",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "resend",
+    "send_to_destination"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-03T00:00:02+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": "N-d-nas",
+   "destination_display_path": "/volume1/b",
+   "destination_last_attempt": null,
+   "destination_message": "sent",
+   "destination_message_key": "k",
+   "destination_message_params": {
+    "n": 1
+   },
+   "destination_name": "synology",
+   "destination_path": "/volume1/b",
+   "destination_profile_name": "destination nas",
+   "destination_progress": 100,
+   "destination_status": "completed",
+   "destination_type": "synology",
+   "download_id": "dl1",
+   "download_url": null,
+   "error_message": null,
+   "filename": "B",
+   "files": [
+    {
+     "bytes": 11,
+     "debrid_link": "https://example.invalid/da",
+     "download_url": "https://example.invalid/a",
+     "filename": "a.mkv",
+     "filesize": 11,
+     "id": 1,
+     "path": "/dir/a.mkv"
+    },
+    {
+     "bytes": 22,
+     "debrid_link": null,
+     "download_url": "https://example.invalid/b",
+     "filename": "b.mkv",
+     "filesize": 22,
+     "id": 2,
+     "path": "/dir/b.mkv"
+    }
+   ],
+   "filesize": 33,
+   "id": "N-job-002",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [
+    {
+     "debrid_link": "https://example.invalid/da",
+     "file_id": 1,
+     "filename": "a.mkv",
+     "filesize": 11,
+     "provider_download_id": "dl1",
+     "relative_path": "dir/a.mkv",
+     "url": "https://example.invalid/a"
+    },
+    {
+     "filename": "b.mkv",
+     "url": "https://example.invalid/b"
+    }
+   ],
+   "output_links_json": "[{\"file_id\": 1, \"filename\": \"a.mkv\", \"filesize\": 11, \"relative_path\": \"dir/a.mkv\", \"url\": \"https://example.invalid/a\", \"debrid_link\": \"https://example.invalid/da\", \"provider_download_id\": \"dl1\"}, {\"filename\": \"b.mkv\", \"url\": \"https://example.invalid/b\"}]",
+   "output_mode": "per_file",
+   "progress": 42,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": "{\"name\": \"B\", \"size\": 33, \"progress\": 42, \"files\": [{\"id\": 1, \"path\": \"/dir/a.mkv\", \"bytes\": 11}, {\"id\": 2, \"path\": \"/dir/b.mkv\", \"filesize\": 22}, \"not-a-dict\"]}",
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r2",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": true,
+   "sent_to_destination": true,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000002&dn=Example+2",
+   "started_at": null,
+   "status": "completed",
+   "torrent_id": "r2",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "resend",
+    "send_to_destination"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-02T00:00:01+00:00",
+   "debrid_link": "https://example.invalid/p",
+   "destination_available": true,
+   "destination_config_id": "N-d-local",
+   "destination_display_path": "dir/a.mkv",
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": "local",
+   "destination_path": "<USERDATA>/N-user/local/dir/a.mkv",
+   "destination_profile_name": "destination local",
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": "local",
+   "download_id": "dl1",
+   "download_url": "https://example.invalid/a",
+   "error_message": null,
+   "filename": "A",
+   "files": [
+    {
+     "bytes": 11,
+     "debrid_link": "https://example.invalid/da",
+     "download_url": "https://example.invalid/a",
+     "filename": "a.mkv",
+     "filesize": 11,
+     "id": 1,
+     "path": "/dir/a.mkv"
+    }
+   ],
+   "filesize": 11,
+   "id": "N-job-001",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [
+    {
+     "debrid_link": "https://example.invalid/da",
+     "file_id": 1,
+     "filename": "a.mkv",
+     "filesize": 11,
+     "provider_download_id": "dl1",
+     "relative_path": "dir/a.mkv",
+     "url": "https://example.invalid/a"
+    }
+   ],
+   "output_links_json": "[{\"file_id\": 1, \"filename\": \"a.mkv\", \"filesize\": 11, \"relative_path\": \"dir/a.mkv\", \"url\": \"https://example.invalid/a\", \"debrid_link\": \"https://example.invalid/da\", \"provider_download_id\": \"dl1\"}]",
+   "output_mode": "single",
+   "progress": 100,
+   "provider_available": true,
+   "provider_config_id": "N-p-rd",
+   "provider_name": "realdebrid",
+   "provider_payload_json": "{\"filename\": \"A\", \"bytes\": 11, \"files\": [{\"id\": 1, \"path\": \"/dir/a.mkv\", \"bytes\": 11}], \"links\": [\"https://example.invalid/p\"]}",
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r1",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000001&dn=Example+1",
+   "started_at": null,
+   "status": "completed",
+   "torrent_id": "r1",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  }
+ ],
+ "/api/v2/jobs/N-job-001": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "resend",
+   "send_to_destination"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-02T00:00:01+00:00",
+  "debrid_link": "https://example.invalid/p",
+  "destination_available": true,
+  "destination_config_id": "N-d-local",
+  "destination_display_path": "dir/a.mkv",
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": "local",
+  "destination_path": "<USERDATA>/N-user/local/dir/a.mkv",
+  "destination_profile_name": "destination local",
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": "local",
+  "download_id": "dl1",
+  "download_url": "https://example.invalid/a",
+  "error_message": null,
+  "filename": "A",
+  "files": [
+   {
+    "bytes": 11,
+    "debrid_link": "https://example.invalid/da",
+    "download_url": "https://example.invalid/a",
+    "filename": "a.mkv",
+    "filesize": 11,
+    "id": 1,
+    "path": "/dir/a.mkv"
+   }
+  ],
+  "filesize": 11,
+  "id": "N-job-001",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [
+   {
+    "debrid_link": "https://example.invalid/da",
+    "file_id": 1,
+    "filename": "a.mkv",
+    "filesize": 11,
+    "provider_download_id": "dl1",
+    "relative_path": "dir/a.mkv",
+    "url": "https://example.invalid/a"
+   }
+  ],
+  "output_links_json": "[{\"file_id\": 1, \"filename\": \"a.mkv\", \"filesize\": 11, \"relative_path\": \"dir/a.mkv\", \"url\": \"https://example.invalid/a\", \"debrid_link\": \"https://example.invalid/da\", \"provider_download_id\": \"dl1\"}]",
+  "output_mode": "single",
+  "progress": 100,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": "{\"filename\": \"A\", \"bytes\": 11, \"files\": [{\"id\": 1, \"path\": \"/dir/a.mkv\", \"bytes\": 11}], \"links\": [\"https://example.invalid/p\"]}",
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r1",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000001&dn=Example+1",
+  "started_at": null,
+  "status": "completed",
+  "torrent_id": "r1",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-002": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "resend",
+   "send_to_destination"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-03T00:00:02+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": "N-d-nas",
+  "destination_display_path": "/volume1/b",
+  "destination_last_attempt": null,
+  "destination_message": "sent",
+  "destination_message_key": "k",
+  "destination_message_params": {
+   "n": 1
+  },
+  "destination_name": "synology",
+  "destination_path": "/volume1/b",
+  "destination_profile_name": "destination nas",
+  "destination_progress": 100,
+  "destination_status": "completed",
+  "destination_type": "synology",
+  "download_id": "dl1",
+  "download_url": null,
+  "error_message": null,
+  "filename": "B",
+  "files": [
+   {
+    "bytes": 11,
+    "debrid_link": "https://example.invalid/da",
+    "download_url": "https://example.invalid/a",
+    "filename": "a.mkv",
+    "filesize": 11,
+    "id": 1,
+    "path": "/dir/a.mkv"
+   },
+   {
+    "bytes": 22,
+    "debrid_link": null,
+    "download_url": "https://example.invalid/b",
+    "filename": "b.mkv",
+    "filesize": 22,
+    "id": 2,
+    "path": "/dir/b.mkv"
+   }
+  ],
+  "filesize": 33,
+  "id": "N-job-002",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [
+   {
+    "debrid_link": "https://example.invalid/da",
+    "file_id": 1,
+    "filename": "a.mkv",
+    "filesize": 11,
+    "provider_download_id": "dl1",
+    "relative_path": "dir/a.mkv",
+    "url": "https://example.invalid/a"
+   },
+   {
+    "filename": "b.mkv",
+    "url": "https://example.invalid/b"
+   }
+  ],
+  "output_links_json": "[{\"file_id\": 1, \"filename\": \"a.mkv\", \"filesize\": 11, \"relative_path\": \"dir/a.mkv\", \"url\": \"https://example.invalid/a\", \"debrid_link\": \"https://example.invalid/da\", \"provider_download_id\": \"dl1\"}, {\"filename\": \"b.mkv\", \"url\": \"https://example.invalid/b\"}]",
+  "output_mode": "per_file",
+  "progress": 42,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": "{\"name\": \"B\", \"size\": 33, \"progress\": 42, \"files\": [{\"id\": 1, \"path\": \"/dir/a.mkv\", \"bytes\": 11}, {\"id\": 2, \"path\": \"/dir/b.mkv\", \"filesize\": 22}, \"not-a-dict\"]}",
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r2",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": true,
+  "sent_to_destination": true,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000002&dn=Example+2",
+  "started_at": null,
+  "status": "completed",
+  "torrent_id": "r2",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-003": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "send_to_destination",
+   "cancel"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-04T00:00:03+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": "dl1",
+  "download_url": "https://example.invalid/a",
+  "error_message": null,
+  "filename": "a.mkv",
+  "files": [
+   {
+    "bytes": 11,
+    "debrid_link": "https://example.invalid/da",
+    "download_url": "https://example.invalid/a",
+    "filename": "a.mkv",
+    "filesize": 11,
+    "id": 1,
+    "path": "dir/a.mkv"
+   }
+  ],
+  "filesize": 11,
+  "id": "N-job-003",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [
+   {
+    "debrid_link": "https://example.invalid/da",
+    "file_id": 1,
+    "filename": "a.mkv",
+    "filesize": 11,
+    "provider_download_id": "dl1",
+    "relative_path": "dir/a.mkv",
+    "url": "https://example.invalid/a"
+   }
+  ],
+  "output_links_json": "[{\"file_id\": 1, \"filename\": \"a.mkv\", \"filesize\": 11, \"relative_path\": \"dir/a.mkv\", \"url\": \"https://example.invalid/a\", \"debrid_link\": \"https://example.invalid/da\", \"provider_download_id\": \"dl1\"}, \"junk\"]",
+  "output_mode": "single",
+  "progress": 100,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": null,
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r3",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000003&dn=Example+3",
+  "started_at": null,
+  "status": "ready",
+  "torrent_id": "r3",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-004": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "refresh",
+   "cancel"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-05T00:00:04+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-004",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": "{broken",
+  "output_mode": "single",
+  "progress": 0,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": "{broken",
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r4",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000004&dn=Example+4",
+  "started_at": null,
+  "status": "downloading",
+  "torrent_id": "r4",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-005": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "restart"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-06T00:00:05+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": null,
+  "download_url": null,
+  "error_message": "boom",
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-005",
+  "last_message": "boom",
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 0,
+  "provider_available": true,
+  "provider_config_id": "N-p-off",
+  "provider_name": "realdebrid",
+  "provider_payload_json": null,
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r5",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000005&dn=Example+5",
+  "started_at": null,
+  "status": "failed",
+  "torrent_id": "r5",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-006": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "restart"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-07T00:00:06+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-006",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 0,
+  "provider_available": false,
+  "provider_config_id": null,
+  "provider_name": "torbox",
+  "provider_payload_json": null,
+  "provider_profile_name": null,
+  "provider_resource_id": "r6",
+  "provider_status": "downloaded",
+  "provider_type": "torbox",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000006&dn=Example+6",
+  "started_at": null,
+  "status": "failed",
+  "torrent_id": "r6",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-007": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "resend",
+   "send_to_destination"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-08T00:00:07+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-007",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 100,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": "{\"files\": \"not-a-list\"}",
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r7",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "direct_link",
+  "source_value": "https://example.invalid/file",
+  "started_at": null,
+  "status": "completed",
+  "torrent_id": "r7",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-008": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "resend",
+   "send_to_destination"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-09T00:00:08+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": "N-d-off",
+  "destination_display_path": "/elsewhere/c",
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": "local",
+  "destination_path": "/elsewhere/c",
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": "local",
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-008",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 100,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": null,
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r8",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000008&dn=Example+8",
+  "started_at": null,
+  "status": "completed",
+  "torrent_id": "r8",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-009": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "resend",
+   "send_to_destination"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-10T00:00:09+00:00",
+  "debrid_link": null,
+  "destination_available": false,
+  "destination_config_id": "gone",
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": "unknown-kind",
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": "unknown-kind",
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-009",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 100,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": null,
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r9",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000009&dn=Example+9",
+  "started_at": null,
+  "status": "completed",
+  "torrent_id": "r9",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-010": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "refresh",
+   "select_files",
+   "cancel"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-11T00:00:10+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-010",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 0,
+  "provider_available": true,
+  "provider_config_id": "N-p-rd",
+  "provider_name": "realdebrid",
+  "provider_payload_json": "[\"not\", \"a\", \"dict\"]",
+  "provider_profile_name": "provider rd",
+  "provider_resource_id": "r10",
+  "provider_status": "downloaded",
+  "provider_type": "realdebrid",
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "torrent_file",
+  "source_value": "torrent:abc",
+  "started_at": null,
+  "status": "waiting_files_selection",
+  "torrent_id": "r10",
+  "torrent_status": "downloaded",
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs/N-job-011": {
+  "active_provider_configs": [
+   {
+    "id": "N-p-rd",
+    "is_default": true,
+    "name": "provider rd",
+    "provider_name": "realdebrid",
+    "provider_type": "realdebrid"
+   },
+   {
+    "id": "N-p-ad",
+    "is_default": false,
+    "name": "provider ad",
+    "provider_name": "alldebrid",
+    "provider_type": "alldebrid"
+   }
+  ],
+  "active_provider_names": [
+   "realdebrid",
+   "alldebrid"
+  ],
+  "active_real_destination_configs": [
+   {
+    "destination_name": "local",
+    "destination_type": "local",
+    "id": "N-d-local",
+    "is_default": true,
+    "name": "destination local"
+   },
+   {
+    "destination_name": "synology",
+    "destination_type": "synology",
+    "id": "N-d-nas",
+    "is_default": false,
+    "name": "destination nas"
+   }
+  ],
+  "active_real_destination_names": [
+   "local",
+   "synology"
+  ],
+  "allowed_actions": [
+   "start",
+   "cancel"
+  ],
+  "can_clone_with_other_provider": true,
+  "can_send_to_other_destination": true,
+  "cancelled_at": null,
+  "completed_at": null,
+  "created_at": "2026-01-12T00:00:11+00:00",
+  "debrid_link": null,
+  "destination_available": true,
+  "destination_config_id": null,
+  "destination_display_path": null,
+  "destination_last_attempt": null,
+  "destination_message": null,
+  "destination_message_key": null,
+  "destination_message_params": null,
+  "destination_name": null,
+  "destination_path": null,
+  "destination_profile_name": null,
+  "destination_progress": 0,
+  "destination_status": null,
+  "destination_type": null,
+  "download_id": null,
+  "download_url": null,
+  "error_message": null,
+  "filename": null,
+  "files": [],
+  "filesize": null,
+  "id": "N-job-011",
+  "last_message": null,
+  "last_message_key": null,
+  "last_message_params": null,
+  "output_links": [],
+  "output_links_json": null,
+  "output_mode": "single",
+  "progress": 0,
+  "provider_available": false,
+  "provider_config_id": null,
+  "provider_name": null,
+  "provider_payload_json": null,
+  "provider_profile_name": null,
+  "provider_resource_id": null,
+  "provider_status": null,
+  "provider_type": null,
+  "selected_files": null,
+  "send_to_destination": false,
+  "sent_to_destination": false,
+  "sent_to_destination_at": null,
+  "source_type": "magnet",
+  "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000011&dn=Example+11",
+  "started_at": null,
+  "status": "created",
+  "torrent_id": null,
+  "torrent_status": null,
+  "unrestricted_at": null,
+  "updated_at": "2026-01-01T00:00:00+00:00"
+ },
+ "/api/v2/jobs?status=failed": [
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "restart"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-07T00:00:06+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": null,
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-006",
+   "last_message": null,
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": false,
+   "provider_config_id": null,
+   "provider_name": "torbox",
+   "provider_payload_json": null,
+   "provider_profile_name": null,
+   "provider_resource_id": "r6",
+   "provider_status": "downloaded",
+   "provider_type": "torbox",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000006&dn=Example+6",
+   "started_at": null,
+   "status": "failed",
+   "torrent_id": "r6",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  },
+  {
+   "active_provider_configs": [
+    {
+     "id": "N-p-rd",
+     "is_default": true,
+     "name": "provider rd",
+     "provider_name": "realdebrid",
+     "provider_type": "realdebrid"
+    },
+    {
+     "id": "N-p-ad",
+     "is_default": false,
+     "name": "provider ad",
+     "provider_name": "alldebrid",
+     "provider_type": "alldebrid"
+    }
+   ],
+   "active_provider_names": [
+    "realdebrid",
+    "alldebrid"
+   ],
+   "active_real_destination_configs": [
+    {
+     "destination_name": "local",
+     "destination_type": "local",
+     "id": "N-d-local",
+     "is_default": true,
+     "name": "destination local"
+    },
+    {
+     "destination_name": "synology",
+     "destination_type": "synology",
+     "id": "N-d-nas",
+     "is_default": false,
+     "name": "destination nas"
+    }
+   ],
+   "active_real_destination_names": [
+    "local",
+    "synology"
+   ],
+   "allowed_actions": [
+    "restart"
+   ],
+   "can_clone_with_other_provider": true,
+   "can_send_to_other_destination": true,
+   "cancelled_at": null,
+   "completed_at": null,
+   "created_at": "2026-01-06T00:00:05+00:00",
+   "debrid_link": null,
+   "destination_available": true,
+   "destination_config_id": null,
+   "destination_display_path": null,
+   "destination_last_attempt": null,
+   "destination_message": null,
+   "destination_message_key": null,
+   "destination_message_params": null,
+   "destination_name": null,
+   "destination_path": null,
+   "destination_profile_name": null,
+   "destination_progress": 0,
+   "destination_status": null,
+   "destination_type": null,
+   "download_id": null,
+   "download_url": null,
+   "error_message": "boom",
+   "filename": null,
+   "files": [],
+   "filesize": null,
+   "id": "N-job-005",
+   "last_message": "boom",
+   "last_message_key": null,
+   "last_message_params": null,
+   "output_links": [],
+   "output_links_json": null,
+   "output_mode": "single",
+   "progress": 0,
+   "provider_available": true,
+   "provider_config_id": "N-p-off",
+   "provider_name": "realdebrid",
+   "provider_payload_json": null,
+   "provider_profile_name": "provider rd",
+   "provider_resource_id": "r5",
+   "provider_status": "downloaded",
+   "provider_type": "realdebrid",
+   "selected_files": null,
+   "send_to_destination": false,
+   "sent_to_destination": false,
+   "sent_to_destination_at": null,
+   "source_type": "magnet",
+   "source_value": "magnet:?xt=urn:btih:0000000000000000000000000000000000000005&dn=Example+5",
+   "started_at": null,
+   "status": "failed",
+   "torrent_id": "r5",
+   "torrent_status": "downloaded",
+   "unrestricted_at": null,
+   "updated_at": "2026-01-01T00:00:00+00:00"
+  }
+ ],
+ "/api/v2/jobs?status=nothing": []
+}

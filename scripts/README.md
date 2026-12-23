@@ -65,3 +65,8 @@ BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=**
 ```
 
 `ADMIN_EMAIL` and `ADMIN_PASSWORD` are required for functional runners unless `ADMIN_API_KEY` is set. The application must be running first (not needed for `ci/` scripts — they manage Docker themselves). `ADMIN_PASSWORD` is never printed.
+
+## Benchmarks
+
+`scripts/bench/run.sh sqlite|postgres` measures the jobs API against a throwaway
+instance. See [bench/README.md](bench/README.md).
