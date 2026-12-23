@@ -395,6 +395,14 @@ curl "http://localhost:5000/api/v2/jobs?status=done" \
 
 ---
 
+### `GET /api/v2/jobs/day-counts`
+
+`?since=<instant>&until=<instant>`: ISO 8601 with an offset, `since` included,
+`until` excluded. Returns `{"completed": n, "failed": n}`: jobs whose
+`completed_at` is in the range, and jobs with status exactly `failed` whose
+`updated_at` is. The caller chooses the day, so its time zone and daylight saving
+rules apply. A missing or invalid bound returns HTTP 400.
+
 ### `GET /api/v2/jobs/page`
 
 One page of jobs in a light form, for lists. Use `GET /api/v2/jobs/<job_id>` for

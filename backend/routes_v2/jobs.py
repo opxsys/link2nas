@@ -19,6 +19,7 @@ from backend.routes_v2.jobs_support.request_validation import (
 from backend.routes_v2.jobs_support.create_routes import register_create_job_routes
 from backend.routes_v2.jobs_support.destination_routes import register_destination_job_routes
 from backend.routes_v2.jobs_support.lifecycle_routes import register_lifecycle_job_routes
+from backend.services_v2.job_support.day_counts import DayBoundsError, parse_day_bounds
 from backend.services_v2.job_support.page import (
     PageParameterError,
     build_job_page,
@@ -41,6 +42,18 @@ def list_jobs_v2():
     jobs = service.list_jobs(ctx, status=status)
     context = build_serialization_context(ctx)
     return jsonify([serialize_job(j, context) for j in jobs])
+
+
+@jobs_v2_bp.get("/day-counts")
+def get_job_day_counts_v2():
+    ctx = get_user_context()
+    try:
+        since, until = parse_day_bounds(request.args)
+    except DayBoundsError as exc:
+        return jsonify({"error": str(exc)}), 400
+    service = current_app.config["JOB_SERVICE_V2"]
+    completed, failed = service.job_repository.count_finished_between(ctx.user_id, since, until)
+    return jsonify({"completed": completed, "failed": failed})
 
 
 @jobs_v2_bp.get("/page")

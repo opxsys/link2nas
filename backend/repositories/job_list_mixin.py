@@ -102,3 +102,20 @@ class JobListMixin:
                 [*params, limit, offset],
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def count_finished_between(self, user_id: str, since: str, until: str) -> tuple[int, int]:
+        """(jobs completed, jobs failed) from `since` included to `until` excluded.
+
+        A failed job has no failure date: its last update stands for it.
+        """
+        p = self.placeholder
+        collate = ' COLLATE "C"' if p == "%s" else ""  # plain byte order on PostgreSQL
+        sql = (
+            f"SELECT (SELECT COUNT(*) FROM jobs WHERE user_id = {p} "
+            f"AND completed_at{collate} >= {p} AND completed_at{collate} < {p}) AS completed, "
+            f"(SELECT COUNT(*) FROM jobs WHERE user_id = {p} AND status = 'failed' "
+            f"AND updated_at{collate} >= {p} AND updated_at{collate} < {p}) AS failed"
+        )
+        with self.db.connect() as conn:
+            row = conn.execute(sql, (user_id, since, until, user_id, since, until)).fetchone()
+        return int(row["completed"]), int(row["failed"])
