@@ -13,3 +13,12 @@ Compare only with runs made on the same machine.
   jobs on SQLite, and from 1 000 jobs on PostgreSQL.
 - `http`: `-t 900`, only so that slow responses can be measured. PostgreSQL at
   5 000 and 10 000 jobs was not measured over HTTP (internal call over 90 s).
+
+## After the N+1 removal: 5467405
+
+Same machine and conditions, `5467405-*.jsonl`. Every size now answers within the
+default 30 s timeout on both databases.
+
+```bash
+scripts/bench/compare.py scripts/bench/baseline/5d1c525-sqlite.jsonl scripts/bench/baseline/5467405-sqlite.jsonl
+```

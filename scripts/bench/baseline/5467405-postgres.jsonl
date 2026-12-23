@@ -1,0 +1,25 @@
+{"phase": "meta", "backend": "postgres", "revision": "5467405", "python": "3.13.5", "cpus": 4, "date": "2026-12-23"}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "list", "queries": 5, "connections": 5, "db_ms": 48, "total_ms": 59, "bytes": 973842, "gzip_bytes": 115959}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "status", "queries": 5, "connections": 5, "db_ms": 47, "total_ms": 51, "bytes": 23222}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "detail", "queries": 5, "connections": 5, "db_ms": 46, "total_ms": 49, "bytes": 2993}
+{"phase": "internal", "backend": "postgres", "size": 100, "call": "control-center", "queries": 9, "connections": 9, "db_ms": 90, "total_ms": 99, "bytes": 822}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "list", "queries": 5, "connections": 5, "db_ms": 55, "total_ms": 131, "bytes": 7006846, "gzip_bytes": 729044}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "status", "queries": 5, "connections": 5, "db_ms": 57, "total_ms": 72, "bytes": 467259}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 48, "total_ms": 50, "bytes": 4011}
+{"phase": "internal", "backend": "postgres", "size": 1000, "call": "control-center", "queries": 9, "connections": 9, "db_ms": 127, "total_ms": 166, "bytes": 831}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "list", "queries": 5, "connections": 5, "db_ms": 103, "total_ms": 465, "bytes": 35421168, "gzip_bytes": 3703579}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "status", "queries": 5, "connections": 5, "db_ms": 92, "total_ms": 158, "bytes": 2137246}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 48, "total_ms": 50, "bytes": 4014}
+{"phase": "internal", "backend": "postgres", "size": 5000, "call": "control-center", "queries": 9, "connections": 9, "db_ms": 276, "total_ms": 481, "bytes": 836}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "list", "queries": 5, "connections": 5, "db_ms": 127, "total_ms": 856, "bytes": 71502391, "gzip_bytes": 7503410}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "status", "queries": 5, "connections": 5, "db_ms": 146, "total_ms": 275, "bytes": 3954168}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 46, "total_ms": 49, "bytes": 4011}
+{"phase": "internal", "backend": "postgres", "size": 10000, "call": "control-center", "queries": 9, "connections": 9, "db_ms": 448, "total_ms": 830, "bytes": 838}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 100, "status": 200, "seconds": 0.06}
+{"phase": "http", "backend": "postgres", "size": 100, "gunicorn_timeout_s": 900, "runs": 7, "list_median_ms": 59, "list_max_ms": 61, "bytes": 973842, "content_encoding": null, "cpu_s": 0.039, "rss_idle_mb": 73, "rss_peak_mb": 76, "detail_while_busy_ms": 95, "control_center_ms": 98}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 1000, "status": 200, "seconds": 0.14}
+{"phase": "http", "backend": "postgres", "size": 1000, "gunicorn_timeout_s": 900, "runs": 5, "list_median_ms": 137, "list_max_ms": 140, "bytes": 7006846, "content_encoding": null, "cpu_s": 0.106, "rss_idle_mb": 73, "rss_peak_mb": 98, "detail_while_busy_ms": 163, "control_center_ms": 184}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 5000, "status": 200, "seconds": 0.5}
+{"phase": "http", "backend": "postgres", "size": 5000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 491, "list_max_ms": 516, "bytes": 35421168, "content_encoding": null, "cpu_s": 0.427, "rss_idle_mb": 73, "rss_peak_mb": 202, "detail_while_busy_ms": 424, "control_center_ms": 421}
+{"phase": "http-default-timeout", "backend": "postgres", "size": 10000, "status": 200, "seconds": 0.95}
+{"phase": "http", "backend": "postgres", "size": 10000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 937, "list_max_ms": 955, "bytes": 71502391, "content_encoding": null, "cpu_s": 0.823, "rss_idle_mb": 73, "rss_peak_mb": 335, "detail_while_busy_ms": 844, "control_center_ms": 770}
