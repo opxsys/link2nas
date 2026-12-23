@@ -2,6 +2,7 @@
 import { appendFileSync, readFileSync } from 'node:fs'
 import pw from '../e2e/node_modules/playwright-core/index.js'
 import { scenarios } from './jobs_ui_scenarios.mjs'
+import { dashboardScenarios, measureDashboard } from './jobs_ui_dashboard.mjs'
 
 const { BASE_URL, BENCH_WORK, BENCH_STATE, BENCH_RESULTS, UI_OUT, UI_STEPS } = process.env
 if (!BENCH_WORK || !/^http:\/\/127\.0\.0\.1:(?!5000$)\d+$/.test(BASE_URL ?? '')) {
@@ -25,8 +26,8 @@ async function api(token, path, method = 'GET', body) {
 }
 
 const errors = []
-async function open(token, path = '/jobs', viewport = { width: 1600, height: 900 }) {
-  const context = await browser.newContext({ viewport, locale: 'en-US' })
+async function open(token, path = '/jobs', viewport = { width: 1600, height: 900 }, { timezoneId, fixedTime } = {}) {
+  const context = await browser.newContext({ viewport, locale: 'en-US', timezoneId })
   context.setDefaultTimeout(60000)
   await context.addInitScript((t) => {
     localStorage.setItem('link2nas_token', t)
@@ -38,6 +39,7 @@ async function open(token, path = '/jobs', viewport = { width: 1600, height: 900
     }).observe(document, { childList: true, subtree: true })
   }, token)
   const page = await context.newPage()
+  if (fixedTime) await page.clock.setFixedTime(fixedTime) // dates only: timers keep running
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(BASE_URL + path)
   await page.waitForSelector('tbody tr')
@@ -134,14 +136,18 @@ if (UI_STEPS.includes('measure')) {
   for (const [size, user] of Object.entries(state)) await measure(size, user.token)
   await screenshots((state['1000'] ?? Object.values(state)[0]).token)
 }
+if (UI_STEPS.includes('dashboard')) {
+  for (const [size, user] of Object.entries(state)) await measureDashboard({ size, token: user.token, open, record })
+}
 if (UI_STEPS.includes('scenarios')) {
-  for (const [name, scenario] of scenarios({ state, open, api, errors })) {
+  const all = [...scenarios({ state, open, api }), ...dashboardScenarios({ state, open, api })]
+  for (const [name, scenario] of all) {
     try {
       await scenario()
       console.log('OK   ', name)
     } catch (e) {
       failed++
-      console.log('FAIL ', name, '-', e.message.split('\n').slice(0, 3).join(' ').slice(0, 300))
+      console.log('FAIL ', name, '-', (process.env.UI_VERBOSE ? e.message.slice(0, 2500) : e.message.split('\n').slice(0, 3).join(' ').slice(0, 300)))
     }
   }
 }

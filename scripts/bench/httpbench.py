@@ -114,7 +114,7 @@ def measure_pages(size, user, runs=20):
             before = cpu_seconds(pid)
             samples = [get(url, token) for _ in range(runs)]
             if samples[0][2] == 404:
-                return
+                continue
             assert all(s[2] == 200 for s in samples), samples
             record("http-page", size=size, call=name, runs=runs,
                    median_ms=round(statistics.median(s[0] for s in samples) * 1000, 1),

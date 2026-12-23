@@ -51,3 +51,17 @@ filtered in the browser) against the same backend.
 `search_ms` of the new page includes its 300 ms debounce. At 10 000 jobs the
 previous page rendered 131 701 elements and the tab crashed on the next action
 (seen on every attempt); it was therefore not measured again at that size.
+
+## Dashboard: `dashboard-lot5-{before,after,api}-*.jsonl`
+
+`before` and `after`: `UI_STEPS=dashboard scripts/tests/run_jobs_ui_test.sh`,
+with `UI_DIST` set to the build of 88ab782 for "before". First display is the
+median of 3 loads; CPU and bytes cover 4 refreshes. `bytes_per_poll` is null
+where the browser could not hand over the 71.5 MB list (see the `api` files).
+
+`api`: the two requests the Dashboard now makes (`http-page` lines) and the list
+it used to make (`http` lines), from `scripts/bench/run.sh`.
+
+No index was added for the day counts or the last updated jobs. At 10 000 jobs
+one would take 29 ms (SQLite) and 58 ms (PostgreSQL) of queries down to 1 and
+23 ms, for a migration and more work on every write.

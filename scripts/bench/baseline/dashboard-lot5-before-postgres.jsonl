@@ -1,0 +1,3 @@
+{"phase":"dashboard","size":100,"ready_ms":425,"ready_samples":[443,425,407],"refused":0,"dom_nodes":312,"heap_mb":5,"polls":4,"cpu_ms_per_poll":18,"bytes_per_poll":974944,"cards":{"Active Jobs":1,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"dashboard","size":1000,"ready_ms":552,"ready_samples":[534,552,597],"refused":0,"dom_nodes":312,"heap_mb":10,"polls":4,"cpu_ms_per_poll":80,"bytes_per_poll":7008028,"cards":{"Active Jobs":38,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"dashboard","size":10000,"ready_ms":1899,"ready_samples":[2206,1730,1899],"refused":0,"dom_nodes":312,"heap_mb":63,"polls":4,"cpu_ms_per_poll":302,"bytes_per_poll":null,"cards":{"Active Jobs":566,"Waiting":0,"Completed Today":4,"Failed Today":4}}

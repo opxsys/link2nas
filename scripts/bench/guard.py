@@ -22,6 +22,8 @@ PAGE_CALLS = {
     "page-search-filter-sort": "/api/v2/jobs/page?q=release&status=completed&provider=p-realdebrid&sort=name&order=asc",
     "page-200-by-size": "/api/v2/jobs/page?per_page=200&sort=size",
     "page-last": "/api/v2/jobs/page?page=200",
+    "dashboard-recent": "/api/v2/jobs/page?sort=updated_at&order=desc&per_page=25",
+    "dashboard-day-counts": "/api/v2/jobs/day-counts?since=2026-03-01T00:00:00Z&until=2026-03-02T00:00:00Z",
 }
 
 
