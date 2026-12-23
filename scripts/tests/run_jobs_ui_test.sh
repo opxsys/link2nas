@@ -6,6 +6,9 @@
 #
 # UI_DIST=/path/to/dist  serves another build (to measure a previous interface)
 # UI_STEPS=measure       skips the scenarios, which need the paginated page
+#          polling       only the polling scenarios (several minutes)
+#          pollmeasure   one minute of polling per page and situation
+#          soak          200 visits then UI_SOAK_MINUTES (6) of polling
 # UI_OUT=/path           keeps results and screenshots there
 # UI_SIZES="100 1000"    other account sizes (the scenarios expect the default three)
 #
@@ -22,7 +25,7 @@ PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
   source "$REPO/scripts/bench/supervise.sh"
   supervise HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" \
-    UI_VERBOSE="${UI_VERBOSE:-}" UI_DIST="${UI_DIST:-}" UI_STEPS="${UI_STEPS:-scenarios measure dashboard}" UI_OUT="${UI_OUT:-}" \
+    UI_VERBOSE="${UI_VERBOSE:-}" UI_DIST="${UI_DIST:-}" UI_STEPS="${UI_STEPS:-scenarios measure dashboard}" UI_OUT="${UI_OUT:-}" UI_SOAK_MINUTES="${UI_SOAK_MINUTES:-}" \
     BENCH_SIZES="${UI_SIZES:-100 1000 10000}" bash "${BASH_SOURCE[0]}" "$@"
 fi
 
@@ -47,7 +50,7 @@ mkdir -p "$APP/frontend-next"
 rm -rf "$APP/frontend-next/dist"
 cp -r "$DIST" "$APP/frontend-next/dist"
 start_instance
-export BENCH_RESULTS="$OUT/$BACKEND.jsonl" BENCH_REVISION="$REVISION" UI_OUT="$OUT" UI_STEPS
+export BENCH_RESULTS="$OUT/$BACKEND.jsonl" BENCH_REVISION="$REVISION" UI_OUT="$OUT" UI_STEPS PYTHON BENCH
 : >"$BENCH_RESULTS"
 
 cd "$APP"

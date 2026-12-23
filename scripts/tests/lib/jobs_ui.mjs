@@ -3,6 +3,7 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import pw from '../e2e/node_modules/playwright-core/index.js'
 import { scenarios } from './jobs_ui_scenarios.mjs'
 import { dashboardScenarios, measureDashboard } from './jobs_ui_dashboard.mjs'
+import { measurePolling, pollingScenarios, soak } from './jobs_ui_polling.mjs'
 
 const { BASE_URL, BENCH_WORK, BENCH_STATE, BENCH_RESULTS, UI_OUT, UI_STEPS } = process.env
 if (!BENCH_WORK || !/^http:\/\/127\.0\.0\.1:(?!5000$)\d+$/.test(BASE_URL ?? '')) {
@@ -139,8 +140,15 @@ if (UI_STEPS.includes('measure')) {
 if (UI_STEPS.includes('dashboard')) {
   for (const [size, user] of Object.entries(state)) await measureDashboard({ size, token: user.token, open, record })
 }
-if (UI_STEPS.includes('scenarios')) {
-  const all = [...scenarios({ state, open, api }), ...dashboardScenarios({ state, open, api })]
+const steps = UI_STEPS.split(' ')
+if (steps.includes('pollmeasure')) await measurePolling({ state, open, record })
+if (steps.includes('soak')) await soak({ state, open, record })
+if (steps.includes('scenarios') || steps.includes('polling')) {
+  // The polling ones come last: they change what the accounts hold.
+  const all = [
+    ...(steps.includes('scenarios') ? [...scenarios({ state, open, api }), ...dashboardScenarios({ state, open, api })] : []),
+    ...pollingScenarios({ state, open, api }),
+  ]
   for (const [name, scenario] of all) {
     try {
       await scenario()

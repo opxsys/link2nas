@@ -46,3 +46,25 @@ It uses the same throwaway instance (`lib.sh`).
 Runs work under `/var/tmp` (or `TMPDIR`) and leave only their results there, or
 in `BENCH_OUT`: `supervise.sh` removes the rest on success, failure or
 interruption. `L2N_KEEP_WORK=1` keeps the work directory.
+
+## Polling
+
+`UI_STEPS=pollmeasure`, `soak` and `polling` of
+`scripts/tests/run_jobs_ui_test.sh`. One minute per page at 100, 1000 and 10000
+jobs, before and after lot 6 (`baseline/polling-lot6-*.jsonl`); the request
+counts do not depend on the number of jobs.
+
+| Requests per minute | Before | After |
+|---|---|---|
+| Jobs, a job moving | 12 | 12 |
+| Jobs, at rest | 12 | 2 |
+| Jobs, tab hidden | 12 | 0 |
+| Dashboard, a job moving | 36 | 36 |
+| Dashboard, at rest | 36 | 6 |
+| Dashboard, tab hidden | 36 | 0 |
+
+React commits fall from 12 to 1 per minute when the answers do not change, and
+main-thread time from 61–103 to 34–51 ms per minute while a job moves.
+
+Soak (SQLite, 1000 jobs): 2641 DOM nodes and 396 listeners after 10 as after
+200 visits, then six minutes of polling at 12 requests per minute.
