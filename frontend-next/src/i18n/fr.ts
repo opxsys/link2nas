@@ -240,6 +240,8 @@ export const fr: Translations = {
   dashboardDesc:          "Vue d'ensemble de l'activité et des jobs récents.",
   dashboardLoadFailed:    "Impossible de charger le tableau de bord. Veuillez réessayer.",
   serverUnreachable:      "Le serveur est injoignable. Nouvelle tentative…",
+  pageUnavailable:        "Cette page n'a pas pu être chargée. Vérifiez la connexion, puis rechargez.",
+  pageReload:             "Recharger",
   dashActiveJobs:         'Jobs actifs',
   dashRunningNow:         'En cours',
   dashWaiting:            'En attente',

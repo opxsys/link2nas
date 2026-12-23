@@ -238,6 +238,8 @@ export const en = {
   dashboardDesc:          'Activity overview and recent jobs.',
   dashboardLoadFailed:    'Failed to load dashboard. Please try again.',
   serverUnreachable:      'The server cannot be reached. Retrying…',
+  pageUnavailable:        'This page could not be loaded. Check the connection, then reload.',
+  pageReload:             'Reload',
   dashActiveJobs:         'Active Jobs',
   dashRunningNow:         'Running now',
   dashWaiting:            'Waiting',

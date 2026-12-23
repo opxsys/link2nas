@@ -4,22 +4,26 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import MagnetResumeGate from '@/components/auth/MagnetResumeGate'
 import Magnet from '@/pages/Magnet'
 import LoginPage from '@/pages/Auth/LoginPage'
-import MagicLoginConfirmPage from '@/pages/Auth/MagicLoginConfirmPage'
-import OidcCallbackPage from '@/pages/Auth/OidcCallbackPage'
-import ResetPasswordPage from '@/pages/Auth/ResetPasswordPage'
-import InvitePage from '@/pages/Auth/InvitePage'
-import VerifyEmailPage from '@/pages/Auth/VerifyEmailPage'
 import Dashboard from '@/pages/Dashboard'
 import Jobs from '@/pages/Jobs'
-import NewJob from '@/pages/NewJob'
-import Prowlarr from '@/pages/Prowlarr'
-import Notifications from '@/pages/Notifications'
-import Settings from '@/pages/Settings'
-import Admin from '@/pages/Admin'
-import Announcements from '@/pages/Announcements'
-import Maintenance from '@/pages/Maintenance'
 import { useIntegrationSettings } from '@/lib/useIntegrationSettings'
 import { useProwlarrSearchAvailable } from '@/lib/useProwlarrSearchAvailable'
+import { lazyPage } from '@/lib/lazyPage'
+
+// Loaded when first visited. The pages people land on stay in the first file:
+// sign-in, Dashboard, Jobs and the magnet handler.
+const MagicLoginConfirmPage = lazyPage(() => import('@/pages/Auth/MagicLoginConfirmPage'))
+const OidcCallbackPage = lazyPage(() => import('@/pages/Auth/OidcCallbackPage'))
+const ResetPasswordPage = lazyPage(() => import('@/pages/Auth/ResetPasswordPage'))
+const InvitePage = lazyPage(() => import('@/pages/Auth/InvitePage'))
+const VerifyEmailPage = lazyPage(() => import('@/pages/Auth/VerifyEmailPage'))
+const NewJob = lazyPage(() => import('@/pages/NewJob'))
+const Prowlarr = lazyPage(() => import('@/pages/Prowlarr'))
+const Notifications = lazyPage(() => import('@/pages/Notifications'))
+const Settings = lazyPage(() => import('@/pages/Settings'))
+const Admin = lazyPage(() => import('@/pages/Admin'))
+const Announcements = lazyPage(() => import('@/pages/Announcements'))
+const Maintenance = lazyPage(() => import('@/pages/Maintenance'))
 
 // Resolves the user's home_page preference and immediately redirects.
 // Renders null while settings load so Dashboard never flashes before a redirect.
