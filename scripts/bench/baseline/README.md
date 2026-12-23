@@ -22,3 +22,8 @@ default 30 s timeout on both databases.
 ```bash
 scripts/bench/compare.py scripts/bench/baseline/5d1c525-sqlite.jsonl scripts/bench/baseline/5467405-sqlite.jsonl
 ```
+
+## After the SQL filter, counters and indexes: bb4d234
+
+`bb4d234-*.jsonl`, compared with `5467405-*.jsonl`. control-center and the status
+filter are faster; the full list and its payload are unchanged.
