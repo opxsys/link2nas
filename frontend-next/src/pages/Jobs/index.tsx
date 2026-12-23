@@ -12,11 +12,13 @@ import JobDeleteModal from './JobDeleteModal'
 import JobDetailsPlaceholder from './JobDetailsPlaceholder'
 import JobsPagination from './JobsPagination'
 import { hasFilters } from './jobsQuery'
+import { usePanelFocus } from './usePanelFocus'
 
 export default function Jobs() {
   const { t } = useI18n()
   const state = useJobsState()
   useMagnetSelection(state)
+  const panel = usePanelFocus(state.selectedJobId, state.clearSelection)
   const location = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<string | null>(null)
@@ -91,7 +93,10 @@ export default function Jobs() {
                 sort={query.sort}
                 order={query.order}
                 onSort={(sort, order) => setQuery({ sort, order })}
-                onSelect={state.selectJob}
+                onSelect={(id, fromKeyboard) => {
+                  panel.opening(fromKeyboard)
+                  void state.selectJob(id)
+                }}
                 onClearFilters={state.clearAllFilters}
               />
             </div>
@@ -105,7 +110,11 @@ export default function Jobs() {
           </div>
 
           {state.selectedJobId && (
-            <div className="border-t border-border lg:w-[clamp(480px,34vw,620px)] lg:shrink-0 lg:border-l lg:border-t-0">
+            <div
+              {...panel.props}
+              tabIndex={-1}
+              className="border-t border-border focus:outline-none lg:w-[clamp(480px,34vw,620px)] lg:shrink-0 lg:border-l lg:border-t-0"
+            >
               {state.selectedJob ? (
                 <JobDetailsSheet
                   key={state.selectedJob.id}

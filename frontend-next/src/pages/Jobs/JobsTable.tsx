@@ -19,7 +19,7 @@ interface JobsTableProps {
   sort: JobSort
   order: SortOrder
   onSort: (sort: JobSort, order: SortOrder) => void
-  onSelect: (id: string) => void
+  onSelect: (id: string, fromKeyboard: boolean) => void
   onClearFilters: () => void
 }
 
@@ -61,7 +61,8 @@ export default function JobsTable({
         {items.map((job) => (
           <tr
             key={job.id}
-            onClick={() => onSelect(job.id)}
+            // detail is 0 for a click made with Enter or Space.
+            onClick={(event) => onSelect(job.id, event.detail === 0)}
             className={cn(
               'cursor-pointer transition-colors hover:bg-muted/40',
               selectedJobId === job.id && 'bg-primary/5 hover:bg-primary/10',
@@ -69,9 +70,15 @@ export default function JobsTable({
             aria-selected={selectedJobId === job.id}
           >
             <td className={TD}>
-              <span className="block max-w-[220px] truncate font-medium text-foreground" title={job.name}>
+              {/* Its click reaches the row: the keyboard opens the panel like the mouse. */}
+              <button
+                type="button"
+                className="block max-w-[220px] truncate rounded-sm text-left font-medium text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                title={job.name}
+                aria-expanded={selectedJobId === job.id}
+              >
                 {job.name}
-              </span>
+              </button>
             </td>
             <td className={TD}><StatusBadge status={job.status} /></td>
             <td className={cn(TD, 'hidden text-muted-foreground sm:table-cell')}>

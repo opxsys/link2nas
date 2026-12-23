@@ -242,6 +242,57 @@ describe('selection', () => {
   })
 })
 
+describe('keyboard', () => {
+  const name = (n: number) => screen.getByRole('button', { name: `Release ${n}` })
+  /** What a browser does for Enter or Space on a focused button. */
+  const press = async (element: HTMLElement) => {
+    element.focus()
+    fireEvent.click(element, { detail: 0 })
+    await tick()
+  }
+  const panel = () => screen.getByText('details of job-3').closest('[tabindex="-1"]') as HTMLElement
+
+  it('opens the details from the row button and moves to the panel', async () => {
+    await open()
+    await press(name(3))
+    expect(getJob).toHaveBeenCalledWith('job-3')
+    expect(document.activeElement).toBe(panel())
+    expect(name(3).getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('closes with Escape and returns to the row', async () => {
+    await open()
+    await press(name(3))
+    fireEvent.keyDown(panel(), { key: 'Escape' })
+    await tick()
+    expect(screen.queryByText('details of job-3')).toBeNull()
+    expect(document.activeElement).toBe(name(3))
+  })
+
+  it('leaves the focus where it is for a mouse click', async () => {
+    await open()
+    fireEvent.click(row(3), { detail: 1 })
+    await tick()
+    expect(document.activeElement).toBe(document.body)
+  })
+})
+
+describe('magnet and typing', () => {
+  it('does not replace the panel while the user types a search', async () => {
+    vi.useRealTimers()
+    render(<MemoryRouter initialEntries={['/jobs']}><Jobs /></MemoryRouter>)
+    await screen.findByText('Release 1')
+    const box = screen.getByRole('searchbox') as HTMLInputElement
+    box.focus()
+    type('half typ')
+    publishMagnetJob('alice', 'job-off-page')
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    expect(screen.queryByText('details of job-off-page')).toBeNull()
+    expect(box.value).toBe('half typ')
+    expect(document.activeElement).toBe(box)
+  })
+})
+
 describe('empty states', () => {
   it('tells an empty account from a filter without match', async () => {
     total = 0
