@@ -59,7 +59,7 @@ When `LINK2NAS_SINGLE_USER_MODE=true`:
 - Normal password login is not required — the account may have no password hash (`password_hash=None`).
 - The Next UI hides sections irrelevant to a solo installation: Admin Users, Admin Announcements, multi-user email templates (invitation, password reset, email verification, magic login, announcement), most auth rate-limit counters, the Password Policy section, and multi-user TTL security fields.
 - Settings > API Keys remains accessible for Prowlarr and qBittorrent integration.
-- The session inactivity timeout still applies if configured in Admin > Security.
+- The session inactivity setting of Admin > Security is **not enforced**, in this mode or any other: see [Known issues](KNOWN_ISSUES.md).
 
 ### What single-user mode does not do
 
@@ -353,6 +353,31 @@ Increasing `WEB_CONCURRENCY` beyond `1` is an advanced configuration that must b
 - Monitoring and log aggregation in place to detect issues across workers
 
 ---
+
+### Compression and caching
+
+The build writes a Brotli (`.br`) and a gzip (`.gz`) copy of each text file of
+the interface, and Link2NAS sends the one the browser accepts. Nothing is
+compressed at run time. API responses are not compressed by the application.
+
+| Files | `Cache-Control` |
+|---|---|
+| `/assets/*` (content hash in the name) | `public, max-age=31536000, immutable` |
+| `index.html`, other files, SPA routes | `no-cache` (revalidated by content) |
+| `/api/...` | `private, no-store` |
+
+A missing file under `/assets/` returns 404. A tab left open across an update
+reloads once when it needs a page it does not have; if the server cannot be
+reached, it says so and waits.
+
+- **Direct install:** browsers offer Brotli only over HTTPS (or on localhost);
+  over plain HTTP they get gzip.
+- **Nginx:** compressed files pass through `proxy_pass` unchanged, and `gzip on`
+  does not encode them again. To compress API responses too, add for example
+  `gzip on; gzip_proxied any; gzip_types application/json;`.
+- **Cloudflare:** passes origin Brotli/gzip through, unless a feature that
+  rewrites content is enabled (it then recompresses), and compresses JSON
+  itself. Do not add a cache rule that stores `/api/` or `index.html`.
 
 ## Providers
 
