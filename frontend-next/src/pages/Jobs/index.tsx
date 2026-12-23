@@ -4,6 +4,7 @@ import { AlertCircle, Info } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import { useI18n } from '@/i18n'
 import { useJobsState } from './useJobsState'
+import { useMagnetSelection } from './useMagnetSelection'
 import JobsToolbar from './JobsToolbar'
 import JobsTable from './JobsTable'
 import JobDetailsSheet from './JobDetailsSheet'
@@ -12,6 +13,7 @@ import JobDeleteModal from './JobDeleteModal'
 export default function Jobs() {
   const { t } = useI18n()
   const state = useJobsState()
+  useMagnetSelection(state)
   const location = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<string | null>(null)
@@ -43,6 +45,14 @@ export default function Jobs() {
             </Link>
             {' '}{t('beforeCreatingJobs')}
           </span>
+        </div>
+      )}
+
+      {(notice === 'magnet-created' || notice === 'magnet-reused' || notice === 'magnet-job-failed') && (
+        <div role="status" className="mb-4 flex items-start gap-2 rounded-md border border-border bg-muted/50 px-4 py-3 text-sm text-foreground">
+          <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+          {t(notice === 'magnet-created' ? 'magnetNoticeCreated'
+            : notice === 'magnet-reused' ? 'magnetNoticeReused' : 'magnetNoticeJobFailed')}
         </div>
       )}
 

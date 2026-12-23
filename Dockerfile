@@ -1,5 +1,5 @@
 # Stage 1: Build frontend-next
-FROM node:20-slim AS frontend-next-builder
+FROM node:24-slim AS frontend-next-builder
 WORKDIR /build
 COPY frontend-next/package.json frontend-next/package-lock.json ./
 RUN npm ci

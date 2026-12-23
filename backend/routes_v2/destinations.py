@@ -14,6 +14,10 @@ from backend.routes_v2.destinations_support.validation import (
 from backend.services_v2.destination_config_service import DestinationConfigService
 from backend.services_v2.destination_registry import DESTINATION_KEYS
 
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
+)
 from backend.services_v2.destination_factory import (
     DestinationConfigDisabledError,
     DestinationConfigNotFoundError,
@@ -114,32 +118,28 @@ def get_destination_config_v2(config_ref):
     return jsonify(_serialize(config))
 
 
+def _resolve_for_test(factory, user_id: str, config_ref: str):
+    try:
+        return factory.resolve_destination_for_user(user_id=user_id, destination_config_id=config_ref)
+    except DestinationConfigNotFoundError:
+        # Temporary V2 compatibility: allow /synology, /nas, /local.
+        return factory.resolve_destination_for_user(user_id=user_id, destination_name=config_ref)
+
+
 @destinations_v2_bp.post("/<config_ref>/test")
 def test_destination_config_v2(config_ref):
     ctx = get_user_context()
     factory = current_app.config["USER_DESTINATION_FACTORY_V2"]
 
     try:
-        resolved = factory.resolve_destination_for_user(
-            user_id=ctx.user_id,
-            destination_config_id=config_ref,
-        )
-    except DestinationConfigNotFoundError:
-        # Temporary V2 compatibility: allow /synology, /nas, /local.
-        try:
-            resolved = factory.resolve_destination_for_user(
-                user_id=ctx.user_id,
-                destination_name=config_ref,
-            )
-        except DestinationConfigNotFoundError as exc:
-            return _error(str(exc), 404)
-        except DestinationConfigDisabledError as exc:
-            return _error(str(exc), 400)
-        except UnknownDestinationError as exc:
-            return _error(str(exc), 400)
-    except DestinationConfigDisabledError as exc:
-        return _error(str(exc), 400)
-    except UnknownDestinationError as exc:
+        resolved = _resolve_for_test(factory, ctx.user_id, config_ref)
+    except DestinationPermissionError as exc:
+        return _error(str(exc), 403)
+    except DestinationPermissionUnavailableError as exc:
+        return _error(str(exc), 503)
+    except DestinationConfigNotFoundError as exc:
+        return _error(str(exc), 404)
+    except (DestinationConfigDisabledError, UnknownDestinationError) as exc:
         return _error(str(exc), 400)
 
     destination = resolved.destination

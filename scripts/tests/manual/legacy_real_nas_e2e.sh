@@ -6,7 +6,7 @@ set -e
 # CONFIG
 ########################################
 
-BASE_URL="http://127.0.0.1:5000"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 
 MAGNET_LINK="magnet:?xt=urn:btih:e15050d9b20cd622212d3aecd253790bf9602732"
 RD_API_KEY="${RD_API_KEY:?RD_API_KEY is required}"

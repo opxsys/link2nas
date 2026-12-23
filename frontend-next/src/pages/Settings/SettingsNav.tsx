@@ -7,6 +7,7 @@ import {
   Search,
   Eye,
   HardDrive,
+  Magnet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -27,6 +28,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'api-keys',      icon: Key,         labelKey: 'settingsNavApiKeys'       },
   { id: 'notifications', icon: Bell,        labelKey: 'settingsNavNotifications' },
   { id: 'prowlarr',      icon: Search,      labelKey: 'navProwlarr'              },
+  { id: 'magnet',        icon: Magnet,      labelKey: 'settingsNavMagnet'        },
   { id: 'accessibility', icon: Eye,         labelKey: 'settingsNavAccessibility' },
 ]
 

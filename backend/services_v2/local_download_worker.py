@@ -9,6 +9,14 @@ from backend.services_v2.redis_connection import build_redis_connection
 from backend.services_v2.job_service import now
 from backend.services_v2.destinations.local_destination import LocalDownloadCancelled
 from backend.services_v2.job_support.destination_error import apply_destination_failure
+from backend.services_v2.job_support.destination_refusal import (
+    DESTINATION_REFUSALS,
+    mark_destination_refused,
+)
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +26,24 @@ def _is_cancel_requested(job) -> bool:
         "cancel_requested",
         "cancelled",
     }
+
+
+def _refuse_download(job_repository, job, exc) -> None:
+    mark_destination_refused(job, exc)
+    job.sent_to_destination = False
+    job_repository.update_destination_state(job)
+
+
+def _postpone_download(job_repository, job, exc) -> None:
+    """Permissions could not be read: download nothing, leave the job retryable."""
+    logger.warning("Local download postponed for job %s: %s", job.id, exc)
+    job.destination_status = "pending"
+    job.destination_message = str(exc)
+    job.destination_message_key = "destination.message.permission_unavailable"
+    job.destination_message_params = None
+    job.sent_to_destination = False
+    job.updated_at = now()
+    job_repository.update_destination_state(job)
 
 
 def perform_local_download_job(user_id: str, job_id: str, destination_config_id: str | None = None):
@@ -46,11 +72,18 @@ def perform_local_download_job(user_id: str, job_id: str, destination_config_id:
         if not isinstance(output_links, list) or not output_links:
             raise ValueError("Invalid output links")
 
-        resolved = destination_factory.resolve_destination_for_user(
-            user_id=user_id,
-            destination_config_id=destination_config_id or job.destination_config_id,
-            destination_name=job.destination_name if not destination_config_id else None,
-        )
+        try:
+            resolved = destination_factory.resolve_destination_for_user(
+                user_id=user_id,
+                destination_config_id=destination_config_id or job.destination_config_id,
+                destination_name=job.destination_name if not destination_config_id else None,
+            )
+        except DESTINATION_REFUSALS as exc:
+            _refuse_download(job_repository, job, exc)
+            return
+        except DestinationPermissionUnavailableError as exc:
+            _postpone_download(job_repository, job, exc)
+            return
 
         if resolved.name != "local":
             raise ValueError("Local download worker only handles local destination")
@@ -121,6 +154,9 @@ def perform_local_download_job(user_id: str, job_id: str, destination_config_id:
             last_progress_update = current_time
 
         try:
+            # Read again immediately before writing. A download that has started
+            # is not interrupted by a later revocation.
+            destination_factory.ensure_allowed(user_id, resolved.name)
 
             result = resolved.destination.send(
                 output_links,
@@ -163,6 +199,16 @@ def perform_local_download_job(user_id: str, job_id: str, destination_config_id:
             job.destination_progress = 0
             job.updated_at = now()
             job_repository.update_destination_state(job)
+
+        except DestinationPermissionError as exc:
+            job = job_repository.get_by_id(user_id, job_id)
+            if job:
+                _refuse_download(job_repository, job, exc)
+
+        except DestinationPermissionUnavailableError as exc:
+            job = job_repository.get_by_id(user_id, job_id)
+            if job:
+                _postpone_download(job_repository, job, exc)
 
         except Exception as exc:
             job = job_repository.get_by_id(user_id, job_id)

@@ -12,13 +12,14 @@ import NotificationSettings from './NotificationSettings'
 import ProwlarrSettings from './ProwlarrSettings'
 import AccessibilitySettings from './AccessibilitySettings'
 import UserSpaceSettings from './UserSpaceSettings'
+import MagnetSettings from './MagnetSettings'
 import { getMe } from '@/api/me'
 import { useAppInfo } from '@/lib/useAppInfo'
 import { useI18n } from '@/i18n'
 
 const VALID_SECTIONS: SettingsSection[] = [
   'account', 'providers', 'destinations', 'api-keys',
-  'notifications', 'prowlarr', 'accessibility', 'space',
+  'notifications', 'prowlarr', 'accessibility', 'space', 'magnet',
 ]
 
 function resolveSection(param: string | null): SettingsSection {
@@ -54,6 +55,7 @@ export default function Settings() {
           {activeSection === 'notifications' && <NotificationSettings />}
           {activeSection === 'prowlarr' && <ProwlarrSettings />}
           {activeSection === 'accessibility' && <AccessibilitySettings />}
+          {activeSection === 'magnet' && <MagnetSettings />}
           {activeSection === 'space' && canUseSpace && <UserSpaceSettings />}
         </div>
       </div>

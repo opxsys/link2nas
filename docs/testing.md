@@ -134,8 +134,13 @@ No running app required. Can be executed in CI on every commit.
 
 ### test_v3_full.sh — Core test suite ★
 
+`BASE_URL` is required and port 5000 is refused, so that a real instance is never
+targeted by accident. For a throwaway instance with its own database, Redis and SMTP
+sink, run `scripts/tests/run_isolated_suite.sh sqlite` (or `postgres`).
+The PostgreSQL wrapper also needs `V2_POSTGRES_DSN`.
+
 ```bash
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_full.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_full.sh
 ```
 
 Runs the complete test suite against **the currently configured backend** (whatever `V2_DATABASE_BACKEND` is set to in the environment or `.env`). Performs a single admin login, exports `ADMIN_API_KEY` to all child scripts, and covers:
@@ -152,7 +157,7 @@ Runs the complete test suite against **the currently configured backend** (whate
 If `ADMIN_API_KEY` is already available (e.g. from a parent script or a previous session), pass it directly to avoid a new login:
 
 ```bash
-ADMIN_API_KEY=<token> bash scripts/test_v3_full.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_API_KEY=<token> bash scripts/test_v3_full.sh
 ```
 
 Expected final output: `=== test_v3_full: OK ===`
@@ -166,7 +171,7 @@ Estimated duration: 10–20 minutes depending on environment.
 ### test_v3_smoke.sh — Quick smoke
 
 ```bash
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_smoke.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_smoke.sh
 ```
 
 Fast subset of tests against a running app. This runner is also called internally at the start of `test_v3_full.sh`.
@@ -191,7 +196,7 @@ If the application is not running, the smoke runner prints `[SKIP]` and exits cl
 ### test_v3_sqlite.sh — SQLite backend wrapper
 
 ```bash
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_sqlite.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_sqlite.sh
 ```
 
 Sets `V2_DATABASE_BACKEND=sqlite`, clears any PostgreSQL DSN, then invokes `test_v3_full.sh`. Use this to run the full suite explicitly on the SQLite backend.
@@ -208,7 +213,7 @@ Expected output ends with:
 ### test_v3_postgres.sh — PostgreSQL backend wrapper
 
 ```bash
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_postgres.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_postgres.sh
 ```
 
 Sets `V2_DATABASE_BACKEND=postgres` with a default dev DSN, then invokes `test_v3_full.sh`. Use this to run the full suite explicitly on the PostgreSQL backend.
@@ -314,16 +319,16 @@ cd frontend-next && npm run type-check && npm run build
 python3 -m compileall app.py backend config.py
 
 # Quick smoke
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_smoke.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_smoke.sh
 
 # Full suite (uses backend from .env or environment)
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_full.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_full.sh
 
 # Full suite — explicit SQLite backend
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_sqlite.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_sqlite.sh
 
 # Full suite — explicit PostgreSQL backend
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_postgres.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_postgres.sh
 
 # Single test script
 ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/tests/auth/test_account_tokens.sh
@@ -342,3 +347,28 @@ ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/tests/email/run_
 | `scripts/tests/manual/` | Requires a real NAS or live provider — manual execution only |
 | `scripts/inspect/` | Static wiring checks — no app required, run separately as needed |
 | `scripts/tests/auth/test_account_expired_existing_token.sh` | Requires PostgreSQL + direct `docker exec` access — not part of SQLite runner |
+
+---
+
+## Frontend tests
+
+```bash
+cd frontend-next
+npm ci
+npm test
+npm run type-check
+npm run build
+```
+
+`npm test` covers the magnet flow and the sign-in routes (protected routes, local,
+OIDC and magic link sign-in) with a faked API. The Docker image and CI use
+Node.js 24 LTS; local development also works with Node.js 20.19 or later.
+
+After changing a dependency, run `npm audit` and `npm audit --omit=dev`. npm 9.2
+(Debian) fails to resolve Vitest 4 (`Cannot read properties of null`): update the
+lockfile with `npx npm@10 install ...`, which leaves the system npm untouched.
+
+## Browser scenarios
+
+`scripts/tests/e2e/run.sh` builds a throwaway instance with Docker and runs 15
+Playwright scenarios in Chromium. See [scripts/tests/e2e/README.md](../scripts/tests/e2e/README.md).

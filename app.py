@@ -138,6 +138,7 @@ def create_app() -> Flask:
 
     user_destination_factory_v2 = UserDestinationFactory(
         destination_config_repository=destination_config_repo_v2,
+        user_repository=user_repo_v2,
         settings=settings,
     )
 

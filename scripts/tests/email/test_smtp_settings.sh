@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-AdminPassword123!}"
 
@@ -12,7 +12,7 @@ SMTP_PASSWORD="${SMTP_PASSWORD:-secret-password}"
 SMTP_FROM_EMAIL="${SMTP_FROM_EMAIL:-noreply@example.com}"
 SMTP_FROM_NAME="${SMTP_FROM_NAME:-Link2NAS}"
 
-DB_PATH="${DB_PATH:-data/link2nas_v2.sqlite3}"
+DB_PATH="${DB_PATH:-${V2_SQLITE_PATH:-}}"
 CHECK_SQLITE="${CHECK_SQLITE:-auto}"
 
 need_cmd() {

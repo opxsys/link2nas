@@ -5,6 +5,8 @@ from backend.models.job import Job
 from backend.services_v2.user_context import UserContext
 from backend.services_v2.job_support.status_actions import map_provider_status
 from backend.services_v2.job_support.task_guard import reload_job
+from backend.services_v2.destination_permissions import DestinationPermissionUnavailableError
+from backend.services_v2.job_support.destination_refusal import DESTINATION_REFUSALS
 
 
 def refresh_job_impl(
@@ -83,7 +85,11 @@ def refresh_job_impl(
         job = service.unrestrict_job(context, job.id)
 
         if job and job.send_to_destination:
-            job = service.send_to_destination(context, job.id)
+            try:
+                job = service.send_to_destination(context, job.id)
+            except (*DESTINATION_REFUSALS, DestinationPermissionUnavailableError):
+                # The refresh itself succeeded; only the send did not happen.
+                job = service.get_job(context, job.id)
 
         return job
 

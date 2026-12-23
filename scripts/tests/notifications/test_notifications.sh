@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/database.sh"
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-AdminPassword123!}"
 

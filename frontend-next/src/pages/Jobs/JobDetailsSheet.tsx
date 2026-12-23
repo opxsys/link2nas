@@ -62,7 +62,7 @@ function InlineSelector<T extends { id: string }>({ items, onSelect, onCancel, t
   const { t } = useI18n()
   const [chosen, setChosen] = useState(items[0]?.id ?? '')
   return (
-    <div className="rounded-md border border-border bg-muted/30 p-3 text-xs">
+    <div data-user-input className="rounded-md border border-border bg-muted/30 p-3 text-xs">
       <p className="mb-2 font-medium text-foreground">{title}</p>
       <select value={chosen} onChange={e => setChosen(e.target.value)} className="mb-2 h-8 w-full rounded border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
         {items.map(item => <option key={item.id} value={item.id}>{labelFn(item)}</option>)}

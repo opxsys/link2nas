@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$ROOT_DIR/scripts/tests/lib/target.sh"
 export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"
 export ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
 export ADMIN_API_KEY="${ADMIN_API_KEY:-}"
@@ -14,11 +14,11 @@ echo "BASE_URL=$BASE_URL"
 echo "ADMIN_EMAIL=$ADMIN_EMAIL"
 echo
 
-# Preflight: skip gracefully if app not running
+# Preflight: an unreachable app is a failure, never a silent skip
 reach="$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/api/v2/me" 2>/dev/null || echo "000")"
 if [[ "$reach" != "200" && "$reach" != "401" && "$reach" != "403" ]]; then
-  echo "[SKIP] App not reachable at $BASE_URL (HTTP $reach) — start the app first"
-  exit 0
+  echo "[KO] App not reachable at $BASE_URL (HTTP $reach) — start the app first"
+  exit 1
 fi
 echo "[OK] App reachable (HTTP $reach)"
 echo

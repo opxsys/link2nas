@@ -1,5 +1,24 @@
 # Release Notes
 
+## Unreleased
+
+### Security
+
+- Frontend npm dependencies updated; `npm audit` reports no known vulnerability (checked 2026-12-22).
+  React Router 7.18.8, Vite 6.4.6, PostCSS 8.5.35, Vitest 4.1.12, jsdom 29.1.1.
+- The Docker image now builds `frontend-next/` with Node.js 24 LTS (was 20, end of life).
+  Local development requires Node.js 20.19 or later.
+
+### Added
+
+- Native `magnet:` link handling in the browser, enabled in Settings > Magnet links. See [MAGNET_LINKS.md](MAGNET_LINKS.md).
+- Magnet links: optional return to the previous page, and refresh of other open Link2NAS tabs.
+- Frontend tests (`npm test` in `frontend-next/`).
+
+### Fixed
+
+- `POST /api/v2/jobs/bulk` now enforces the local space permission.
+
 ## v3.7.0-beta.7
 
 ### Fixed

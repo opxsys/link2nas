@@ -382,6 +382,25 @@ Verify the host, port, and SSL settings in Prowlarr. Confirm Link2NAS is accessi
 
 ---
 
+## Magnet links
+
+### The association button is missing
+
+Use HTTPS (or `localhost`) and a desktop browser such as Chrome, Edge or Firefox.
+
+### Clicking a magnet link opens another application
+
+Select Link2NAS as the handler for `magnet:` links in the browser settings.
+
+### Link2NAS asks for confirmation
+
+The account did not activate the feature on this browser, the account changed, or browser data was
+cleared. Please associate the links again in **Settings > Magnet links**.
+
+See [MAGNET_LINKS.md](MAGNET_LINKS.md) for other limitations.
+
+---
+
 ## Docker-specific
 
 ### Container exits immediately after `docker compose up`

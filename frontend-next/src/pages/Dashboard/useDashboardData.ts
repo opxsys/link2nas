@@ -11,6 +11,7 @@ import type { MaintenanceStatus } from '@/pages/Admin/admin.types'
 import type { ProviderConfig } from '@/api/provider-configs'
 import type { DestinationConfig } from '@/api/destination-configs'
 import { useI18n } from '@/i18n'
+import { useMagnetJobs } from '@/lib/magnetChannel'
 
 const POLL_MS = 5_000
 
@@ -57,6 +58,8 @@ export function useDashboardData(): DashboardState {
       // Silently ignore poll errors; the initial error banner is enough
     }
   }, [])
+
+  useMagnetJobs(() => { void fetchPolled() })
 
   const load = useCallback(async () => {
     setLoading(true)

@@ -199,7 +199,7 @@ In multi-worker deployments, Redis is also recommended for rate limiting (see `V
 Once the app and workers are running, run the automated test suite to verify the installation against the currently configured backend:
 
 ```bash
-ADMIN_EMAIL="admin@example.local" ADMIN_PASSWORD="your-admin-password" bash scripts/test_v3_full.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL="admin@example.local" ADMIN_PASSWORD="your-admin-password" bash scripts/test_v3_full.sh
 ```
 
 Expected final output: `=== test_v3_full: OK ===`

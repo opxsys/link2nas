@@ -7,6 +7,10 @@ from werkzeug.utils import secure_filename
 from backend.services_v2.job_service import JobService, now
 from backend.routes_v2._context import get_user_context
 
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
+)
 from backend.services_v2.destination_factory import (
     DestinationConfigDisabledError,
     DestinationConfigNotFoundError,
@@ -29,7 +33,6 @@ from backend.routes_v2.jobs_support.serialization import serialize_job
 
 from backend.routes_v2.jobs_support.request_validation import (
     ALLOWED_SOURCE_TYPES,
-    _check_local_space_permission,
     _resolve_destination_ref_for_request,
     validate_provider_name,
     validate_destination_name,
@@ -75,10 +78,6 @@ def register_create_job_routes(jobs_v2_bp):
                 destination_config_id,
                 send_to_destination,
             )
-
-            err = _check_local_space_permission(ctx, destination_config_id=destination_config_id, destination_name=destination_name)
-            if err:
-                return err
 
             job = service.create_job(
                 context=ctx,
@@ -156,6 +155,11 @@ def register_create_job_routes(jobs_v2_bp):
                             destination_name=destination_name,
                             destination_config_id=destination_config_id,
                         )
+
+                except (DestinationPermissionError, DestinationPermissionUnavailableError) as exc:
+                    # Only the send was refused: the job itself has not failed.
+                    item_error = str(exc)
+                    job = service.get_job(ctx, job.id) or job
 
                 except Exception as exc:
                     item_error = safe_provider_error_message(exc)

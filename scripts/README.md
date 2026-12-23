@@ -32,6 +32,11 @@ These scripts start Docker Compose, wait for the app, create the first admin, ru
 
 ## Quick start
 
+`BASE_URL` is required and port 5000 is refused, so that a real instance is never
+targeted by accident. For a throwaway instance with its own database, Redis and SMTP
+sink, run `scripts/tests/run_isolated_suite.sh sqlite` (or `postgres`).
+The PostgreSQL wrapper also needs `V2_POSTGRES_DSN`.
+
 ```bash
 # All quality checks — no app required
 bash scripts/quality/check_all.sh
@@ -49,14 +54,14 @@ bash scripts/ci/test_docker_smoke_sqlite.sh
 bash scripts/ci/test_docker_smoke_postgres.sh
 
 # Quick smoke (app must already be running)
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_smoke.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_smoke.sh
 
 # Full suite — current configured backend
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_full.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_full.sh
 
 # Full release validation — SQLite then PostgreSQL
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_sqlite.sh
-ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_postgres.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_sqlite.sh
+BASE_URL=http://127.0.0.1:PORT ADMIN_EMAIL=admin@example.local ADMIN_PASSWORD=*** bash scripts/test_v3_postgres.sh
 ```
 
 `ADMIN_EMAIL` and `ADMIN_PASSWORD` are required for functional runners unless `ADMIN_API_KEY` is set. The application must be running first (not needed for `ci/` scripts — they manage Docker themselves). `ADMIN_PASSWORD` is never printed.

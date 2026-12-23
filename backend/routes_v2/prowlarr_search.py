@@ -21,6 +21,10 @@ from backend.routes_v2.jobs_support.errors import (
     safe_provider_error_message,
     is_provider_client_error,
 )
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
+)
 from backend.services_v2.destination_factory import (
     DestinationConfigDisabledError,
     DestinationConfigNotFoundError,
@@ -615,6 +619,8 @@ def create_job_from_prowlarr_result():
             DestinationConfigNotFoundError,
             DestinationConfigDisabledError,
             UnknownDestinationError,
+            DestinationPermissionError,
+            DestinationPermissionUnavailableError,
         )):
             return _handle_destination_exception(exc)
         return _handle_provider_exception(exc)

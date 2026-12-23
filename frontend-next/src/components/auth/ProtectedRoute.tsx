@@ -3,6 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { getMe } from '@/api/me'
 import { clearToken, getStoredToken } from '@/api/auth'
 import { invalidateMe } from '@/lib/useMe'
+import { markAuthDetour } from '@/lib/magnet'
 
 type AuthState = 'checking' | 'ok' | 'rejected'
 
@@ -20,6 +21,7 @@ export default function ProtectedRoute() {
     getMe()
       .then(() => setAuthState('ok'))
       .catch(() => {
+        markAuthDetour()
         clearToken()
         invalidateMe()
         setAuthState('rejected')
@@ -29,6 +31,7 @@ export default function ProtectedRoute() {
   // Also react to auth-expired events fired by client.ts for any later API call.
   useEffect(() => {
     function onExpired() {
+      markAuthDetour()
       invalidateMe()
       setAuthState('rejected')
     }

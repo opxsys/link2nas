@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-http://127.0.0.1:5000}"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
 BACKEND="${V2_DATABASE_BACKEND:-sqlite}"
 
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@test.local}"

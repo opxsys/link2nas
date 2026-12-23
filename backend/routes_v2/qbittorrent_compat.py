@@ -18,6 +18,11 @@ from backend.routes_v2.qbittorrent_compat_support.audit import (
 from backend.routes_v2.qbittorrent_compat_support.jobs import (
     _create_and_start_line_jobs,
     _create_and_start_torrent_file_job,
+    _get_default_destination_config_id,
+)
+from backend.services_v2.destination_permissions import (
+    DestinationPermissionError,
+    DestinationPermissionUnavailableError,
 )
 
 logger = logging.getLogger(__name__)
@@ -118,6 +123,13 @@ def qbittorrent_torrents_add():
         return response
 
     ctx = _get_external_context("qbittorrent:write")
+
+    # Refuse before anything is recorded or sent to the provider.
+    try:
+        _get_default_destination_config_id(ctx)
+    except (DestinationPermissionError, DestinationPermissionUnavailableError) as exc:
+        logger.warning("qBittorrent compat add refused: user_id=%s reason=%s", ctx.user_id, exc)
+        return _text(str(exc), 403 if isinstance(exc, DestinationPermissionError) else 503)
 
     urls_values = request.form.getlist("urls")
     urls = "\n".join(

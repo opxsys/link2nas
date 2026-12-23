@@ -2,14 +2,14 @@
 
 set -e
 
-BASE_URL="http://127.0.0.1:5000"
-DB_PATH="data/link2nas_v2.sqlite3"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/target.sh"
+DB_PATH="${V2_SQLITE_PATH:-}"
 
 DB_BACKEND="${V2_DATABASE_BACKEND:-sqlite}"
 
 db_query() {
   if [ "$DB_BACKEND" = "postgres" ]; then
-    docker exec -i link2nas-postgres psql -U link2nas -d link2nas_v2 -t -A -c "$1"
+    docker exec -i "${POSTGRES_CONTAINER:?name the PostgreSQL container of the instance under test}" psql -U link2nas -d link2nas_v2 -t -A -c "$1"
   else
     sqlite3 "$DB_PATH" "$1"
   fi

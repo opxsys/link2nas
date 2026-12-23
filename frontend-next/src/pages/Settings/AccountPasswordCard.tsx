@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { changePassword } from '@/api/me'
 import { ApiError } from '@/api/client'
 import { useI18n } from '@/i18n'
+import { invalidateMe } from '@/lib/useMe'
 
 const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
@@ -39,6 +40,7 @@ export default function AccountPasswordCard({ singleUserMode }: Props) {
       setNewPw('')
       setConfirmPw('')
       setSaved(true)
+      invalidateMe()
       if (successTimer.current) clearTimeout(successTimer.current)
       successTimer.current = setTimeout(() => setSaved(false), 4000)
     } catch (err) {

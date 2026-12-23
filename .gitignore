@@ -69,3 +69,6 @@ export_frontend_backend.txt
 frontend-next/node_modules/
 frontend-next/dist/
 frontend-next/.vite/
+
+# browser scenarios
+scripts/tests/e2e/node_modules/
