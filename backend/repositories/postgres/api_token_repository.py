@@ -72,6 +72,11 @@ class ApiTokenRepository:
         with self.db.connect() as conn:
             conn.execute("UPDATE api_tokens SET last_activity_at = %s WHERE id = %s", (at, token_id))
 
+    def list_active(self) -> list[ApiToken]:
+        with self.db.connect() as conn:
+            rows = conn.execute("SELECT * FROM api_tokens WHERE is_active = TRUE").fetchall()
+        return [self._map_row(row) for row in rows]
+
     def _map_row(self, row) -> ApiToken:
         return ApiToken(
             id=row["id"],

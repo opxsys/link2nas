@@ -1014,6 +1014,7 @@ export const fr: Translations = {
   adminMagicLoginTtl:         'Jeton de connexion magique',
   adminEmailVerifTtl:         "Jeton de vérification d'e-mail",
   adminSessionInactivity:     'Inactivité de session',
+  adminSessionInactivityRange: '0 = désactivé, ou 5–1440',
   adminPwChars:               'caractères',
   // Admin anti-abuse
   adminAntiAbuseTitle:        'Anti-abus / Limites de débit',

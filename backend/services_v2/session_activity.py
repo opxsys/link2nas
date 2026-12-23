@@ -24,11 +24,31 @@ def idle_for(token, now: datetime) -> timedelta:
     return now - (last if last.tzinfo else last.replace(tzinfo=UTC))
 
 
-def is_expired(idle: timedelta, app_settings) -> bool:
-    if idle <= MIN_DELAY:
-        return False
-    minutes = app_settings.get_session_inactivity_minutes() if app_settings else DEFAULT_MINUTES
-    return idle > timedelta(minutes=minutes)
+def policy_of(app_settings) -> tuple[int, datetime | None]:
+    return app_settings.get_session_policy() if app_settings else (DEFAULT_MINUTES, None)
+
+
+def expired_under(policy, idle: timedelta, now: datetime) -> bool:
+    minutes, revoked_before = policy
+    if idle == timedelta.max:  # unreadable dates
+        return minutes > 0
+    # Expired under an earlier delay: a longer one does not bring it back.
+    if revoked_before and now - idle < revoked_before:
+        return True
+    return minutes > 0 and idle > timedelta(minutes=minutes)
+
+
+def is_expired(idle: timedelta, now: datetime, app_settings) -> bool:
+    return idle > MIN_DELAY and expired_under(policy_of(app_settings), idle, now)
+
+
+def deactivate_expired(token_repo, app_settings) -> None:
+    """After a change of delay, closes at once the sessions it leaves expired."""
+    now, policy = datetime.now(UTC), policy_of(app_settings)
+    for token in token_repo.list_active():
+        idle = idle_for(token, now)
+        if idle > MIN_DELAY and expired_under(policy, idle, now):
+            token_repo.deactivate(token.user_id, token.id)
 
 
 def record(token_repo, token, idle: timedelta, now: datetime) -> None:

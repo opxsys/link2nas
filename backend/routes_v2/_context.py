@@ -58,7 +58,7 @@ def get_user_context(*, user_activity: bool = False) -> UserContext:
 
     now = datetime.now(UTC)
     idle = session_activity.idle_for(token, now)
-    if session_activity.is_expired(idle, current_app.config.get("APP_SETTINGS_SERVICE_V2")):
+    if session_activity.is_expired(idle, now, current_app.config.get("APP_SETTINGS_SERVICE_V2")):
         token_repo.deactivate(token.user_id, token.id)
         raise ApiAuthError("session_expired")
 

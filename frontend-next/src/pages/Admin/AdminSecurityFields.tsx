@@ -34,7 +34,7 @@ export default function AdminSecurityFields({ tokenTtl, passwordPolicy, disabled
     { key: 'password_reset_ttl_hours',     labelKey: 'adminPwResetTtl',       unitKey: 'unitHours',   min: 1,  max: 24   },
     { key: 'magic_login_ttl_minutes',      labelKey: 'adminMagicLoginTtl',    unitKey: 'unitMinutes', min: 5,  max: 120  },
     { key: 'email_verification_ttl_hours', labelKey: 'adminEmailVerifTtl',    unitKey: 'unitHours',   min: 1,  max: 168  },
-    { key: 'session_inactivity_minutes',   labelKey: 'adminSessionInactivity',unitKey: 'unitMinutes', min: 5,  max: 1440 },
+    { key: 'session_inactivity_minutes',   labelKey: 'adminSessionInactivity',unitKey: 'unitMinutes', min: 0,  max: 1440 },
   ]
 
   const TTL_FIELDS = singleUserMode
@@ -60,18 +60,21 @@ export default function AdminSecurityFields({ tokenTtl, passwordPolicy, disabled
             <div key={key} className={ROW}>
               <label htmlFor={`sec-ttl-${key}`} className={FIELD_LABEL}>
                 {t(labelKey)}
-                <span className="ml-1.5 text-xs text-muted-foreground">({min}–{max} {t(unitKey)})</span>
+                <span className="ml-1.5 text-xs text-muted-foreground">
+                  ({key === 'session_inactivity_minutes' ? t('adminSessionInactivityRange') : `${min}–${max}`} {t(unitKey)})
+                </span>
               </label>
               <div className="flex shrink-0 items-center gap-2">
                 <input
                   id={`sec-ttl-${key}`}
                   type="number"
                   className={NUM}
-                  value={tokenTtl[key]}
+                  value={Number.isNaN(tokenTtl[key]) ? '' : tokenTtl[key]}
                   disabled={disabled}
                   min={min}
                   max={max}
-                  onChange={(e) => onTokenTtl(key, Number(e.target.value))}
+                  // An emptied field is not 0, which would turn a setting off: the server refuses it.
+                  onChange={(e) => onTokenTtl(key, e.target.value === '' ? NaN : Number(e.target.value))}
                 />
                 <span className={UNIT}>{t(unitKey)}</span>
               </div>

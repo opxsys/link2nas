@@ -1,6 +1,7 @@
 from flask import Blueprint, current_app, jsonify, request
 
 from backend.routes_v2.admin_users import require_super_admin
+from backend.services_v2 import session_activity
 from backend.services_v2.app_settings_service import AppSettingsValidationError
 
 
@@ -34,6 +35,8 @@ def save_security_settings():
         result = service.save_security_settings(payload)
     except AppSettingsValidationError as exc:
         return jsonify({"error": str(exc)}), 400
+
+    session_activity.deactivate_expired(current_app.config["API_TOKEN_REPO_V2"], service)
 
     return jsonify(result)
 

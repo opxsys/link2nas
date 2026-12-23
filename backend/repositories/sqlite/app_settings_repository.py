@@ -51,6 +51,25 @@ class AppSettingsRepository:
                 ),
             )
 
+    def update(self, key: str, transform, now: str) -> None:
+        """Replaces a value by transform(value or None); concurrent updates wait."""
+        conn = self.db.connect()
+        try:
+            conn.execute("PRAGMA busy_timeout = 30000")
+            conn.execute("BEGIN IMMEDIATE")
+            with conn:
+                self._update(conn, key, transform, now)
+        finally:
+            conn.close()
+
+    def _update(self, conn, key: str, transform, now: str) -> None:
+        row = conn.execute("SELECT value_json FROM app_settings WHERE key = ?", (key,)).fetchone()
+        conn.execute(
+            "INSERT INTO app_settings (key, value_json, updated_at) VALUES (?, ?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at",
+            (key, transform(row["value_json"] if row else None), now),
+        )
+
     def _map_row(self, row) -> AppSetting | None:
         if row is None:
             return None

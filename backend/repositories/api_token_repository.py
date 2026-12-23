@@ -18,3 +18,6 @@ class ApiTokenRepository(ABC):
 
     @abstractmethod
     def touch(self, token_id: str, at: str) -> None: ...
+
+    @abstractmethod
+    def list_active(self) -> list[ApiToken]: ...

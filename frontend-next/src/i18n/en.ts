@@ -1012,6 +1012,7 @@ export const en = {
   adminMagicLoginTtl:         'Magic login token',
   adminEmailVerifTtl:         'Email verification token',
   adminSessionInactivity:     'Session inactivity',
+  adminSessionInactivityRange: '0 = disabled, or 5–1440',
   adminPwChars:               'chars',
   // Admin anti-abuse
   adminAntiAbuseTitle:        'Anti-Abuse / Rate Limits',
