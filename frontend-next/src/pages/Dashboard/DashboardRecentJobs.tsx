@@ -3,23 +3,12 @@ import SectionCard from '@/components/common/SectionCard'
 import StatusBadge from '@/components/status/StatusBadge'
 import UnavailableState from '@/components/common/UnavailableState'
 import { useI18n } from '@/i18n'
-import type { RealJob } from '@/api/jobs'
+import type { JobListItem } from '@/api/jobs'
 
 interface Props {
-  jobs: RealJob[] | null
+  /** Already sorted by last update and limited. */
+  jobs: JobListItem[] | null
   loading: boolean
-}
-
-function jobDisplayName(job: RealJob): string {
-  return job.filename || job.source_value || job.source_type || job.id
-}
-
-function jobProviderName(job: RealJob): string {
-  return job.provider_name || job.provider_type || '—'
-}
-
-function jobDestinationName(job: RealJob): string | null {
-  return job.destination_name || job.destination_type || null
 }
 
 function formatDate(iso: string): string {
@@ -29,15 +18,8 @@ function formatDate(iso: string): string {
   })
 }
 
-const RECENT_LIMIT = 10
-
 export default function DashboardRecentJobs({ jobs, loading }: Props) {
   const { t } = useI18n()
-  const recent = jobs
-    ? [...jobs]
-        .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
-        .slice(0, RECENT_LIMIT)
-    : null
 
   return (
     <SectionCard
@@ -51,7 +33,7 @@ export default function DashboardRecentJobs({ jobs, loading }: Props) {
     >
       {loading ? (
         <p className="px-4 py-6 text-sm italic text-muted-foreground">{t('loading')}</p>
-      ) : !recent || recent.length === 0 ? (
+      ) : !jobs || jobs.length === 0 ? (
         <UnavailableState message={t('dashNoJobsYet')} className="py-6" />
       ) : (
         <div className="overflow-x-auto">
@@ -66,24 +48,22 @@ export default function DashboardRecentJobs({ jobs, loading }: Props) {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {recent.map(job => {
-                const name = jobDisplayName(job)
-                const dest = jobDestinationName(job)
+              {jobs.map(job => {
                 return (
                   <tr key={job.id} className="hover:bg-muted/40">
                     <td className="px-4 py-3">
-                      <span className="block max-w-[200px] truncate font-medium text-foreground" title={name}>
-                        {name}
+                      <span className="block max-w-[200px] truncate font-medium text-foreground" title={job.name}>
+                        {job.name}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={job.status} />
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
-                      {jobProviderName(job)}
+                      {job.provider_name || '—'}
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
-                      {dest ?? '—'}
+                      {job.destination_name || '—'}
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
                       {formatDate(job.created_at)}

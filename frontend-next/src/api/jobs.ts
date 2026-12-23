@@ -109,10 +109,7 @@ export interface CloneResult {
   reused: boolean
 }
 
-// ── List / Get ─────────────────────────────────────────────────────────────
-
-export const listJobs = (status?: string): Promise<RealJob[]> =>
-  request<RealJob[]>(`/api/v2/jobs${status ? `?status=${encodeURIComponent(status)}` : ''}`)
+// ── Get ─────────────────────────────────────────────────────────────
 
 export const getJob = (id: string): Promise<RealJob> =>
   request<RealJob>(`/api/v2/jobs/${id}`)
@@ -151,6 +148,10 @@ export interface JobPage {
 
 export const listJobPage = (queryString: string, signal?: AbortSignal): Promise<JobPage> =>
   request<JobPage>(`/api/v2/jobs/page?${queryString}`, { signal })
+
+/** Jobs completed and failed between two instants: the browser's own day. */
+export const getJobDayCounts = (since: string, until: string): Promise<{ completed: number; failed: number }> =>
+  request(`/api/v2/jobs/day-counts?${new URLSearchParams({ since, until })}`)
 
 // ── Lifecycle ──────────────────────────────────────────────────────────────
 

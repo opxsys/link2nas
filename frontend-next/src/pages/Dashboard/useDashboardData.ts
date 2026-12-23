@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { getControlCenter } from '@/api/system'
-import { listJobs } from '@/api/jobs'
+import { fetchDayCounts, fetchRecentJobs } from './dashboard.api'
 import { getMaintenanceStatus } from '@/api/admin-maintenance'
 import { listProviderConfigs } from '@/api/provider-configs'
 import { listDestinationConfigs } from '@/api/destination-configs'
 import { ApiError } from '@/api/client'
 import type { ControlCenter } from '@/api/system'
-import type { RealJob } from '@/api/jobs'
+import type { JobListItem } from '@/api/jobs'
 import type { MaintenanceStatus } from '@/pages/Admin/admin.types'
 import type { ProviderConfig } from '@/api/provider-configs'
 import type { DestinationConfig } from '@/api/destination-configs'
@@ -17,7 +17,8 @@ const POLL_MS = 5_000
 
 export interface DashboardState {
   controlCenter: ControlCenter | null
-  jobs: RealJob[] | null
+  recentJobs: JobListItem[] | null
+  dayCounts: { completed: number; failed: number } | null
   maintenance: MaintenanceStatus | null
   providers: ProviderConfig[] | null
   destinations: DestinationConfig[] | null
@@ -39,7 +40,8 @@ async function fetchMaintenance(): Promise<{ data: MaintenanceStatus | null; can
 export function useDashboardData(): DashboardState {
   const { t } = useI18n()
   const [controlCenter, setControlCenter] = useState<ControlCenter | null>(null)
-  const [jobs, setJobs] = useState<RealJob[] | null>(null)
+  const [recentJobs, setRecentJobs] = useState<JobListItem[] | null>(null)
+  const [dayCounts, setDayCounts] = useState<DashboardState['dayCounts']>(null)
   const [maintenance, setMaintenance] = useState<MaintenanceStatus | null>(null)
   const [providers, setProviders] = useState<ProviderConfig[] | null>(null)
   const [destinations, setDestinations] = useState<DestinationConfig[] | null>(null)
@@ -51,9 +53,10 @@ export function useDashboardData(): DashboardState {
   // Lightweight poll: only refresh frequently-changing data
   const fetchPolled = useCallback(async () => {
     try {
-      const [cc, js] = await Promise.all([getControlCenter(), listJobs()])
+      const [cc, recent, counts] = await Promise.all([getControlCenter(), fetchRecentJobs(), fetchDayCounts()])
       setControlCenter(cc)
-      setJobs(js)
+      setRecentJobs(recent)
+      setDayCounts(counts)
     } catch {
       // Silently ignore poll errors; the initial error banner is enough
     }
@@ -65,15 +68,17 @@ export function useDashboardData(): DashboardState {
     setLoading(true)
     setError(null)
     try {
-      const [cc, js, maintResult, provs, dests] = await Promise.all([
+      const [cc, recent, counts, maintResult, provs, dests] = await Promise.all([
         getControlCenter(),
-        listJobs(),
+        fetchRecentJobs(),
+        fetchDayCounts(),
         fetchMaintenance(),
         listProviderConfigs().catch(() => null),
         listDestinationConfigs().catch(() => null),
       ])
       setControlCenter(cc)
-      setJobs(js)
+      setRecentJobs(recent)
+      setDayCounts(counts)
       setMaintenance(maintResult.data)
       setCanViewStorage(maintResult.canView)
       setProviders(provs)
@@ -98,5 +103,5 @@ export function useDashboardData(): DashboardState {
     }
   }, [load, fetchPolled])
 
-  return { controlCenter, jobs, maintenance, providers, destinations, loading, error, canViewStorage, refresh: load }
+  return { controlCenter, recentJobs, dayCounts, maintenance, providers, destinations, loading, error, canViewStorage, refresh: load }
 }

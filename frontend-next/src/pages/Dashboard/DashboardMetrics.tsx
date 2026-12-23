@@ -2,23 +2,11 @@ import { Activity, Clock, CircleCheck, CircleX } from 'lucide-react'
 import MetricCard from '@/components/common/MetricCard'
 import { useI18n } from '@/i18n'
 import type { ControlCenter } from '@/api/system'
-import type { RealJob } from '@/api/jobs'
 
 interface Props {
   controlCenter: ControlCenter | null
-  jobs: RealJob[] | null
+  dayCounts: { completed: number; failed: number } | null
   loading: boolean
-}
-
-function isToday(dateStr: string | null | undefined): boolean {
-  if (!dateStr) return false
-  const d = new Date(dateStr)
-  const now = new Date()
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  )
 }
 
 const ACTIVE_STATUSES = [
@@ -26,15 +14,15 @@ const ACTIVE_STATUSES = [
   'downloading', 'sending', 'cancel_requested',
 ]
 
-export default function DashboardMetrics({ controlCenter, jobs, loading }: Props) {
+export default function DashboardMetrics({ controlCenter, dayCounts, loading }: Props) {
   const { t } = useI18n()
   const sc = controlCenter?.status_counts ?? {}
   const activeJobs  = ACTIVE_STATUSES.reduce((sum, s) => sum + (sc[s] ?? 0), 0)
   // queued + waiting only — created is already counted in activeJobs, so omit to avoid double-counting
   const waitingJobs = (sc.queued ?? 0) + (sc.waiting ?? 0)
-  // completed_at is set when a job completes; failed jobs use updated_at (no failed_at field)
-  const completedToday = jobs?.filter(j => isToday(j.completed_at)).length ?? 0
-  const failedToday    = jobs?.filter(j => j.status === 'failed' && isToday(j.updated_at)).length ?? 0
+  // Counted by the server over the browser's day: completion date, or last update of a failed job.
+  const completedToday = dayCounts?.completed ?? 0
+  const failedToday    = dayCounts?.failed ?? 0
 
   const fmt = (n: number) => loading ? '—' : n
 
