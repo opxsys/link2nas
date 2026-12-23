@@ -117,6 +117,41 @@ export const listJobs = (status?: string): Promise<RealJob[]> =>
 export const getJob = (id: string): Promise<RealJob> =>
   request<RealJob>(`/api/v2/jobs/${id}`)
 
+/** A row of the paginated list: no source, payload or link. */
+export interface JobListItem {
+  id: string
+  name: string
+  source_type: string
+  status: JobStatus
+  provider_name: string | null
+  provider_profile_name: string | null
+  destination_name: string | null
+  destination_profile_name: string | null
+  destination_status: string | null
+  destination_progress: number
+  files_count: number
+  filesize: number | null
+  progress: number
+  created_at: string
+  updated_at: string
+}
+
+export interface JobFacet { value: string; count: number }
+
+export interface JobPage {
+  items: JobListItem[]
+  total: number
+  page: number
+  per_page: number
+  pages: number
+  sort: string
+  order: string
+  facets: { statuses: JobFacet[]; providers: JobFacet[]; destinations: JobFacet[] }
+}
+
+export const listJobPage = (queryString: string, signal?: AbortSignal): Promise<JobPage> =>
+  request<JobPage>(`/api/v2/jobs/page?${queryString}`, { signal })
+
 // ── Lifecycle ──────────────────────────────────────────────────────────────
 
 export const startJob   = (id: string): Promise<RealJob> => request<RealJob>(`/api/v2/jobs/${id}/start`,   { method: 'POST' })

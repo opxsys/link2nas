@@ -9,9 +9,10 @@ export function useMagnetSelection(state: ReturnType<typeof useJobsState>): void
 
   useMagnetJobs(async (jobId) => {
     await latest.current.refresh({ silent: true })
-    const { selectedJobId, filters, selectJob } = latest.current
-    // selectJob toggles, and a status filter would drop the selection again.
-    if (selectedJobId === jobId || filters.status || isUserBusy()) return
+    const { selectedJobId, selectJob } = latest.current
+    // selectJob toggles. The panel does not depend on the page or the filters,
+    // so the new job can be shown without changing them.
+    if (selectedJobId === jobId || isUserBusy()) return
     void selectJob(jobId)
   })
 }

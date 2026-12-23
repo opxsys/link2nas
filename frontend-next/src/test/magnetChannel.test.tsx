@@ -12,7 +12,6 @@ function jobsState(extra: object = {}) {
     refresh: vi.fn(async () => {}),
     selectJob: vi.fn(),
     selectedJobId: null as string | null,
-    filters: { search: '', status: '', provider: '', destination: '' },
     ...extra,
   }
 }
