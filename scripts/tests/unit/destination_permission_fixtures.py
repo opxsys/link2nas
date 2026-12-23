@@ -1,7 +1,8 @@
 """Shared fixture: real repositories and blueprints, fake provider and queue.
 
-SQLite by default. Set TEST_POSTGRES_DSN to run the same tests on PostgreSQL
-(use a throwaway database: rows are created and left behind).
+SQLite by default. Set TEST_POSTGRES_DSN to run the same tests on PostgreSQL:
+each test gets its own schema, dropped afterwards. The scheduler reads every
+user's jobs, so tests must not see each other's rows.
 """
 
 import io
@@ -77,7 +78,7 @@ class PermissionTestCase(unittest.TestCase):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(tmp.name)
 
-        dsn = os.environ.get("TEST_POSTGRES_DSN", "")
+        dsn = self._private_schema(os.environ.get("TEST_POSTGRES_DSN", ""))
         storage = os.path.join(_PROJECT_ROOT, "backend", "storage")
         self.settings = SimpleNamespace(
             V2_DATABASE_BACKEND="postgres" if dsn else "sqlite",
@@ -118,6 +119,23 @@ class PermissionTestCase(unittest.TestCase):
         self.app = self._make_app()
         self.client = self.app.test_client()
         self._patch(local_download_worker, "create_app", lambda: self.app)
+
+    def _private_schema(self, dsn):
+        if not dsn:
+            return ""
+        import psycopg
+        from psycopg import sql
+        from psycopg.conninfo import make_conninfo
+
+        schema = sql.Identifier("test_" + uuid.uuid4().hex)
+
+        def run(statement):
+            with psycopg.connect(dsn, autocommit=True) as conn:
+                conn.execute(sql.SQL(statement).format(schema))
+
+        run("CREATE SCHEMA {}")
+        self.addCleanup(run, "DROP SCHEMA {} CASCADE")
+        return make_conninfo(dsn, options=f"-csearch_path={schema.as_string(None)}")
 
     def _patch(self, target, name, value):
         patcher = patch.object(target, name, value)
