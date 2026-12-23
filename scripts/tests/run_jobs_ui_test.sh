@@ -26,7 +26,7 @@ PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
   source "$REPO/scripts/bench/supervise.sh"
-  supervise HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" \
+  supervise HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" \
     UI_VERBOSE="${UI_VERBOSE:-}" UI_DIST="${UI_DIST:-}" UI_STEPS="${UI_STEPS:-scenarios measure dashboard}" UI_OUT="${UI_OUT:-}" UI_SOAK_MINUTES="${UI_SOAK_MINUTES:-}" \
     BENCH_SIZES="${UI_SIZES:-100 1000 10000}" bash "${BASH_SOURCE[0]}" "$@"
 fi
