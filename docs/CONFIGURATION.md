@@ -277,6 +277,32 @@ The database schema is applied automatically on startup.
 
 ---
 
+### Upgrading a large database (job list columns)
+
+From 3.7.0-beta.10, the first start fills columns used by the paginated job list.
+It runs while the application loads, in batches of 500 jobs, each committed on
+its own.
+
+- **Duration.** 16 100 jobs took 0.6 s on SQLite and 5.9 s on PostgreSQL on the
+  test machine. At that PostgreSQL rate, 100 000 jobs would take about 40 s and
+  1 000 000 about 6 minutes. These two figures are extrapolations, not tests.
+- **Availability.** The web service answers no request until the fill ends; a
+  reverse proxy returns an error meanwhile.
+- **Gunicorn timeout.** With the pinned Gunicorn 26.0.0, `--timeout` does not
+  apply while the application loads (checked with `-t 2` and an 8 s load), so a
+  long fill is not killed. Other versions or process managers may differ.
+- **Interruption.** A stop, crash or restart loses at most the batch in progress.
+  The next start of any service (web, worker, scheduler, local download worker)
+  continues with the rows left. Nothing has to be run by hand. A supervisor that
+  restarts the container before it answers only delays completion, as long as
+  each run lasts long enough to commit at least one batch.
+- **Progress.** `SELECT COUNT(*) FROM jobs WHERE derived_version IS NULL;` gives
+  the number of rows left.
+
+Back up the database before upgrading, as for any release.
+
+---
+
 ## Redis and queues
 
 | Variable | Default | Description |

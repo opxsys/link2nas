@@ -39,10 +39,14 @@ class DerivationTests(unittest.TestCase):
             ({"source_value": "magnet:?xt=urn:btih:a&dn=bad%ff"}, "ID"),
             ({"source_value": "magnet:?xt=urn:btih:a"}, "ID"),
             ({"source_type": "torrent_file", "source_value": "torrent:HASH"}, "ID"),
-            ({"source_type": "direct_link", "source_value": "plain text"}, "plain text"),
-            ({"source_type": "direct_link", "source_value": "https://u:p@h.invalid:8/a?k=1#f"},
-             "https://h.invalid:8/a"),
+            ({"source_type": "direct_link", "source_value": "https://u:p@h.invalid:8/d/TOKEN?k=1#f"},
+             "h.invalid:8/…"),
+            ({"source_type": "direct_link", "source_value": "h.invalid/d/TOKEN"}, "h.invalid/…"),
+            ({"source_type": "direct_link", "source_value": "plain TOKEN text"}, "ID"),
+            ({"source_type": "direct_link", "source_value": "https://[bad/TOKEN"}, "ID"),
+            ({"source_type": "direct_link", "source_value": "https://h.invalid:x/TOKEN"}, "ID"),
             ({"source_type": "direct_link", "source_value": ""}, "ID"),
+            ({"payload": {"filename": "https://h.invalid/d/TOKEN"}}, "h.invalid/…"),
         ):
             with self.subTest(kwargs=kwargs):
                 self.assertEqual(derive(**kwargs).display_name, name)

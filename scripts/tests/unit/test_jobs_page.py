@@ -158,14 +158,15 @@ class ContentAndSecurityTests(PageCase):
         nonce = self.account()
         self.seed_catalogue(nonce)
         self.add_job(nonce, 40, source_type="direct_link",
-                     source_value="https://user:pw@files.example.invalid/d/film.mkv?token=SECRET#frag")
+                     source_value="https://user:pw@files.example.invalid/dl/PATHTOKEN/film.mkv?token=SECRET#frag")
         self.add_job(nonce, 41, source_value="magnet:?xt=urn:btih:" + "f" * 40, status="failed")
         body = self.page(per_page=100)
         text = json.dumps(body)
-        for forbidden in ("magnet:", "xt=urn", "SECRET", "user:pw", "example.invalid/a", "example.invalid/da",
+        for forbidden in ("PATHTOKEN", "magnet:", "xt=urn", "SECRET", "user:pw", "example.invalid/a", "example.invalid/da",
                           "/volume1", "userdata", "payload", "output_links", "source_value", "download_url"):
             self.assertNotIn(forbidden, text)
-        self.assertIn("https://files.example.invalid/d/film.mkv", [i["name"] for i in body["items"]])
+        self.assertIn("files.example.invalid/…", [i["name"] for i in body["items"]])
+        self.assertEqual(self.page(q="PATHTOKEN")["total"], 0)
         self.assertEqual(sorted(body["items"][0]), [
             "created_at", "destination_name", "destination_profile_name", "destination_progress",
             "destination_status", "files_count", "filesize", "id", "name", "progress", "provider_name",

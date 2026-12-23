@@ -418,8 +418,9 @@ own. A page past the end has no items. An invalid `page`, `per_page`, `sort` or
 `order` returns HTTP 400.
 
 Items carry no source value, provider payload or link. A direct link without a
-file name is named by its URL without credentials, query or fragment. Sorting by
-name or status follows the database's collation.
+file name is named `host/…`: any other part of a URL may hold a token, so it is
+neither shown nor searchable. Sorting by name or status follows the database's
+collation.
 
 ### `GET /api/v2/jobs/<job_id>`
 

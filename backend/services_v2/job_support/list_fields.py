@@ -11,7 +11,7 @@ import math
 import re
 import unicodedata
 from typing import NamedTuple
-from urllib.parse import unquote_to_bytes, urlsplit, urlunsplit
+from urllib.parse import unquote_to_bytes, urlsplit
 
 # Keeps a row within PostgreSQL's index entry limit.
 MAX_NAME_LENGTH = 500
@@ -57,26 +57,30 @@ def _magnet_name(value: str) -> str | None:
         return None
 
 
-def _without_secrets(url: str) -> str:
-    """A link used as a name, without credentials, query or fragment."""
-    if "://" not in url:
-        return url
+def _link_label(value: str) -> str | None:
+    """A safe name for a link: its host only. Any other part may hold a token."""
     try:
-        parts = urlsplit(url)
-        return urlunsplit((parts.scheme, parts.netloc.rsplit("@", 1)[-1], parts.path, "", ""))
+        parts = urlsplit(value if "://" in value else "//" + value)
+        host = parts.hostname
+        port = parts.port
     except ValueError:
-        return url.split("?", 1)[0]
+        return None
+    if not host or "." not in host or any(c.isspace() for c in host):
+        return None
+    return f"{host}:{port}/…" if port else f"{host}/…"
 
 
 def _display_name(job_id: str, source_type: str, source_value: str, filename) -> str:
     if filename:
-        return str(filename)
+        # A provider may hand the link back as the file name.
+        text = str(filename)
+        return (_link_label(text) or job_id) if "://" in text else text
     value = str(source_value or "")
     if source_type == "magnet" or value.lower().startswith("magnet:"):
         return _magnet_name(value) or job_id
     if source_type == "torrent_file" or not value:
         return job_id
-    return _without_secrets(value)
+    return _link_label(value) or job_id
 
 
 def _size(value) -> int | None:
