@@ -7,6 +7,7 @@ import json
 import os
 import uuid
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 from destination_permission_fixtures import PermissionTestCase
@@ -36,7 +37,8 @@ class JobsApiTestCase(PermissionTestCase):
         self.users.create(user)
         self.repos.api_token_repository.create(ApiToken(
             id=f"{nonce}-token-id", user_id=user.id, token=f"{nonce}-token", label="t",
-            is_active=True, created_at=STAMP, updated_at=STAMP))
+            # A session opened now: an old one would have expired.
+            is_active=True, created_at=datetime.now(UTC).isoformat(), updated_at=STAMP))
         for key, kind, enabled, default in (("rd", "realdebrid", True, True), ("ad", "alldebrid", True, False),
                                             ("off", "realdebrid", False, False)):
             self.repos.provider_config_repository.upsert(ProviderConfig(

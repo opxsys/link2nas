@@ -21,6 +21,8 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
     headers: {
       ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { 'X-Api-Key': token } : {}),
+      // Requests from the interface do not keep a session alive by themselves.
+      'X-Link2NAS-Client': 'web',
       ...((options.headers as Record<string, string> | undefined) ?? {}),
     },
   })

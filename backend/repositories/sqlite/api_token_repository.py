@@ -68,6 +68,10 @@ class ApiTokenRepository:
                 (token_id, user_id),
             )
 
+    def touch(self, token_id: str, at: str) -> None:
+        with self.db.connect() as conn:
+            conn.execute("UPDATE api_tokens SET last_activity_at = ? WHERE id = ?", (at, token_id))
+
     def _map_row(self, row) -> ApiToken:
         return ApiToken(
             id=row["id"],
@@ -77,4 +81,5 @@ class ApiTokenRepository:
             is_active=bool(row["is_active"]),
             created_at=row["created_at"],
             updated_at=row["updated_at"],
+            last_activity_at=row["last_activity_at"],
         )

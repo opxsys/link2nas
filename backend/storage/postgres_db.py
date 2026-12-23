@@ -1,6 +1,7 @@
 import psycopg
 from psycopg.rows import dict_row
 
+from backend.storage import session_migration
 from backend.storage.job_list_migration import migrate_postgres
 
 
@@ -30,4 +31,5 @@ class PostgresDatabase:
                 )
             conn.commit()
 
+        session_migration.migrate_postgres(self)
         migrate_postgres(self)

@@ -1,3 +1,4 @@
+import { reportActivity } from '@/lib/sessionActivity'
 // Single-shot creation of a job from the pending magnet link.
 import { createBulkJobs } from '@/api/jobs'
 import { ApiError } from '@/api/client'
@@ -87,6 +88,8 @@ async function sendWithClaim(pending: PendingMagnet, magnet: string): Promise<Su
 
 /** Concurrent callers (re-renders, StrictMode) share one request. */
 export function submitPendingMagnet(pending: PendingMagnet): Promise<SubmitOutcome> {
+  // A magnet link sent to the app is something the user did.
+  reportActivity()
   if (inFlight) return inFlight
   const magnet = pending.magnet
   if (!magnet || pending.submitted) return Promise.resolve({ kind: 'unknown' })

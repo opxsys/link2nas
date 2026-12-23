@@ -10,3 +10,4 @@ class ApiToken:
     is_active: bool
     created_at: str
     updated_at: str
+    last_activity_at: str | None = None

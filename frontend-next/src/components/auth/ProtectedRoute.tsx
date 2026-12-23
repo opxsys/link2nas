@@ -5,6 +5,7 @@ import { clearToken, getStoredToken } from '@/api/auth'
 import { invalidateMe } from '@/lib/useMe'
 import { markAuthDetour } from '@/lib/magnet'
 import { useAccountWatch } from '@/lib/useAccountWatch'
+import { useActivityHeartbeat } from '@/lib/sessionActivity'
 import { usePoller } from '@/lib/polling/usePoller'
 import { ApiError } from '@/api/client'
 import { useI18n } from '@/i18n'
@@ -18,6 +19,7 @@ export default function ProtectedRoute() {
   const { t } = useI18n()
   const [userId, setUserId] = useState<string | null>(null)
   useAccountWatch(userId)
+  useActivityHeartbeat(authState === 'ok')
 
   // Validate the stored token by calling /api/v2/me on mount. Only a refusal
   // signs out: a lost network or a server error keeps the session and retries.

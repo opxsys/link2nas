@@ -15,3 +15,6 @@ class ApiTokenRepository(ABC):
 
     @abstractmethod
     def deactivate(self, user_id: str, token_id: str) -> None: ...
+
+    @abstractmethod
+    def touch(self, token_id: str, at: str) -> None: ...

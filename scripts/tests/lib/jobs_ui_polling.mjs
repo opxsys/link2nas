@@ -7,6 +7,10 @@ const HELPER = fileURLToPath(new URL('./set_activity.py', import.meta.url))
 const setActivity = (user, value) => execFileSync(process.env.PYTHON, [HELPER, user, value],
   { env: { ...process.env, PYTHONPATH: `${process.env.PYTHONPATH}:${process.env.BENCH}` } })
 
+const SESSIONS = fileURLToPath(new URL('./session_token.py', import.meta.url))
+const session = (...args) => execFileSync(process.env.PYTHON, [SESSIONS, ...args],
+  { env: { ...process.env, PYTHONPATH: `${process.env.PYTHONPATH}:${process.env.BENCH}` } }).toString().trim()
+
 const POLLED = { '/jobs': '/api/v2/jobs/page', '/dashboard': '/api/v2/system/control-center' }
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
@@ -76,6 +80,46 @@ export function pollingScenarios({ state, open, api }) {
     await sleep(11_000)
     assert.ok(seen.count() - count >= 2, 'still at the slow pace')
   })
+
+  list.push(['session: polling keeps it open for nobody, a gesture does, idle tabs all leave', async () => {
+    setActivity(user, 'busy')
+    const own = session('new', user)
+    const { context, page } = await open(own, '/jobs')
+    try {
+      const other = await context.newPage()
+      await other.goto(new URL('/dashboard', page.url()).href)
+      await page.locator('tbody tr').first().waitFor()
+      session('age', own, '29')
+      await sleep(12_000)
+      assert.ok(Number(session('state', own).split(' ')[1]) >= 29 * 60, 'polling extended the session')
+      // A long entry: typing alone keeps the session, and what is typed stays.
+      const search = page.locator('input[type="search"], input[placeholder]').first()
+      await search.click()
+      await search.pressSequentially('abc', { delay: 200 })
+      await sleep(2000)
+      assert.ok(Number(session('state', own).split(' ')[1]) < 60, 'typing did not extend the session')
+      assert.equal(await search.inputValue(), 'abc')
+      session('age', own, '31')
+      for (const tab of [page, other]) await tab.waitForURL('**/login', { timeout: 40_000 })
+      assert.equal(session('state', own), 'closed')
+    } finally {
+      await context.close()
+    }
+  }])
+
+  list.push(['session: expired while hidden, signed out on return', async () => {
+    const own = session('new', user)
+    const { context, page } = await open(own, '/jobs')
+    try {
+      await page.locator('tbody tr').first().waitFor()
+      await setHidden(page, true)
+      session('age', own, '31')
+      await setHidden(page, false)
+      await page.waitForURL('**/login', { timeout: 10_000 })
+    } finally {
+      await context.close()
+    }
+  }])
 
   scenario('one request at a time when the server is slow', 'busy', async ({ page, seen }) => {
     await page.route('**/api/v2/jobs/page*', async (route) => { await sleep(8000); await route.continue() })
