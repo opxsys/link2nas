@@ -57,8 +57,11 @@ jobs:
           sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
           gitleaks version
 
+      # actionlint 1.7.12 predates "concurrency.queue", which GitHub documents.
       - name: Lint workflows
-        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -color
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -color
+          -ignore 'unexpected key "queue" for "concurrency" section'
 
       - name: Run quality checks
         run: |
