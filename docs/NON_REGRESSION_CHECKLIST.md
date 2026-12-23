@@ -199,7 +199,7 @@ Requires a standard (non-single-user) instance.
 - [ ] Super admin can access Admin section
 - [ ] Normal user cannot access Admin section (receives 403 or redirect)
 - [ ] Disabled account cannot log in
-- [ ] Session inactivity timeout: not enforced, see `docs/KNOWN_ISSUES.md` (nothing to verify until fixed)
+- [ ] Session inactivity: an idle tab is signed out after the delay; typing keeps the session
 
 ---
 

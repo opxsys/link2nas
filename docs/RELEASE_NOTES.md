@@ -7,8 +7,8 @@ Changes since `v3.7.0-beta.9`. This release is about large job lists and about h
 ### Before upgrading
 
 - **Back up** the database and `V2_SECRET_ENCRYPTION_KEY`.
-- The database is migrated automatically at the first start: new columns and a trigger on `jobs`, two indexes,
-  then the new columns are filled from the existing jobs. Nothing is removed.
+- The database is migrated automatically at the first start: a column on `api_tokens`, new columns and a trigger
+  on `jobs`, two indexes, then the new columns are filled from the existing jobs. Nothing is removed.
 - On a very large PostgreSQL database the service does not answer until that filling is done. Let it finish;
   an interrupted start resumes. See [CONFIGURATION.md](CONFIGURATION.md).
 - Rolling back to `v3.7.0-beta.9` works on the migrated database. Jobs it writes are recomputed at the next upgrade.
@@ -49,12 +49,16 @@ Measured on one 4-core machine with synthetic data, on throwaway instances; othe
 
 ### Sessions and errors
 
+- The **session inactivity** setting is now enforced (30 minutes by default); it was not in earlier versions,
+  where a session lasted until sign-out. **Check the value before upgrading.** Sessions already open get a full
+  delay from the upgrade. Gestures keep a session alive, the automatic refresh does not.
+- Scripts that use a session token must call within the delay or sign in again. User API keys are not affected.
 - A lost network or a server error no longer signs you out; only a refusal does.
 - A tab reloads when another account signs in elsewhere in the same browser.
 
 ### API
 
-- New: `GET /api/v2/jobs/page` and `GET /api/v2/jobs/day-counts`. See [API.md](API.md).
+- New: `GET /api/v2/jobs/page`, `GET /api/v2/jobs/day-counts` and `POST /api/v2/auth/activity`. See [API.md](API.md).
 - Existing endpoints keep their shape. Jobs created at the same instant are now ordered by id.
 - API responses are sent with `Cache-Control: private, no-store`.
 
@@ -66,11 +70,6 @@ Measured on one 4-core machine with synthetic data, on throwaway instances; othe
   moves back when an older tag is published again.
 - A version is published only after the tests of its commit and a smoke test of its image, then announced
   as a GitHub Release.
-
-### Known issue
-
-- The **session inactivity** setting is not enforced: a session lasts until sign-out. This was already the case
-  in earlier versions. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## v3.7.0-beta.9
 

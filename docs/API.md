@@ -22,6 +22,12 @@ X-Api-Key: l2n_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 [qBittorrent-compatible API](QBITTORRENT_COMPATIBILITY.md); `/api/v2` does not
 accept them.
 
+A session ends after the configured time without activity (`401`,
+`{"error": "session_expired"}`); see [Session inactivity](CONFIGURATION.md#session-inactivity).
+Each request counts as activity unless it carries `X-Link2NAS-Client: web`, which
+the web interface sends; that one reports user gestures with
+`POST /api/v2/auth/activity` (`204`).
+
 ### Single-user mode
 
 When `LINK2NAS_SINGLE_USER_MODE=true`, authentication is bypassed. The `X-Api-Key` header is accepted but not required.
