@@ -491,3 +491,25 @@ See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for a full list of symptoms and sol
 | `connection refused` to Redis | `redis` container is not healthy — check `docker compose ps` |
 | PostgreSQL not ready | `postgres` healthcheck not passing — wait a few seconds and retry |
 | Port 5000 not reachable | Check that the `web` container is healthy: `docker compose ps` |
+
+## Publishing a version (maintainers)
+
+Pushing a tag `vX.Y.Z` or `vX.Y.Z-(alpha|beta|rc).N` runs the Docker workflow:
+
+1. **Plan.** The tag name is checked and `docs/RELEASE_NOTES.md` must have a
+   `## <tag>` section.
+2. **Tests** of the same commit (`.github/workflows/tests.yml`).
+3. **Candidate.** The image is pushed by digest, without any tag, and smoke
+   tested with SQLite and PostgreSQL (`scripts/ci/smoke_image.sh`).
+4. **Tags.** That digest gets the version and `sha-<commit>` tags, and `latest`
+   when the version is the highest of all tags, betas included. Running an older
+   tag again does not move `latest` back.
+5. **GitHub Release**, a prerelease for alpha, beta and rc. An existing release is
+   left as it is, so a failed run can simply be run again.
+
+A failure stops the following steps. A rejected candidate stays in GHCR as an
+untagged version. Running the workflow by hand on a branch publishes the branch
+name and `sha-<commit>` tags only, and no release.
+
+`scripts/tests/run_publish_test.sh [tag]` rehearses steps 3 and 4 against a
+registry on your machine; nothing is sent to GHCR.
