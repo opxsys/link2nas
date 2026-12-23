@@ -422,7 +422,9 @@ files and links.
 The response holds `items`, `total`, `pages`, `page`, `per_page`, `sort`,
 `order` and `facets` (`statuses`, `providers`, `destinations`, each a list of
 `{value, count}`). A facet applies the search and the other filters, not its
-own. A page past the end has no items. An invalid `page`, `per_page`, `sort` or
+own. `active` is true when any of the caller's jobs, on this page or not, is
+expected to change by itself: the interface then polls every 5 s instead of 30.
+A page past the end has no items. An invalid `page`, `per_page`, `sort` or
 `order` returns HTTP 400.
 
 Items carry no source value, provider payload or link. A direct link without a

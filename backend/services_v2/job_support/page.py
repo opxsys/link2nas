@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 
 from backend.repositories.job_list_mixin import SORT_ORDERS
+from backend.services_v2.job_support.activity import recent_since
 from backend.services_v2.job_support.list_fields import search_key
 from backend.services_v2.job_support.listing import matching_statuses
 
@@ -157,4 +158,6 @@ def build_job_page(repository, user_id: str, request: PageRequest) -> dict:
         "sort": request.sort,
         "order": request.order,
         "facets": facets,
+        # Over all of the user's jobs, whatever the page shows: how fast to poll.
+        "active": repository.has_active_jobs(user_id, recent_since()),
     }

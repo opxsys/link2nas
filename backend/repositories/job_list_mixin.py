@@ -4,6 +4,9 @@ Every statement filters on user_id and passes values as parameters; only
 constants from this module are placed in the SQL text.
 """
 
+from backend.services_v2.job_support.activity import (
+    DESTINATION_PROGRESSING, PICKED_UP, PROGRESSING, SENDING_OVER, TO_SEND,
+)
 from backend.services_v2.job_support.list_fields import derive_list_fields
 
 # The labels the interface shows and filters on.
@@ -119,3 +122,27 @@ class JobListMixin:
         with self.db.connect() as conn:
             row = conn.execute(sql, (user_id, since, until, user_id, since, until)).fetchone()
         return int(row["completed"]), int(row["failed"])
+
+    def has_active_jobs(self, user_id: str, recent_since: str) -> bool:
+        """Whether any job of the user is expected to change by itself."""
+        p = self.placeholder
+        collate = ' COLLATE "C"' if p == "%s" else ""
+
+        def any_of(values):
+            return ", ".join([p] * len(values))
+
+        # The values are constants of the application; they are bound all the same.
+        sql = (
+            f"SELECT EXISTS(SELECT 1 FROM jobs WHERE user_id = {p} AND ("
+            f"status IN ({any_of(PROGRESSING)}) "
+            f"OR destination_status IN ({any_of(DESTINATION_PROGRESSING)}) "
+            f"OR (updated_at{collate} >= {p} AND (status IN ({any_of(PICKED_UP)}) "
+            f"OR (send_to_destination <> {p} AND sent_to_destination = {p} AND status IN ({any_of(TO_SEND)}) "
+            f"AND COALESCE(destination_status, '') NOT IN ({any_of(SENDING_OVER)})))))) AS active"
+        )
+        off = False if p == "%s" else 0
+        values = (user_id, *PROGRESSING, *DESTINATION_PROGRESSING, recent_since,
+                  *PICKED_UP, off, off, *TO_SEND, *SENDING_OVER)
+        with self.db.connect() as conn:
+            return bool(conn.execute(sql, values).fetchone()["active"])
+

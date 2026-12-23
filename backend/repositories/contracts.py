@@ -50,6 +50,9 @@ class JobRepository(ABC):
     def group_for_list(self, user_id: str, search: str) -> list[tuple[str, str, str, int]]: ...
 
     @abstractmethod
+    def has_active_jobs(self, user_id: str, recent_since: str) -> bool: ...
+
+    @abstractmethod
     def count_finished_between(self, user_id: str, since: str, until: str) -> tuple[int, int]:
         ...
 
