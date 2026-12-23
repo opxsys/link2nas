@@ -31,7 +31,7 @@ and only what the run started is stopped.
   worker timeout). Shows whether a default deployment can answer at all.
 - `http`: `gunicorn -w 1 -t $BENCH_GUNICORN_TIMEOUT`. Median latency, worker CPU
   per request and worker peak RSS. The database server's CPU is not measured.
-- `browser`: headless Chromium, job list served from a captured file.
+- `browser`: headless Chromium, Dashboard only, job list served from a captured file. The paginated Jobs page is measured by `scripts/tests/run_jobs_ui_test.sh`.
 
 Data is synthetic: 80 % of jobs have 1 file, 15 % have 8, 5 % have 50.
 Compare runs made on the same machine only.

@@ -41,3 +41,13 @@ queries already under 60 ms, and grew the job indexes from 16 to 25 MB
 The SQLite worker's resident memory grows with use (up to about 270 MB after
 8 000 searches over HTTP). It is not a leak: the Python heap stays flat and
 `malloc_trim` returns the process to its idle size.
+
+## Jobs page: `ui-lot4-{before,after}-*.jsonl`
+
+`scripts/tests/run_jobs_ui_test.sh`, medians of 5 runs in headless Chromium,
+times taken inside the page. "Before" is the build of c87d627 (whole list,
+filtered in the browser) against the same backend.
+
+`search_ms` of the new page includes its 300 ms debounce. At 10 000 jobs the
+previous page rendered 131 701 elements and the tab crashed on the next action
+(seen on every attempt); it was therefore not measured again at that size.

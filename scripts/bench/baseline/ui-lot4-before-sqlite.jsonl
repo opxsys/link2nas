@@ -1,0 +1,3 @@
+{"phase":"ui","size":100,"rows":100,"dom_nodes":1456,"heap_mb":5,"ready_ms":174,"search_ms":28,"select_ms":37,"page_ms":null}
+{"phase":"ui","size":1000,"rows":1000,"dom_nodes":13303,"heap_mb":15,"ready_ms":314,"search_ms":30,"select_ms":176,"page_ms":null}
+{"phase":"ui","size":10000,"rows":10000,"dom_nodes":131701,"heap_mb":109,"failed":"tab crashed"}

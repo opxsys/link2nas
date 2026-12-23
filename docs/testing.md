@@ -235,6 +235,20 @@ Expected output ends with:
 ---
 
 
+### run_jobs_ui_test.sh — Jobs page in a browser
+
+```bash
+(cd frontend-next && npm run build)
+scripts/tests/run_jobs_ui_test.sh sqlite     # or postgres
+```
+
+Playwright scenarios, timings and screenshots on a throwaway instance holding
+100, 1 000 and 10 000 jobs. `UI_DIST` serves another build and
+`UI_STEPS=measure` only measures it; `UI_OUT` keeps the results. Needs
+`npm ci` in `scripts/tests/e2e`, Redis, and Docker for PostgreSQL.
+
+---
+
 ## CI runners (GitHub Actions)
 
 `scripts/ci/` contains scripts designed to run in GitHub Actions without any pre-existing application, secrets, or external services. Each script:

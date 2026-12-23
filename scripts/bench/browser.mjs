@@ -1,4 +1,5 @@
 // Frontend cost alone: job lists are served from the files captured by inproc.py.
+// The Jobs page is paginated by the server: see ../tests/run_jobs_ui_test.sh.
 import { appendFileSync, readFileSync } from 'node:fs'
 import pw from '../tests/e2e/node_modules/playwright-core/index.js'
 
@@ -37,11 +38,7 @@ async function measure(size, view, token) {
   await cdp.send('Performance.enable')
   const start = Date.now()
   await page.goto(`${BASE_URL}/${view}`)
-  if (view === 'jobs') {
-    await page.waitForFunction((n) => document.querySelectorAll('tbody tr').length === n, Number(size), { polling: 100 })
-  } else {
-    await page.waitForFunction(() => document.body.innerText.includes('Example.Release'), null, { polling: 100 })
-  }
+  await page.waitForFunction(() => document.body.innerText.includes('Example.Release'), null, { polling: 100 })
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
   const ready = Date.now() - start
   const before = await metrics(cdp)
@@ -58,27 +55,12 @@ async function measure(size, view, token) {
     cpu_ms_per_poll: perPoll('TaskDuration'), script_ms_per_poll: perPoll('ScriptDuration'),
     longest_task_ms: Math.round(Math.max(0, ...long)),
   }
-  if (view === 'jobs') {
-    values.keystroke_ms = await page.evaluate(() => new Promise((done) => {
-      const input = document.querySelector('input[type=search]')
-      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
-      const t = performance.now()
-      set.call(input, 'E')
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-      requestAnimationFrame(() => setTimeout(() => done(Math.round(performance.now() - t))))
-    }))
-    values.select_ms = await page.evaluate(() => new Promise((done) => {
-      const t = performance.now()
-      document.querySelector('tbody tr').click()
-      requestAnimationFrame(() => setTimeout(() => done(Math.round(performance.now() - t))))
-    }))
-  }
   record(values)
   await context.close()
 }
 
 for (const [size, user] of Object.entries(state)) {
-  for (const view of ['jobs', 'dashboard']) await measure(size, view, user.token)
+  await measure(size, 'dashboard', user.token)
 }
 
 const page = await (await browser.newContext()).newPage()
