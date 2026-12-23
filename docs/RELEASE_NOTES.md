@@ -54,6 +54,27 @@ Changes since `v3.7.0-beta.8`.
   and refuse port 5000. `run_isolated_suite.sh` runs them against a disposable instance.
 - See [testing.md](testing.md).
 
+## v3.7.0-beta.8
+
+### Fixed
+
+- Adding a Prowlarr result whose download URL redirects to a `magnet:` link now creates a magnet job.
+- Prowlarr download redirects are followed one hop at a time, limited to 5, and restricted to HTTP, HTTPS
+  and `magnet:` targets.
+- Empty downloads and HTML pages returned instead of a torrent file are rejected.
+- Empty torrent files are no longer uploaded to AllDebrid.
+- Unexpected AllDebrid responses are now reported as errors.
+- The Prowlarr page shows the reason when a job cannot be added or started.
+
+### Diagnostics and security
+
+- Prowlarr and AllDebrid requests are logged in more detail, with a diagnostic identifier for Prowlarr additions.
+- These logs keep only the origin of download URLs, and redact URLs and credentials in AllDebrid error messages.
+
+### Tests
+
+- Added regression tests for Prowlarr redirects and AllDebrid uploads.
+
 ## v3.7.0-beta.7
 
 ### Fixed
