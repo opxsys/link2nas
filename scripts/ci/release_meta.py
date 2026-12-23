@@ -2,6 +2,9 @@
 """What a publication says and does: tags, OCI metadata, prerelease, release notes.
 
   release_meta.py plan --ref refs/tags/v1.2.3 --sha <commit>   # key=value for GITHUB_OUTPUT
+  release_meta.py finalize --ref ... --sha ... [--published v1.2.3] <tags
+      # decided when tagging, not earlier: a job run again reuses old outputs.
+      # "<tag> <commit>" lines on stdin, as the repository has them now.
   release_meta.py notes v1.2.3                                 # that version's section
 """
 
@@ -45,7 +48,7 @@ def notes(tag: str, text: str) -> str:
     return body + "\n"
 
 
-def plan(ref: str, sha: str, existing_tags: list[str], created: str) -> dict:
+def plan(ref: str, sha: str, existing_tags: list[str], created: str, published: str = "") -> dict:
     kind, _, name = ref.removeprefix("refs/").partition("/")
     if kind not in ("tags", "heads") or not name:
         raise SystemExit(f"[KO] Nothing to publish from {ref!r}")
@@ -54,11 +57,13 @@ def plan(ref: str, sha: str, existing_tags: list[str], created: str) -> dict:
         raise SystemExit(f"[KO] {name!r} is not vX.Y.Z or vX.Y.Z-(alpha|beta|rc).N")
 
     version = re.sub(r"[^A-Za-z0-9_.-]", "-", name)[:128]
+    if not release and (version == "latest" or version.startswith("sha-") or VERSION.match(version)):
+        raise SystemExit(f"[KO] Branch {name!r} would overwrite a release tag of the image")
     tags = [version, f"sha-{sha[:7]}"]
-    # latest follows the highest version, betas included: running an older tag
-    # again must not move it back.
+    # latest follows the highest version, betas included, among the git tags and
+    # what latest serves now: an older publication must not move it back.
     key = version_key(name) if release else None
-    newest = release and all(key >= other for other in map(version_key, existing_tags) if other)
+    newest = release and all(key >= other for other in map(version_key, [*existing_tags, published]) if other)
     if newest:
         tags.append("latest")
 
@@ -72,6 +77,16 @@ def plan(ref: str, sha: str, existing_tags: list[str], created: str) -> dict:
         # On the image and on the index: GHCR reads the description from the latter.
         "annotations": [f"index,manifest:org.opencontainers.image.{k}={v}" for k, v in metadata.items()],
     }
+
+
+def finalize(ref: str, sha: str, listed: str, published: str) -> dict:
+    """The tags to give now. Refuses a git tag that no longer names the built commit."""
+    commits = dict(line.split()[:2] for line in listed.splitlines() if line.strip())
+    name = ref.removeprefix("refs/tags/")
+    if ref.startswith("refs/tags/") and commits.get(name) != sha:
+        raise SystemExit(f"[KO] Tag {name} is {commits.get(name, 'gone')}, not the built commit {sha}")
+    result = plan(ref, sha, list(commits), "", published)
+    return {"tags": result["tags"], "latest": "true" if f"{IMAGE}:latest" in result["tags"] else "false"}
 
 
 def as_output(values: dict) -> str:
@@ -90,12 +105,19 @@ def main(argv: list[str]) -> None:
     planning = commands.add_parser("plan")
     planning.add_argument("--ref", required=True)
     planning.add_argument("--sha", required=True)
+    finalizing = commands.add_parser("finalize")
+    finalizing.add_argument("--ref", required=True)
+    finalizing.add_argument("--sha", required=True)
+    finalizing.add_argument("--published", default="")
     commands.add_parser("notes").add_argument("tag")
     args = parser.parse_args(argv)
 
     if args.command == "notes":
         with open(NOTES, encoding="utf-8") as handle:
             sys.stdout.write(notes(args.tag, handle.read()))
+        return
+    if args.command == "finalize":
+        print(as_output(finalize(args.ref, args.sha, sys.stdin.read(), args.published)))
         return
     tags = subprocess.run(["git", "tag", "--list", "v*"], check=True, capture_output=True, text=True)
     created = datetime.now(UTC).isoformat(timespec="seconds")

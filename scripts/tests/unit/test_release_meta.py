@@ -87,58 +87,121 @@ class NotesTests(unittest.TestCase):
         self.assertIn("Magnet", release_meta.notes("v3.7.0-beta.9", text))
 
 
-class ReleaseScriptTests(unittest.TestCase):
-    """publish_release.sh against a gh that records its calls."""
+def run_ci(script, *args, env=None, fakes=None):
+    """Runs a CI script with fake commands first on PATH. Returns (code, output, calls)."""
+    with tempfile.TemporaryDirectory() as folder:
+        for name, body in (fakes or {}).items():
+            path = os.path.join(folder, name)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("#!/usr/bin/env bash\n" + body)
+            os.chmod(path, 0o755)
+        log = os.path.join(folder, "log")
+        full = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "LOG": log, **(env or {})}
+        done = subprocess.run(["bash", os.path.join(ROOT, "scripts", "ci", script), *args],
+                              env=full, capture_output=True, text=True, cwd=ROOT)
+        calls = ""
+        if os.path.exists(log):
+            with open(log, encoding="utf-8") as handle:
+                calls = handle.read()
+    return done.returncode, done.stdout, calls
 
-    FAKE_GH = """#!/usr/bin/env bash
-echo "$*" >>"$GH_LOG"
-[[ "$1 $2" != "release view" ]] || exit "$GH_EXISTS"
-while [[ $# -gt 0 ]]; do [[ "$1" != --notes-file ]] || cp "$2" "$GH_LOG.notes"; shift; done
+
+GH = """echo "$*" >>"$LOG"
+case "$1 $2" in
+  "api "*) echo "$LISTED"; exit 0 ;;
+  "release view") exit "$EXISTS" ;;
+esac
+while [[ $# -gt 0 ]]; do [[ "$1" != --notes-file ]] || cat "$2" >>"$LOG"; shift; done
 """
 
-    def run_script(self, tag, exists=False, prerelease="true", tags="img:x\nimg:latest"):
-        with tempfile.TemporaryDirectory() as folder:
-            gh = os.path.join(folder, "gh")
-            with open(gh, "w", encoding="utf-8") as handle:
-                handle.write(self.FAKE_GH)
-            os.chmod(gh, 0o755)
-            log = os.path.join(folder, "log")
-            env = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "GH_LOG": log,
-                   "GH_EXISTS": "0" if exists else "1", "PRERELEASE": prerelease, "TAGS": tags}
-            script = os.path.join(ROOT, "scripts", "ci", "publish_release.sh")
-            done = subprocess.run(["bash", script, tag], env=env, capture_output=True, text=True)
-            calls, text = "", ""
-            if os.path.exists(log):
-                with open(log, encoding="utf-8") as handle:
-                    calls = handle.read()
-            if os.path.exists(f"{log}.notes"):
-                with open(f"{log}.notes", encoding="utf-8") as handle:
-                    text = handle.read()
-            return done.returncode, calls.splitlines(), text
 
-    def test_creates_a_prerelease_from_the_notes(self):
-        code, calls, text = self.run_script("v3.7.0-beta.9")
+class ReleaseScriptTests(unittest.TestCase):
+    def publish(self, tag="v3.7.0-beta.9", listed=None, exists=False, prerelease="true"):
+        env = {"LISTED": listed or f"{tag} {SHA}", "EXISTS": "0" if exists else "1",
+               "PRERELEASE": prerelease, "GITHUB_SHA": SHA, "GITHUB_REPOSITORY": "o/r"}
+        code, _, calls = run_ci("publish_release.sh", tag, env=env, fakes={"gh": GH})
+        created = [line for line in calls.splitlines() if line.startswith("release create")]
+        return code, created, calls
+
+    def test_creates_a_prerelease_of_the_tag_from_the_notes(self):
+        code, created, calls = self.publish()
         self.assertEqual(code, 0)
-        self.assertEqual(len(calls), 2)
-        self.assertIn("release create v3.7.0-beta.9 --verify-tag", calls[1])
-        self.assertIn("--prerelease --latest=false", calls[1])
-        self.assertIn("Magnet", text)
+        self.assertIn("release create v3.7.0-beta.9 --verify-tag", created[0])
+        self.assertIn("--prerelease --latest=false", created[0])
+        self.assertIn("Magnet", calls)
 
     def test_only_the_newest_stable_release_is_marked_latest(self):
-        _, calls, _ = self.run_script("v3.7.0-beta.9", prerelease="false")
-        self.assertNotIn("--latest=false", calls[1])
-        self.assertNotIn("--prerelease", calls[1])
-        _, calls, _ = self.run_script("v3.7.0-beta.9", prerelease="false", tags="img:x")
-        self.assertIn("--latest=false", calls[1])
+        _, created, _ = self.publish(prerelease="false")
+        self.assertNotIn("--latest=false", created[0])
+        _, created, _ = self.publish(prerelease="false", listed=f"v3.7.0-beta.9 {SHA}\nv3.8.0 abc")
+        self.assertIn("--latest=false", created[0])
 
     def test_running_again_changes_nothing(self):
-        code, calls, _ = self.run_script("v3.7.0-beta.9", exists=True)
-        self.assertEqual((code, calls), (0, ["release view v3.7.0-beta.9"]))
+        code, created, _ = self.publish(exists=True)
+        self.assertEqual((code, created), (0, []))
+
+    def test_a_moved_or_deleted_tag_gets_no_release(self):
+        for listed in ("v3.7.0-beta.9 " + "f" * 40, "v1.0.0 " + SHA):
+            code, created, _ = self.publish(listed=listed)
+            self.assertNotEqual(code, 0)
+            self.assertEqual(created, [])
 
     def test_creates_nothing_without_notes(self):
-        code, calls, _ = self.run_script("v9.9.9")
+        code, created, _ = self.publish(tag="v9.9.9")
         self.assertNotEqual(code, 0)
-        self.assertEqual(len(calls), 1)
+        self.assertEqual(created, [])
+
+
+class TaggingTests(unittest.TestCase):
+    """What is decided when the validated image gets its tags."""
+
+    DOCKER = """case "$*" in
+  *.Image.Config*) [[ -z "$BROKEN" ]] || { echo "ERROR: unauthorized" >&2; exit 1; }
+    [[ -n "$VERSION$REVISION" ]] || { echo "ERROR: img:x: not found" >&2; exit 1; }
+    echo "{\\"Labels\\":{\\"org.opencontainers.image.version\\":\\"$VERSION\\",\\"org.opencontainers.image.revision\\":\\"$REVISION\\"}}" ;;
+  *.Manifest.Digest*) echo sha256:abc ;;
+esac
+"""
+
+    def tags(self, published, listed=None, ref="refs/tags/v3.7.0-beta.10", broken=""):
+        env = {"GITHUB_REF": ref, "GITHUB_SHA": SHA, "GITHUB_REPOSITORY": "o/r", "IMAGE": "img",
+               "LISTED": listed or f"v3.7.0-beta.10 {SHA}\nv3.7.0-beta.9 abc",
+               "VERSION": published, "REVISION": "", "BROKEN": broken}
+        code, out, _ = run_ci("final_tags.sh", env=env, fakes={"gh": GH, "docker": self.DOCKER})
+        return code, [line.split(":")[1] for line in out.split()]
+
+    def test_latest_is_last_and_follows_a_newer_version_only(self):
+        for published in ("", "v3.7.0-beta.9", "v3.7.0-beta.10", "master"):
+            with self.subTest(published=published):
+                self.assertEqual(self.tags(published), (0, ["v3.7.0-beta.10", "sha-0123456", "latest"]))
+
+    def test_an_older_publication_run_again_leaves_latest(self):
+        # A newer git tag, or a newer image already served as latest.
+        for published, listed in (("v3.7.0-beta.10", f"v3.7.0-beta.10 {SHA}\nv3.7.0 abc"),
+                                  ("v3.7.0", None)):
+            with self.subTest(published=published):
+                self.assertNotIn("latest", self.tags(published, listed)[1])
+
+    def test_nothing_is_tagged_on_a_moved_tag_or_an_unreadable_registry(self):
+        for result in (self.tags("", listed="v3.7.0-beta.10 " + "f" * 40), self.tags("", broken="1")):
+            self.assertNotEqual(result[0], 0)
+            self.assertEqual(result[1], [])
+
+    def test_a_branch_cannot_take_a_release_tag_name(self):
+        for branch in ("latest", "v3.7.0", "sha-0123456"):
+            with self.subTest(branch=branch), self.assertRaises(SystemExit):
+                plan(f"refs/heads/{branch}")
+
+    def test_a_version_tag_is_reused_for_the_same_commit_only(self):
+        def existing(revision, broken=""):
+            env = {"VERSION": "", "REVISION": revision, "BROKEN": broken}
+            code, out, _ = run_ci("existing_image.sh", "img:v1", SHA, env=env, fakes={"docker": self.DOCKER})
+            return code, out.strip()
+
+        self.assertEqual(existing(""), (0, ""))
+        self.assertEqual(existing(SHA), (0, "digest=sha256:abc"))
+        self.assertNotEqual(existing("f" * 40)[0], 0)
+        self.assertNotEqual(existing(SHA, broken="1")[0], 0)
 
 
 class WorkflowTests(unittest.TestCase):
@@ -164,6 +227,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("always()", docker)
         self.assertNotIn("continue-on-error", docker + self.read("tests.yml"))
         self.assertLess(docker.index("smoke_image.sh"), docker.index("promote_image.sh"))
+        self.assertIn("queue: max", docker)
+        self.assertIn("final_tags.sh | scripts/ci/promote_image.sh", docker)
 
     def test_actions_are_pinned_and_write_access_is_local(self):
         for name in ("tests.yml", "docker.yml"):

@@ -11,10 +11,11 @@ on:
 permissions:
   contents: read
 
-# One publication at a time: two could otherwise race for latest.
+# One publication at a time. Without "queue: max", a third publication would
+# cancel the one waiting.
 concurrency:
   group: publish
-  cancel-in-progress: false
+  queue: max
 
 env:
   IMAGE: ghcr.io/opxsys/link2nas
@@ -27,7 +28,6 @@ jobs:
     outputs:
       release: ${{ steps.plan.outputs.release }}
       prerelease: ${{ steps.plan.outputs.prerelease }}
-      tags: ${{ steps.plan.outputs.tags }}
       labels: ${{ steps.plan.outputs.labels }}
       annotations: ${{ steps.plan.outputs.annotations }}
     steps:
@@ -77,8 +77,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # A publication run again keeps the image its version tag already serves.
+      - name: Already published?
+        id: existing
+        if: needs.preflight.outputs.release == 'true'
+        shell: bash
+        run: scripts/ci/existing_image.sh "$IMAGE:$GITHUB_REF_NAME" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
       - name: Push the candidate, by digest only
         id: build
+        if: steps.existing.outputs.digest == ''
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -94,7 +102,7 @@ jobs:
 
       - name: Smoke test that exact image
         env:
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.existing.outputs.digest || steps.build.outputs.digest }}
         run: |
           set -euo pipefail
           docker pull "$IMAGE@$DIGEST"
@@ -103,9 +111,10 @@ jobs:
 
       - name: Tag the validated image
         env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-          TAGS: ${{ needs.preflight.outputs.tags }}
-        run: scripts/ci/promote_image.sh "$IMAGE@$DIGEST" <<<"$TAGS"
+          DIGEST: ${{ steps.existing.outputs.digest || steps.build.outputs.digest }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: scripts/ci/final_tags.sh | scripts/ci/promote_image.sh "$IMAGE@$DIGEST"
 
   release:
     name: GitHub Release
@@ -125,5 +134,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
-          TAGS: ${{ needs.preflight.outputs.tags }}
         run: scripts/ci/publish_release.sh "$GITHUB_REF_NAME"
