@@ -18,7 +18,8 @@ PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 [[ -x "$PYTHON" ]] || { echo "[KO] No Python at $PYTHON; set PYTHON." >&2; exit 2; }
 
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
-  exec env -i L2N_CLEAN_ENV=1 HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" TMPDIR="${TMPDIR:-/tmp}" \
+  source "$REPO/scripts/bench/supervise.sh"
+  supervise HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" \
     BENCH_REF="${BENCH_REF:-}" BENCH_OUT="${BENCH_OUT:-}" \
     BENCH_SIZES="${BENCH_SIZES:-100 1000 5000 10000}" \
     BENCH_GUNICORN_TIMEOUT="${BENCH_GUNICORN_TIMEOUT:-900}" \
@@ -30,12 +31,12 @@ source "$REPO/scripts/bench/lib.sh"
 APP="$WORK/app"
 cleanup() {
   stop_instance
-  echo "[INFO] results and logs in $WORK and ${OUT:-nowhere}"
+  echo "[INFO] results in ${OUT:-nowhere}"
 }
 trap cleanup EXIT
 
 copy_tree "$BENCH_REF" "$APP"
-OUT="${BENCH_OUT:-$WORK/results}"
+OUT="${BENCH_OUT:-$(mktemp -d "$L2N_BASE/link2nas-results.XXXXXX")}"
 mkdir -p "$OUT"
 RESULTS="$OUT/$BACKEND.jsonl"
 : >"$RESULTS"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Jobs page in a real browser, against a throwaway instance holding 100, 1000
+# The Jobs page and the Dashboard in a real browser, against a throwaway instance holding 100, 1000
 # and 10000 jobs: scenarios, timings and screenshots.
 #
 #   (cd frontend-next && npm run build) && scripts/tests/run_jobs_ui_test.sh sqlite|postgres
@@ -20,18 +20,21 @@ PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 [[ -x "$PYTHON" ]] || { echo "[KO] No Python at $PYTHON; set PYTHON." >&2; exit 2; }
 
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
-  exec env -i L2N_CLEAN_ENV=1 HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" TMPDIR="${TMPDIR:-/tmp}" \
-    UI_DIST="${UI_DIST:-}" UI_STEPS="${UI_STEPS:-scenarios measure}" UI_OUT="${UI_OUT:-}" \
+  source "$REPO/scripts/bench/supervise.sh"
+  supervise HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" \
+    UI_VERBOSE="${UI_VERBOSE:-}" UI_DIST="${UI_DIST:-}" UI_STEPS="${UI_STEPS:-scenarios measure dashboard}" UI_OUT="${UI_OUT:-}" \
     BENCH_SIZES="${UI_SIZES:-100 1000 10000}" bash "${BASH_SOURCE[0]}" "$@"
 fi
 
 source "$REPO/scripts/bench/lib.sh"
 APP="$WORK/app"
-OUT="${UI_OUT:-$WORK/results}"
+OUT="${UI_OUT:-$(mktemp -d "$L2N_BASE/link2nas-results.XXXXXX")}"
 mkdir -p "$OUT"
 cleanup() {
+  status=$?
+  [[ $status -eq 0 ]] || tail -n 200 "$WORK/web.log" >"$OUT/web-failure.log" 2>/dev/null || true
   stop_instance
-  echo "[INFO] results and logs in $WORK and $OUT"
+  echo "[INFO] results in $OUT"
 }
 trap cleanup EXIT
 
@@ -51,6 +54,8 @@ cd "$APP"
 export PYTHONPATH="$APP"
 echo "[INFO] seed ($BACKEND, $BENCH_SIZES)"
 "$PYTHON" "$BENCH/seed.py" >"$WORK/seed.log" 2>&1 || { tail -20 "$WORK/seed.log"; exit 1; }
+PYTHONPATH="$APP:$BENCH" "$PYTHON" "$REPO/scripts/tests/lib/dashboard_seed.py" >>"$WORK/seed.log" 2>&1 \
+  || { tail -20 "$WORK/seed.log"; exit 1; }
 "$(dirname "$PYTHON")/gunicorn" -w 2 --threads 4 -t 900 -b "127.0.0.1:$WEB_PORT" "app:create_app()" >"$WORK/web.log" 2>&1 &
 PIDS+=($!)
 for _ in $(seq 1 120); do curl -sf -o /dev/null "$BASE_URL/health" && break; sleep 0.5; done

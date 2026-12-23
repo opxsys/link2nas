@@ -1,21 +1,21 @@
 # Shared by run.sh and ../tests/run_upgrade_test.sh: a throwaway instance with its
 # own directory, ports, database and Redis. Source it after `env -i`.
-# Needs REPO, PYTHON, BACKEND. Sets WORK, BENCH, and the application environment.
+# Needs REPO, PYTHON, BACKEND and the work directory given by supervise.sh.
+# Sets WORK, BENCH, and the application environment.
 
 for tool in git redis-server curl; do
   command -v "$tool" >/dev/null || { echo "[KO] Missing command: $tool" >&2; exit 2; }
 done
 
-WORK="$(mktemp -d "${TMPDIR%/}/link2nas-bench.XXXXXX")"
+WORK="${L2N_WORK:?Source supervise.sh and call supervise first}"
 BENCH="$REPO/scripts/bench"
 PIDS=()
 PG_CONTAINER=""
 
-# Stops only what this run started.
+# Stops only what this run started. supervise.sh removes the work directory.
 stop_instance() {
   [[ ${#PIDS[@]} -eq 0 ]] || kill "${PIDS[@]}" 2>/dev/null || true
   [[ -z "$PG_CONTAINER" ]] || docker stop "$PG_CONTAINER" >/dev/null 2>&1 || true
-  rm -rf "$WORK"/app* "$WORK/data" "$WORK/env"
 }
 
 # copy_tree <git ref, or empty for the working tree> <destination>; sets REVISION.
@@ -58,6 +58,7 @@ start_instance() {
     command -v docker >/dev/null || { echo "[KO] Missing command: docker" >&2; exit 2; }
     local password; password="$(random 16)"
     PG_CONTAINER="l2n-bench-pg-$(random 4)"
+    echo "$PG_CONTAINER" >"$WORK/.container"
     docker run -d --rm --name "$PG_CONTAINER" -e POSTGRES_PASSWORD="$password" \
       -e POSTGRES_USER=link2nas -e POSTGRES_DB=link2nas_bench -p 127.0.0.1::5432 postgres:16 >/dev/null
     for _ in $(seq 1 60); do

@@ -18,7 +18,8 @@ PYTHON="${PYTHON:-$REPO/.venv/bin/python}"
 [[ -x "$PYTHON" ]] || { echo "[KO] No Python at $PYTHON; set PYTHON." >&2; exit 2; }
 
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
-  exec env -i L2N_CLEAN_ENV=1 HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" TMPDIR="${TMPDIR:-/tmp}" \
+  source "$REPO/scripts/bench/supervise.sh"
+  supervise HOME="$HOME" PATH="$PATH" PYTHON="$PYTHON" \
     bash "${BASH_SOURCE[0]}" "$@"
 fi
 

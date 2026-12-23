@@ -43,3 +43,6 @@ with the code of `v3.7.0-beta.9`, starts the working tree on it, checks that
 responses and rows are unchanged and prints the query plans of both versions.
 It uses the same throwaway instance (`lib.sh`).
 
+Runs work under `/var/tmp` (or `TMPDIR`) and leave only their results there, or
+in `BENCH_OUT`: `supervise.sh` removes the rest on success, failure or
+interruption. `L2N_KEEP_WORK=1` keeps the work directory.
