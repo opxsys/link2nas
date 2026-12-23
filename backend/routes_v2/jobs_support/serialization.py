@@ -2,10 +2,9 @@ import json
 
 from flask import current_app
 
-from backend.routes_v2._context import get_user_context
 from backend.routes_v2.jobs_support.helpers import _parse_json_object, _filename_from_path
 from backend.routes_v2.jobs_support.display_path import local_display_path
-from backend.services_v2.destination_registry import DESTINATION_ALIAS_KEYS, DESTINATION_KEYS
+from backend.routes_v2.jobs_support.serialization_context import SerializationContext
 
 
 def _parse_output_links(job) -> list[dict]:
@@ -38,90 +37,7 @@ def _parse_provider_payload(job) -> dict:
         return {}
 
 
-def _active_provider_configs(ctx) -> list[dict]:
-    factory = current_app.config.get("USER_PROVIDER_FACTORY_V2")
-    if not factory:
-        return []
-
-    try:
-        configs = factory.list_enabled_provider_configs_for_user(ctx.user_id)
-    except Exception:
-        return []
-
-    return [
-        {
-            "id": config.id,
-            "name": config.name,
-            "provider_type": config.provider_type,
-            "provider_name": config.provider_type,
-            "is_default": config.is_default,
-        }
-        for config in configs
-    ]
-
-
-def _active_provider_names(ctx) -> list[str]:
-    names = []
-
-    for config in _active_provider_configs(ctx):
-        provider_name = config.get("provider_type") or config.get("provider_name")
-        if provider_name and provider_name not in names:
-            names.append(provider_name)
-
-    return names
-
-
-def _active_real_destination_configs(ctx) -> list[dict]:
-    factory = current_app.config.get("USER_DESTINATION_FACTORY_V2")
-    if factory:
-        try:
-            configs = factory.list_enabled_destination_configs_for_user(ctx.user_id)
-        except Exception:
-            configs = []
-    else:
-        service = current_app.config.get("DESTINATION_CONFIG_SERVICE_V2")
-        if not service:
-            return []
-
-        try:
-            configs = service.list_destination_configs(ctx)
-        except Exception:
-            return []
-
-        configs = [config for config in configs if config.is_enabled]
-
-    result = []
-
-    for config in configs:
-        destination_type = DESTINATION_ALIAS_KEYS.get(config.destination_type, config.destination_type)
-
-        if destination_type not in DESTINATION_KEYS:
-            continue
-
-        result.append({
-            "id": config.id,
-            "name": config.name,
-            "destination_type": destination_type,
-            "destination_name": destination_type,
-            "is_default": config.is_default,
-        })
-
-    return result
-
-
-def _active_real_destination_names(ctx) -> list[str]:
-    names = []
-
-    for config in _active_real_destination_configs(ctx):
-        destination_name = config.get("destination_type") or config.get("destination_name")
-        if destination_name and destination_name not in names:
-            names.append(destination_name)
-
-    return names
-
-
-def serialize_job(job):
-    ctx = get_user_context()
+def serialize_job(job, context: SerializationContext):
     service = current_app.config.get("JOB_SERVICE_V2")
     allowed_actions = service.get_allowed_actions(job) if service else []
 
@@ -224,34 +140,16 @@ def serialize_job(job):
 
     destination_type = job.destination_name
 
-    active_provider_configs = _active_provider_configs(ctx)
-    active_real_destination_configs = _active_real_destination_configs(ctx)
-
-    active_provider_names = _active_provider_names(ctx)
-    active_real_destination_names = _active_real_destination_names(ctx)
-
-    active_provider_config_ids = {
-        str(config.get("id"))
-        for config in active_provider_configs
-        if config.get("id")
-    }
-
-    active_destination_config_ids = {
-        str(config.get("id"))
-        for config in active_real_destination_configs
-        if config.get("id")
-    }
-
     provider_available = (
-        (job.provider_config_id and str(job.provider_config_id) in active_provider_config_ids)
-        or job.provider_name in active_provider_names
+        (job.provider_config_id and str(job.provider_config_id) in context.provider_config_ids)
+        or job.provider_name in context.provider_names
     )
 
     destination_available = (
         not job.destination_config_id
-        or str(job.destination_config_id) in active_destination_config_ids
+        or str(job.destination_config_id) in context.destination_config_ids
         or not job.destination_name
-        or job.destination_name in active_real_destination_names
+        or job.destination_name in context.destination_names
     )
 
     settings = current_app.config.get("SETTINGS")
@@ -260,7 +158,7 @@ def serialize_job(job):
         destination_path=job.destination_path,
         destination_name=job.destination_name,
         destination_type=destination_type,
-        user_id=ctx.user_id,
+        user_id=context.user_id,
         userdata_dir=userdata_dir,
     )
 
@@ -324,15 +222,15 @@ def serialize_job(job):
         "destination_display_path": destination_display_path,
         "destination_progress": int(job.destination_progress or 0),
 
-        "active_provider_names": active_provider_names,
-        "active_provider_configs": active_provider_configs,
-        "active_real_destination_names": active_real_destination_names,
-        "active_real_destination_configs": active_real_destination_configs,
+        "active_provider_names": context.provider_names,
+        "active_provider_configs": context.provider_configs,
+        "active_real_destination_names": context.destination_names,
+        "active_real_destination_configs": context.destination_configs,
         "can_clone_with_other_provider": len([
-            p for p in active_provider_configs
+            p for p in context.provider_configs
             if p.get("id") != job.provider_config_id
         ]) >= 1,
-        "can_send_to_other_destination": len(active_real_destination_configs) >= 1,
+        "can_send_to_other_destination": len(context.destination_configs) >= 1,
 
         "last_message": job.error_message,
         "last_message_key": None,

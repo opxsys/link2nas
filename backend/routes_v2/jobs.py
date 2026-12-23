@@ -9,6 +9,7 @@ from backend.routes_v2.jobs_support.errors import (
 )
 
 from backend.routes_v2.jobs_support.serialization import serialize_job
+from backend.routes_v2.jobs_support.serialization_context import build_serialization_context
 
 from backend.routes_v2.jobs_support.request_validation import (
     validate_provider_name,
@@ -33,7 +34,8 @@ def list_jobs_v2():
 
     status = request.args.get("status")
     jobs = service.list_jobs(ctx, status=status)
-    return jsonify([serialize_job(j) for j in jobs])
+    context = build_serialization_context(ctx)
+    return jsonify([serialize_job(j, context) for j in jobs])
 
 
 @jobs_v2_bp.get("/<job_id>")
@@ -46,7 +48,7 @@ def get_job_v2(job_id):
     if not job:
         return _error("Not found", 404)
 
-    return jsonify(serialize_job(job))
+    return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
 
 @jobs_v2_bp.post("/<job_id>/clone-with-provider")
@@ -83,7 +85,7 @@ def clone_job_with_provider_v2(job_id):
         )
 
         return jsonify({
-            "job": serialize_job(job),
+            "job": serialize_job(job, build_serialization_context(ctx)),
             "reused": reused,
         }), 200 if reused else 201
 

@@ -30,7 +30,6 @@ class QueryCountTests(JobsApiTestCase):
         self.assertEqual(response.status_code, 200)
         return len(statements)
 
-    @unittest.expectedFailure
     def test_list_is_constant(self):
         nonce, _, headers = self.make_account()
         counts, total = [], 0
@@ -42,13 +41,11 @@ class QueryCountTests(JobsApiTestCase):
             counts.append(self.statements_for("/api/v2/jobs?status=completed", headers))
         self.assertEqual(counts, [READ_STATEMENTS] * len(counts))
 
-    @unittest.expectedFailure
     def test_detail(self):
         nonce, _, headers = self.make_account()
         job_id = self.add_job(nonce, 1)
         self.assertEqual(self.statements_for(f"/api/v2/jobs/{job_id}", headers), READ_STATEMENTS)
 
-    @unittest.expectedFailure
     def test_bulk_response_reads_the_profiles_once(self):
         # Creating a job resolves profiles on its own; these two methods are only
         # used to serialize the response.

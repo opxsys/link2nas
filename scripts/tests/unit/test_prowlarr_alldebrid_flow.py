@@ -360,7 +360,7 @@ class TestProwlarrToAllDebridIntegration(unittest.TestCase):
             app.register_blueprint(jobs_v2_bp)
             with app.test_client() as client, patch(
                 "backend.routes_v2.jobs_support.create_routes.serialize_job",
-                lambda job: {"id": job.id, "status": job.status},
+                lambda job, context: {"id": job.id, "status": job.status},
             ):
                 response = client.post(
                     "/api/v2/jobs/torrent-file",
