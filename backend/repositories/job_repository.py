@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from backend.models.job import Job
+from backend.models.job import Job, StatusSummary
 
 
 class JobRepository(ABC):
@@ -11,7 +11,10 @@ class JobRepository(ABC):
     def get_by_id(self, user_id: str, job_id: str) -> Job | None: ...
 
     @abstractmethod
-    def list_for_user(self, user_id: str) -> list[Job]: ...
+    def list_for_user(self, user_id: str, statuses: list[str] | None = None) -> list[Job]: ...
+
+    @abstractmethod
+    def summarize_for_user(self, user_id: str) -> list[StatusSummary]: ...
 
     @abstractmethod
     def get_existing_by_source(

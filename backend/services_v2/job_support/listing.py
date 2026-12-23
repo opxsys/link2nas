@@ -1,13 +1,8 @@
-from backend.models.job import Job
+def matching_statuses(stored: list[str], wanted: str) -> list[str]:
+    """The stored statuses a status filter selects, ignoring case and outer spaces.
 
-
-def filter_jobs_by_status(jobs: list[Job], status: str | None = None) -> list[Job]:
-    if not status:
-        return jobs
-
-    wanted = str(status).strip().lower()
-    return [
-        job
-        for job in jobs
-        if str(job.status or "").strip().lower() == wanted
-    ]
+    Done here rather than in SQL: LOWER() and TRIM() differ between SQLite,
+    PostgreSQL and Python.
+    """
+    wanted = str(wanted).strip().lower()
+    return [status for status in stored if str(status or "").strip().lower() == wanted]

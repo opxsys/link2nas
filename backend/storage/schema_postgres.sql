@@ -92,6 +92,11 @@ CREATE INDEX IF NOT EXISTS idx_jobs_user_status ON jobs(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_jobs_source_hash ON jobs(user_id, source_hash);
 CREATE INDEX IF NOT EXISTS idx_jobs_provider_config_id ON jobs(user_id, provider_config_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_destination_config_id ON jobs(user_id, destination_config_id);
+-- The job list, newest first.
+CREATE INDEX IF NOT EXISTS idx_jobs_user_created ON jobs(user_id, created_at DESC, id DESC);
+-- The status filter, newest first, and the control-center counters without reading the rows.
+CREATE INDEX IF NOT EXISTS idx_jobs_user_status_created
+    ON jobs(user_id, status, created_at DESC, id DESC, send_to_destination, sent_to_destination);
 
 CREATE TABLE IF NOT EXISTS provider_configs (
     id TEXT PRIMARY KEY,

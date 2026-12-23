@@ -35,3 +35,11 @@ and only what the run started is stopped.
 
 Data is synthetic: 80 % of jobs have 1 file, 15 % have 8, 5 % have 50.
 Compare runs made on the same machine only.
+
+## Upgrade test
+
+`scripts/tests/run_upgrade_test.sh sqlite|postgres [old ref]` fills a database
+with the code of `v3.7.0-beta.9`, starts the working tree on it, checks that
+responses and rows are unchanged and prints the query plans of both versions.
+It uses the same throwaway instance (`lib.sh`).
+

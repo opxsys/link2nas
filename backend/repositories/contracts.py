@@ -5,7 +5,7 @@ from backend.models.announcement_read import AnnouncementRead
 from backend.models.destination_config import DestinationConfig
 from backend.models.external_identity import ExternalIdentity
 from backend.models.identity_proxy_config import IdentityProxyConfig
-from backend.models.job import Job
+from backend.models.job import Job, StatusSummary
 from backend.models.oidc_provider import OidcProvider
 from backend.models.oidc_state import OidcState
 from backend.models.provider_config import ProviderConfig
@@ -41,7 +41,10 @@ class JobRepository(ABC):
     def get_by_id(self, user_id: str, job_id: str) -> Job | None: ...
 
     @abstractmethod
-    def list_for_user(self, user_id: str) -> list[Job]: ...
+    def list_for_user(self, user_id: str, statuses: list[str] | None = None) -> list[Job]: ...
+
+    @abstractmethod
+    def summarize_for_user(self, user_id: str) -> list[StatusSummary]: ...
 
     @abstractmethod
     def get_existing_by_source(

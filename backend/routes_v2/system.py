@@ -13,48 +13,37 @@ system_v2_bp = Blueprint("system_v2", __name__, url_prefix="/api/v2/system")
 now = utc_now_iso
 
 
-def _count_jobs_by_status(job_repository, user_id: str) -> dict:
-    jobs = job_repository.list_for_user(user_id)
-    counts = {}
+ACTIVE_STATUSES = {
+    "created",
+    "queued",
+    "started",
+    "source_added",
+    "waiting_files_selection",
+    "downloading",
+    "downloaded",
+    "ready",
+    "partially_ready",
+}
 
-    for job in jobs:
-        status = str(job.status or "unknown").strip().lower()
-        counts[status] = counts.get(status, 0) + 1
 
-    return counts
+def _job_counters(job_repository, user_id: str) -> dict:
+    """Totals of the user's jobs, grouped by the database."""
+    summary = job_repository.summarize_for_user(user_id)
+    status_counts = {}
 
+    for row in summary:
+        status = str(row.status or "unknown").strip().lower()
+        status_counts[status] = status_counts.get(status, 0) + row.total
 
-def _count_active_jobs(job_repository, user_id: str) -> int:
-    active_statuses = {
-        "created",
-        "queued",
-        "started",
-        "source_added",
-        "waiting_files_selection",
-        "downloading",
-        "downloaded",
-        "ready",
-        "partially_ready",
+    return {
+        "jobs_total": sum(row.total for row in summary),
+        "jobs_active": sum(
+            row.total for row in summary
+            if str(row.status or "").strip().lower() in ACTIVE_STATUSES
+        ),
+        "jobs_with_destination_pending": sum(row.destination_pending for row in summary),
+        "status_counts": status_counts,
     }
-
-    jobs = job_repository.list_for_user(user_id)
-
-    return sum(
-        1
-        for job in jobs
-        if str(job.status or "").strip().lower() in active_statuses
-    )
-
-
-def _count_destination_pending(job_repository, user_id: str) -> int:
-    jobs = job_repository.list_for_user(user_id)
-
-    return sum(
-        1
-        for job in jobs
-        if bool(getattr(job, "send_to_destination", False))
-        and not bool(getattr(job, "sent_to_destination", False))
-    )
 
 
 def _get_default_provider_config(ctx):
@@ -178,8 +167,7 @@ def get_v2_control_center():
     provider = _get_default_provider_config(ctx)
     destination = _get_default_destination_config(ctx)
 
-    jobs = job_repository.list_for_user(ctx.user_id)
-    status_counts = _count_jobs_by_status(job_repository, ctx.user_id)
+    counters = _job_counters(job_repository, ctx.user_id)
 
     app_settings_service = current_app.config.get("APP_SETTINGS_SERVICE_V2")
 
@@ -204,10 +192,7 @@ def get_v2_control_center():
         "destination_type": destination.destination_type if destination else None,
         "destination_profile_name": destination.name if destination else None,
 
-        "jobs_total": len(jobs),
-        "jobs_active": _count_active_jobs(job_repository, ctx.user_id),
-        "jobs_with_destination_pending": _count_destination_pending(job_repository, ctx.user_id),
-        "status_counts": status_counts,
+        **counters,
 
         "queue": _queue_info(),
 

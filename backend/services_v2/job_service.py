@@ -41,7 +41,7 @@ from backend.services_v2.job_support.output_links import attach_job_metadata_to_
 from backend.services_v2.job_support.local_download_queue import enqueue_local_download
 from backend.services_v2.job_support.unrestrict_links import build_output_links
 from backend.services_v2.job_support.file_selection import resolve_files_to_select
-from backend.services_v2.job_support.listing import filter_jobs_by_status
+from backend.services_v2.job_support.listing import matching_statuses
 from backend.services_v2.job_support.actions import (
     get_allowed_actions,
     ensure_action_allowed,
@@ -281,8 +281,11 @@ class JobService:
         return self.job_repository.get_by_id(context.user_id, job_id)
 
     def list_jobs(self, context: UserContext, status: str | None = None) -> list[Job]:
-        jobs = self.job_repository.list_for_user(context.user_id)
-        return filter_jobs_by_status(jobs, status)
+        if not status:
+            return self.job_repository.list_for_user(context.user_id)
+
+        stored = [row.status for row in self.job_repository.summarize_for_user(context.user_id)]
+        return self.job_repository.list_for_user(context.user_id, matching_statuses(stored, status))
 
     def start_job(self, context: UserContext, job_id: str) -> Job | None:
         return start_job_impl(self, context, job_id)

@@ -21,6 +21,8 @@ from backend.services_v2.provider_factory import UserProviderFactory
 
 # token, user, job(s), provider profiles, destination profiles
 READ_STATEMENTS = 5
+# a status filter first reads which statuses are stored
+FILTERED_STATEMENTS = READ_STATEMENTS + 1
 
 
 class QueryCountTests(JobsApiTestCase):
@@ -39,7 +41,7 @@ class QueryCountTests(JobsApiTestCase):
                 self.add_job(nonce, total)
             counts.append(self.statements_for("/api/v2/jobs", headers))
             counts.append(self.statements_for("/api/v2/jobs?status=completed", headers))
-        self.assertEqual(counts, [READ_STATEMENTS] * len(counts))
+        self.assertEqual(counts, [READ_STATEMENTS, FILTERED_STATEMENTS] * 3)
 
     def test_detail(self):
         nonce, _, headers = self.make_account()
