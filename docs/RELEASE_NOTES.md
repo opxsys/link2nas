@@ -50,8 +50,10 @@ Measured on one 4-core machine with synthetic data, on throwaway instances; othe
 ### Sessions and errors
 
 - The **session inactivity** setting is now enforced (30 minutes by default); it was not in earlier versions,
-  where a session lasted until sign-out. **Check the value before upgrading.** Sessions already open get a full
-  delay from the upgrade. Gestures keep a session alive, the automatic refresh does not.
+  where a session lasted until sign-out. **Check the value before upgrading**; `0` now disables the expiry. Sessions already open get a full
+  delay from the upgrade. Gestures keep a session alive, the automatic refresh does not. A tab opened before the upgrade still counts
+  as activity until it is reloaded.
+- A longer delay, or `0`, does not bring back a session that had already expired.
 - Scripts that use a session token must call within the delay or sign in again. User API keys are not affected.
 - A lost network or a server error no longer signs you out; only a refusal does.
 - A tab reloads when another account signs in elsewhere in the same browser.

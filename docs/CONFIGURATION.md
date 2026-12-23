@@ -42,8 +42,8 @@ See [SECURITY.md](SECURITY.md) for the full security model.
 
 ## Session inactivity
 
-Admin > Security > **Session inactivity** (5 to 1440 minutes, default 30) ends a session left unused for that
-long. It applies to every way of signing in (password, magic link, OIDC, Cloudflare Access); the next
+Admin > Security > **Session inactivity** ends a session left unused for that long: 5 to 1440 minutes,
+default 30, or `0` to disable the expiry. It applies to every way of signing in (password, magic link, OIDC, Cloudflare Access); the next
 request gets `401 session_expired` and the user signs in again.
 
 - In the web interface, only the user's gestures count: clicks, keys, wheel, touch. The automatic refresh of
@@ -51,6 +51,8 @@ request gets `401 session_expired` and the user signs in again.
 - Any other client using a session token is active whenever it calls. A script idle for longer than the delay
   has to sign in again.
 - User API keys (Prowlarr, qBittorrent clients) are not sessions and do not expire this way.
+- A shorter delay applies at once. A longer one, or `0`, never brings back a session that had already expired.
+- After a rollback to beta.9, a stored `0` must be replaced before the security settings can be saved again.
 - With OIDC or Cloudflare Access, signing in again is one click as long as the provider keeps its own session.
 
 ---
