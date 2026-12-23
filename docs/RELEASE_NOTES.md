@@ -1,23 +1,58 @@
 # Release Notes
 
-## Unreleased
+## v3.7.0-beta.9
 
-### Security
+Changes since `v3.7.0-beta.8`.
 
-- Frontend npm dependencies updated; `npm audit` reports no known vulnerability (checked 2026-12-22).
+### Magnet links
+
+- Native `magnet:` link handling in the browser, without an extension, enabled in Settings > Magnet links.
+  A click creates and starts a job with the default provider and destination, then opens it on the jobs page.
+- Requires HTTPS or `localhost`. Safari, iOS and most mobile browsers cannot register the handler.
+- Once registered, any website able to open a `magnet:` link can start a download without confirmation.
+- The link is kept across sign-in, and is not sent again after a lost server response.
+- Optional return to the previous page after a successful automatic submission. The default stays on Link2NAS.
+- See [MAGNET_LINKS.md](MAGNET_LINKS.md).
+
+### Cross-tab synchronization
+
+- After a magnet link is added, other open Link2NAS tabs of the same user refresh the dashboard and jobs pages.
+  Only job and user identifiers are exchanged, through `BroadcastChannel`.
+
+### Permissions
+
+- `POST /api/v2/jobs/bulk` now enforces the local space permission.
+- The local space permission is now checked on the resolved destination, on every path that creates, sends,
+  downloads to or tests a destination, and again before queueing and writing.
+- Disabled and expired accounts can no longer start new sends, to any destination.
+- Downloads already running are not interrupted. Reading, cancelling and deleting existing jobs is unchanged.
+- A refused send is marked as failed and can be sent again once the permission or account is restored.
+
+### Scheduler
+
+- Provider refreshes and unrestricts are no longer started for disabled or expired accounts.
+  Their jobs resume after reactivation and no longer take up the batch of other users.
+- Downloads queued for a deleted or disabled destination profile now fail with an explicit message
+  instead of staying queued. Jobs already stuck on a deleted profile are repaired.
+- Database failures remain temporary and do not fail any job.
+
+### npm dependencies
+
+- Frontend dependencies updated; `npm audit` reports no known vulnerability (checked 2026-12-22).
   React Router 7.18.8, Vite 6.4.6, PostCSS 8.5.35, Vitest 4.1.12, jsdom 29.1.1.
+
+### Node.js 24
+
 - The Docker image now builds `frontend-next/` with Node.js 24 LTS (was 20, end of life).
   Local development requires Node.js 20.19 or later.
 
-### Added
+### Tests
 
-- Native `magnet:` link handling in the browser, enabled in Settings > Magnet links. See [MAGNET_LINKS.md](MAGNET_LINKS.md).
-- Magnet links: optional return to the previous page, and refresh of other open Link2NAS tabs.
-- Frontend tests (`npm test` in `frontend-next/`).
-
-### Fixed
-
-- `POST /api/v2/jobs/bulk` now enforces the local space permission.
+- Frontend tests for the magnet flow and sign-in routes (`npm test` in `frontend-next/`).
+- 15 Playwright browser scenarios against a throwaway instance (`scripts/tests/e2e/run.sh`).
+- Integration suites are isolated from running instances: scripts that send requests require `BASE_URL`
+  and refuse port 5000. `run_isolated_suite.sh` runs them against a disposable instance.
+- See [testing.md](testing.md).
 
 ## v3.7.0-beta.7
 
