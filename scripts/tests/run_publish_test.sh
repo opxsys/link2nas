@@ -96,14 +96,31 @@ older="$(GITHUB_REF=refs/tags/v0.0.1 scripts/ci/final_tags.sh)"
 grep -q ':latest$' <<<"$older" && { echo "[KO] an older version would take latest" >&2; exit 1; }
 echo "[OK] an older version does not take latest"
 
+echo "--- a newer version published, then the first publication run once more"
+NEXT=v99.0.0
+docker buildx build --builder "$ID" --platform linux/amd64 --label org.opencontainers.image.version="$NEXT" \
+  --label org.opencontainers.image.revision="$SHA" --build-arg APP_VERSION="$NEXT" --metadata-file "$WORK/next.json" \
+  --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" . >"$WORK/next.log" 2>&1 \
+  || { tail -30 "$WORK/next.log"; exit 1; }
+NEXT_DIGEST="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["containerimage.digest"])' "$WORK/next.json")"
+digest_of() { docker buildx imagetools inspect "$IMAGE:$1" --format '{{println .Manifest.Digest}}' | head -1; }
+sed -i '/^v0\.0\.1 /d' "$TAG_LIST"
+echo "$NEXT $SHA" >>"$TAG_LIST"
+GITHUB_REF="refs/tags/$NEXT" scripts/ci/final_tags.sh | scripts/ci/promote_image.sh "$IMAGE@$NEXT_DIGEST"
+newest="$(digest_of latest)"
+scripts/ci/final_tags.sh | scripts/ci/promote_image.sh "$IMAGE@$DIGEST"
+[[ "$(digest_of latest)" == "$newest" && "$(digest_of "$TAG")" != "$newest" ]] \
+  || { echo "[KO] the older publication moved latest" >&2; exit 1; }
+echo "[OK] latest stays on $NEXT when $TAG is published again"
+
 echo "--- docker buildx imagetools inspect (index)"
-docker buildx imagetools inspect --raw "$IMAGE:latest" >"$WORK/index.json"
+docker buildx imagetools inspect --raw "$IMAGE:$TAG" >"$WORK/index.json"
 jq '{mediaType, annotations, manifests: [.manifests[] | {platform: (.platform.os + "/" + .platform.architecture), annotations}]}' "$WORK/index.json"
 MANIFEST="$(jq -r '.manifests[] | select(.platform.os == "linux") | .digest' "$WORK/index.json")"
 echo "--- image manifest"
 docker buildx imagetools inspect --raw "$IMAGE@$MANIFEST" | jq '.annotations'
 echo "--- image labels"
-docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Image.Config.Labels}}' | jq .
+docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{json .Image.Config.Labels}}' | jq .
 
 python3 - "$WORK" "$IMAGE@$MANIFEST" "$TAG" "$SHA" <<'PY'
 import json, subprocess, sys
@@ -115,6 +132,7 @@ for where, found in (("index", index["annotations"]), ("manifest", image["annota
     missing = {k: v for k, v in wanted.items() if found.get(k) != v}
     assert not missing, f"{where}: {missing}"
 assert wanted["org.opencontainers.image.revision"] == sha
+assert wanted["org.opencontainers.image.description"].strip()
 platforms = [m["platform"]["architecture"] for m in index["manifests"] if m["platform"]["os"] == "linux"]
 assert platforms == ["amd64"], platforms
 print(f"[OK] metadata of {tag} on the index and the manifest, linux/amd64 only")
