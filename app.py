@@ -1,7 +1,7 @@
 
 import os
 
-from flask import Flask, redirect, send_from_directory
+from flask import Flask
 
 from config import Settings
 from backend.services_v2.job_service import JobService as JobServiceV2
@@ -66,6 +66,7 @@ from backend.routes_v2.admin_prowlarr import admin_prowlarr_bp
 from backend.routes_v2.me_prowlarr import me_prowlarr_bp
 from backend.routes_v2.prowlarr_search import prowlarr_search_bp
 from backend.clients.prowlarr_client import ProwlarrClient
+from backend.web.static_ui import register_static_ui
 
 
 def create_app() -> Flask:
@@ -85,33 +86,11 @@ def create_app() -> Flask:
     def health():
         return {"ok": True}, 200
 
-    _NEXT_DIST = os.path.join(os.path.dirname(__file__), "frontend-next", "dist")
-
-    # 301 redirects for any bookmark/link still using the old /next prefix.
-    @app.get("/next")
-    @app.get("/next/")
-    def redirect_next_root() -> object:
-        return redirect("/", 301)
-
-    @app.get("/next/<path:subpath>")
-    def redirect_next_subpath(subpath: str) -> object:
-        return redirect(f"/{subpath}", 301)
-
     app.config["RATE_LIMIT_SERVICE_V2"] = RateLimitService(
         enabled=settings.V2_RATE_LIMIT_ENABLED,
         redis_url=settings.REDIS_URL,
         redis_required=settings.V2_RATE_LIMIT_REDIS_REQUIRED,
     )
-
-    @app.get("/")
-    def serve_root() -> object:
-        if not os.path.isdir(_NEXT_DIST):
-            return (
-                "Next UI is not built yet. Run: cd frontend-next && npm install && npm run build",
-                503,
-                {"Content-Type": "text/plain"},
-            )
-        return send_from_directory(_NEXT_DIST, "index.html")
 
     repositories_v2 = build_repositories(settings)
 
@@ -337,19 +316,8 @@ def create_app() -> Flask:
     if settings.DEBUG and settings.V2_DEV_ROUTES_ENABLED:
         app.register_blueprint(dev_v2_bp)
 
-    # SPA fallback — Next UI assets and all unmatched routes.
-    @app.get("/<path:subpath>")
-    def serve_next_spa(subpath: str) -> object:
-        if not os.path.isdir(_NEXT_DIST):
-            return (
-                "Next UI is not built yet. Run: cd frontend-next && npm install && npm run build",
-                503,
-                {"Content-Type": "text/plain"},
-            )
-        asset_path = os.path.join(_NEXT_DIST, subpath)
-        if os.path.isfile(asset_path):
-            return send_from_directory(_NEXT_DIST, subpath)
-        return send_from_directory(_NEXT_DIST, "index.html")
+    # Also serves the SPA fallback for all unmatched routes.
+    register_static_ui(app, os.path.join(os.path.dirname(__file__), "frontend-next", "dist"))
 
     @app.errorhandler(ApiAuthError)
     def handle_api_auth_error(error):
