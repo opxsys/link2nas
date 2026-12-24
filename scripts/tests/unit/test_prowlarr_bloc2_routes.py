@@ -83,6 +83,7 @@ import json
 import os
 import sys
 import unittest
+from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 from unittest.mock import MagicMock, patch
 
@@ -193,9 +194,9 @@ class FakeProwlarrClientFail:
         raise ProwlarrClientError("PROWLARR_SEARCH_FAILED", "Search failed")
 
 
-# Fixed base time for FakeProwlarrClient60 — computed once so all calls
-# produce identical dates regardless of when each HTTP request arrives.
-_FC60_BASE = datetime.now(timezone.utc)
+# Fixed base time for FakeProwlarrClient60. The classes using it also freeze the
+# clock of the period filter there: "1 hour ago" is then always the same day.
+_FC60_BASE = datetime(2026, 6, 15, 12, 0, tzinfo=timezone.utc)
 _FC60_DIST = [
     (5,  timedelta(hours=1)),   # today, week, month
     (10, timedelta(days=3)),    # week, month
@@ -222,6 +223,24 @@ for _count, _delta in _FC60_DIST:
         })
         _idx += 1
 del _count, _delta, _idx  # clean up loop vars from module namespace
+
+
+@contextmanager
+def _filter_clock(now: datetime):
+    """What the period filter of the search route reads as the current time."""
+    class _Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz else now.replace(tzinfo=None)
+
+    with patch("backend.routes_v2.prowlarr_search.datetime", _Frozen):
+        yield
+
+
+def _freeze_at_base(test: unittest.TestCase) -> None:
+    clock = _filter_clock(_FC60_BASE)
+    clock.__enter__()
+    test.addCleanup(clock.__exit__, None, None, None)
 
 
 class FakeProwlarrClient60:
@@ -819,6 +838,9 @@ class TestProwlarrPagination(unittest.TestCase):
       30  from 40d ago (old — only visible with period=all)
     """
 
+    def setUp(self):
+        _freeze_at_base(self)
+
     def _search(self, payload: dict) -> tuple[dict, dict]:
         """Run a search, return (response_body, captured_client_kwargs)."""
         captured: dict = {}
@@ -916,6 +938,44 @@ class TestProwlarrPagination(unittest.TestCase):
             self.assertNotIn("info_url", r)
 
 
+class TestProwlarrTodayAroundMidnight(unittest.TestCase):
+    """period=today starts at 00:00 UTC, whatever the age of a result."""
+
+    MIDNIGHT = datetime(2026, 6, 15, tzinfo=timezone.utc)
+    DATES = {
+        "eve": MIDNIGHT - timedelta(hours=1),
+        "last": MIDNIGHT - timedelta(microseconds=1),
+        "first": MIDNIGHT,
+        "after": MIDNIGHT + timedelta(minutes=10),
+    }
+
+    def _today(self, now: datetime) -> set:
+        dates = self.DATES
+
+        class _Client(FakeProwlarrClient60):
+            def search(self, query, **kw):
+                return [{**_FC60_RESULTS[0], "guid": name, "title": name,
+                         "publish_date": date.isoformat()}
+                        for name, date in dates.items()]
+
+        svc, _, _ = _make_svc()
+        svc.save_global_config(enabled=True, base_url="https://p.example.com", api_key="key")
+        client = _make_app(svc, client_factory=_Client).test_client()
+        with _filter_clock(now):
+            r = client.post("/api/v2/prowlarr/search", **_auth(_USER_TOKEN),
+                            **_json({"query": "ubuntu", "period": "today", "limit": 100}))
+        self.assertEqual(r.status_code, 200)
+        data = r.get_json()
+        self.assertEqual(data["total_filtered"], len(data["results"]))
+        return {result["title"] for result in data["results"]}
+
+    def test_the_day_changes_at_midnight_utc(self):
+        before = self._today(self.MIDNIGHT - timedelta(microseconds=1))
+        self.assertEqual(before, {"eve", "last", "first", "after"})  # the cutoff has no upper bound
+        self.assertEqual(self._today(self.MIDNIGHT), {"first", "after"})
+        self.assertEqual(self._today(self.MIDNIGHT + timedelta(minutes=30)), {"first", "after"})
+
+
 class TestProwlarrSortAndPageCoherence(unittest.TestCase):
     """
     Verifies that the pipeline order is:
@@ -931,6 +991,9 @@ class TestProwlarrSortAndPageCoherence(unittest.TestCase):
       15  from 15d ago → month only
       30  from 40d ago → old (period=all only)
     """
+
+    def setUp(self):
+        _freeze_at_base(self)
 
     def _search(self, payload: dict) -> dict:
         svc, _, _ = _make_svc()
