@@ -89,7 +89,7 @@ export default function NewJob() {
                 <AlertCircle size={14} className="mt-0.5 shrink-0" />{state.configsError}
               </div>
             ) : state.providers.length === 0 ? (
-              <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              <div className="rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
                 {t('newJobNoProviderPre')} <Link to="/settings" className="underline">{t('settingsProviders')}</Link> {t('newJobNoProviderPost')}
               </div>
             ) : (

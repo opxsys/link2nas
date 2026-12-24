@@ -6,8 +6,9 @@ import { updateMe, requestEmailVerification } from '@/api/me'
 import { ApiError } from '@/api/client'
 import type { MeProfile } from '@/api/me'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {
@@ -97,11 +98,11 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
               {roleLabel}
             </span>
             {me.email_verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+              <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-soft px-2 py-0.5 text-xs text-success">
                 <CheckCircle2 size={10} aria-hidden="true" /> {t('verified')}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-soft px-2 py-0.5 text-xs text-warning">
                 <AlertCircle size={10} aria-hidden="true" /> {t('emailNotVerified')}
               </span>
             )}
@@ -121,7 +122,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           <input id="acc-email" type="email" value={email}
             onChange={(e) => setEmail(e.target.value)} className={INPUT} disabled={saving} />
           {emailChanged && !me.single_user_mode && (
-            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+            <p className="mt-1 text-xs text-warning">
               {t('emailChangedNote')}
             </p>
           )}
@@ -131,7 +132,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           <label htmlFor="acc-lang" className={LABEL}>{t('labelPreferredLang')}</label>
           <select id="acc-lang" value={lang}
             onChange={(e) => setLang(e.target.value)} disabled={saving}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50">
+            className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 pointer-coarse:min-h-11">
             {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
         </div>
@@ -158,8 +159,8 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
 
       {/* Email verification action */}
       {!me.email_verified && (
-        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-          <p className="text-xs text-amber-800 dark:text-amber-300">
+        <div className="mt-4 rounded-md border border-warning/30 bg-warning-soft p-3">
+          <p className="text-xs text-warning">
             {t('emailNotVerifiedNote')}
           </p>
           <div className="mt-2">
@@ -170,7 +171,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
               {t('sendVerificationEmail')}
             </Button>
             {!me.email_sending_available && (
-              <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-400">
+              <p className="mt-1.5 text-xs text-warning">
                 {t('smtpNotConfiguredAdmin')}
               </p>
             )}
@@ -180,8 +181,8 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
       {verifyMsg && (
         <div className={`mt-3 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${
           verifyMsg.ok
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
-            : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'
+            ? 'border-success/30 bg-success-soft text-success'
+            : 'border-destructive/30 bg-destructive-soft text-destructive'
         }`}>
           <span className="flex items-center gap-1.5">
             {verifyMsg.ok
@@ -204,7 +205,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           </Button>
         </div>
         {saved && (
-          <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
             <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {t('profileSaved')}</span>
             <button onClick={() => setSaved(false)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
               <X size={14} aria-hidden="true" />
@@ -212,7 +213,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
             <span>{error}</span>
             <button onClick={() => setError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
               <X size={14} aria-hidden="true" />

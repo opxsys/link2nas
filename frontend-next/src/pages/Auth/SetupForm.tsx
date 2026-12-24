@@ -6,8 +6,9 @@ import { createFirstAdmin, login } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import { useAuthI18n } from '@/i18n'
 import type { LoginUser } from '@/api/auth'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {
@@ -48,7 +49,7 @@ export default function SetupForm({ onSuccess }: Props) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2 className="mb-1 text-lg font-semibold text-foreground">{t('setupTitle')}</h2>
+      <h1 className="mb-1 text-lg font-semibold text-foreground">{t('setupTitle')}</h1>
       <p className="mb-6 text-sm text-muted-foreground">{t('setupSubtitle')}</p>
 
       <div className="mb-4">

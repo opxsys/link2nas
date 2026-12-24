@@ -13,8 +13,10 @@ import type { ProwlarrConfigSafe, ProwlarrMeState } from '@/api/prowlarr'
 import { useI18n } from '@/i18n'
 import { invalidateProwlarrSearchAvailable } from '@/lib/useProwlarrSearchAvailable'
 import ProwlarrQbittorrentGuide from '@/pages/Prowlarr/ProwlarrQbittorrentGuide'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const INPUT = cn(FIELD, 'disabled:cursor-not-allowed')
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -139,7 +141,7 @@ export default function ProwlarrSettings() {
 
   if (fetchError) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('prowlarrApiLoadFailed')}</p>
@@ -283,7 +285,7 @@ function EffectiveSourceBadge({ meState }: { meState: ProwlarrMeState | null }) 
 
   if (source === 'none' || !available) {
     return (
-      <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+      <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-3 text-xs text-warning">
         <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
         <span>{t('prowlarrApiSourceNone')}</span>
       </div>
@@ -292,7 +294,7 @@ function EffectiveSourceBadge({ meState }: { meState: ProwlarrMeState | null }) 
 
   if (source === 'global') {
     return (
-      <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400">
+      <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary-soft p-3 text-xs text-primary">
         <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
         <span>{t('prowlarrApiSourceGlobal')}</span>
       </div>
@@ -300,7 +302,7 @@ function EffectiveSourceBadge({ meState }: { meState: ProwlarrMeState | null }) 
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+    <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success-soft p-3 text-xs text-success">
       <CheckCircle2 size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>{t('prowlarrApiSourceUser')}</span>
     </div>

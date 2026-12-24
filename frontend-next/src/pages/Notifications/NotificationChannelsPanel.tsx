@@ -59,7 +59,7 @@ function ConfigCard({
           <span className="text-sm font-medium text-foreground">{cfg.name}</span>
           <span className="text-xs text-muted-foreground">({CHANNEL_LABEL[cfg.channel]})</span>
           {configured && cfg.is_enabled ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-1.5 py-0.5 text-xs text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-soft px-1.5 py-0.5 text-xs text-success">
               <CheckCircle2 size={10} aria-hidden="true" />
               {t('badgeActive')}
             </span>
@@ -75,7 +75,7 @@ function ConfigCard({
           <p className="mt-1 truncate font-mono text-xs text-muted-foreground">{target}</p>
         )}
         {emailWarning && (
-          <div className="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+          <div className="mt-2 flex items-start gap-1.5 text-xs text-warning">
             <AlertTriangle size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
             {t('adminSmtpNotTestable')}
           </div>

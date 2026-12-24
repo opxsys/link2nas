@@ -101,7 +101,7 @@ export default function AccessibilitySettings() {
           })}
         </div>
         {saveStatus === 'saved' && (
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-xs text-success">
             <span className="flex items-center gap-1.5"><CheckCircle2 size={12} aria-hidden="true" />{saveMessage}</span>
             <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
               <X size={12} aria-hidden="true" />
@@ -109,7 +109,7 @@ export default function AccessibilitySettings() {
           </div>
         )}
         {saveStatus === 'error' && (
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-xs text-destructive">
             <span className="flex items-center gap-1.5"><XCircle size={12} aria-hidden="true" />{saveMessage}</span>
             <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
               <X size={12} aria-hidden="true" />

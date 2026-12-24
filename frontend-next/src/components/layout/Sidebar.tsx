@@ -48,7 +48,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
     <TooltipProvider delayDuration={150}>
       <aside
         style={{ width: collapsed ? 56 : 240 }}
-        className="hidden md:flex flex-shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-in-out overflow-hidden"
+        className="on-sidebar hidden md:flex flex-shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-in-out overflow-hidden"
       >
         {/* Brand */}
         <div
@@ -60,15 +60,15 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           {!collapsed && (
             <button
               onClick={() => navigate(resolveHomePath(integrationSettings))}
-              className="flex-1 truncate text-left text-sm font-semibold tracking-wide text-sidebar-foreground transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-              aria-label={t('ariaGoHome')}
+              className="flex-1 truncate rounded text-left text-sm font-semibold tracking-wide text-sidebar-foreground transition-opacity hover:opacity-70 pointer-coarse:min-h-11"
+              aria-label={`${appName} — ${t('ariaGoHome')}`}
             >
               {appName}
             </button>
           )}
           <button
             onClick={onToggle}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-active hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             aria-label={collapsed ? t('ariaExpandSidebar') : t('ariaCollapseSidebar')}
           >
             {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
@@ -97,10 +97,10 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               <TooltipTrigger asChild>
                 <button
                   onClick={() => navigate('/settings')}
-                  className="flex w-full items-center justify-center p-3 transition-colors hover:bg-accent/50"
-                  aria-label={t('ariaAccountSettings')}
+                  className="flex w-full items-center justify-center p-3 transition-colors hover:bg-sidebar-active"
+                  aria-label={`${displayName} — ${t('ariaAccountSettings')}`}
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary select-none">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-sidebar-active text-xs font-semibold text-sidebar-foreground select-none">
                     {initials}
                   </div>
                 </button>
@@ -110,15 +110,15 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           ) : (
             <button
               onClick={() => navigate('/settings')}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50"
-              aria-label={t('ariaAccountSettings')}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-sidebar-active"
             >
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary select-none">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sidebar-active text-xs font-semibold text-sidebar-foreground select-none">
                 {initials}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-sidebar-foreground">{displayName}</p>
-                <p className="truncate text-xs text-muted-foreground">{roleLabel}</p>
+                <p className="truncate text-xs text-sidebar-muted">{roleLabel}</p>
+                <span className="sr-only">{t('ariaAccountSettings')}</span>
               </div>
             </button>
           )}

@@ -148,8 +148,8 @@ export default function AdminUsers() {
     >
       {banner && (
         <div className={`mb-4 flex flex-wrap items-start gap-3 rounded-md border px-3 py-2.5 text-sm ${banner.ok
-          ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400'
-          : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'}`}>
+          ? 'border-success/30 bg-success-soft text-success'
+          : 'border-destructive/30 bg-destructive-soft text-destructive'}`}>
           {banner.ok ? <CheckCircle2 size={15} className="mt-0.5 shrink-0" /> : <XCircle size={15} className="mt-0.5 shrink-0" />}
           <div className="min-w-0 flex-1">
             <p>{banner.message}</p>
@@ -182,7 +182,7 @@ export default function AdminUsers() {
         </div>
       )}
       {fetchError && (
-        <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-medium">{t('adminLoadUsersFailed')}</p>
@@ -217,7 +217,7 @@ export default function AdminUsers() {
       )}
 
       {!smtpAvailable && (
-        <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">
+        <p className="mt-3 text-xs text-warning">
           {t('adminSmtpEmailWarning')}
         </p>
       )}

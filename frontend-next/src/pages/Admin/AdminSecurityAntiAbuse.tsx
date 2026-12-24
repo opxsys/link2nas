@@ -33,11 +33,11 @@ function fmt(v: number | null | undefined): string {
 
 function StatusBadge({ status }: { status: AntiAbuseCounter['status'] }) {
   return status === 'ok' ? (
-    <span className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+    <span className="inline-flex items-center gap-1 text-xs text-success">
       <CheckCircle2 size={12} aria-hidden="true" /> OK
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+    <span className="inline-flex items-center gap-1 text-xs text-warning">
       <AlertCircle size={12} aria-hidden="true" /> Unavailable
     </span>
   )
@@ -123,7 +123,7 @@ export default function AdminSecurityAntiAbuse() {
         )}
 
         {fetchError && (
-          <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
             <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-medium">{t('adminLoadAntiAbuse')}</p>
@@ -140,7 +140,7 @@ export default function AdminSecurityAntiAbuse() {
                 Backend: {data.backend}
               </span>
               {data.redis_enabled && (
-                <span className="text-xs text-emerald-700 dark:text-emerald-400">Redis</span>
+                <span className="text-xs text-success">Redis</span>
               )}
               <Button size="sm" variant="outline" disabled={busy || loading} onClick={load}>
                 {loading
@@ -151,15 +151,17 @@ export default function AdminSecurityAntiAbuse() {
             </div>
 
             {data.note && (
-              <p className="text-xs text-amber-700 dark:text-amber-400">{data.note}</p>
+              <p className="text-xs text-warning">{data.note}</p>
             )}
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    {[t('adminAAKind'), t('adminAALimit'), t('adminAAWindow'), t('adminAAActiveIds'), t('adminAAEstHits'), t('colStatus'), ''].map((h) => (
-                      <th key={h} className="px-3 pb-2 pt-2 text-left text-xs font-medium text-muted-foreground">{h}</th>
+                    {[t('adminAAKind'), t('adminAALimit'), t('adminAAWindow'), t('adminAAActiveIds'), t('adminAAEstHits'), t('colStatus'), t('colActions')].map((h, i, all) => (
+                      <th key={h} className="px-3 pb-2 pt-2 text-left text-xs font-medium text-muted-foreground">
+                        {i === all.length - 1 ? <span className="sr-only">{h}</span> : h}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -201,7 +203,7 @@ export default function AdminSecurityAntiAbuse() {
                 </Button>
               </div>
               {actionStatus === 'ok' && (
-                <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+                <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
                   <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
                   <span className="flex-1">{actionMessage}</span>
                   <button type="button" onClick={() => { if (actionTimer.current) clearTimeout(actionTimer.current); setActionStatus('idle') }}
@@ -211,7 +213,7 @@ export default function AdminSecurityAntiAbuse() {
                 </div>
               )}
               {actionStatus === 'error' && (
-                <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+                <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
                   <XCircle size={15} className="shrink-0" aria-hidden="true" />
                   <span className="flex-1">{actionMessage}</span>
                   <button type="button" onClick={() => setActionStatus('idle')}

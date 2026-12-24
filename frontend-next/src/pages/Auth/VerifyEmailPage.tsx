@@ -35,6 +35,7 @@ export default function VerifyEmailPage() {
   return (
     <AuthShell appName={appName}>
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        <h1 className="sr-only">{t('verifyEmailTitle')}</h1>
 
         {status === 'loading' && (
           <div className="flex flex-col items-center gap-3 py-6">
@@ -45,7 +46,7 @@ export default function VerifyEmailPage() {
 
         {status === 'success' && (
           <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <CheckCircle2 size={24} className="text-green-600" aria-hidden="true" />
+            <CheckCircle2 size={24} className="text-success" aria-hidden="true" />
             <p className="text-sm text-foreground">{t('emailVerified')}</p>
             <Link
               to="/login"

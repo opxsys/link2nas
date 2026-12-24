@@ -6,10 +6,11 @@ import { createAnnouncement, updateAnnouncement } from '@/api/admin-announcement
 import { useSmtpStatus } from '@/lib/useSmtpStatus'
 import type { RealAnnouncement, AnnouncementPayload, AnnouncementType, AnnouncementSeverityLevel } from './admin.types'
 import { useI18n } from '@/i18n'
+import { AREA, FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const SELECT = INPUT
-const TEXTAREA = 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const TEXTAREA = AREA
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
 const CHECK_ROW = 'flex items-center gap-2.5'
@@ -181,7 +182,7 @@ export default function AdminAnnouncementForm({ ann, onSave, onCancel }: Props) 
             </label>
           </div>
           {!smtpLoading && !smtpAvailable && (
-            <p className="ml-6 text-xs text-amber-700 dark:text-amber-400">
+            <p className="ml-6 text-xs text-warning">
               {t('adminAnnSmtpWarning')}
             </p>
           )}
@@ -197,7 +198,7 @@ export default function AdminAnnouncementForm({ ann, onSave, onCancel }: Props) 
           </Button>
         </div>
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
             <XCircle size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{error}</span>
             <button

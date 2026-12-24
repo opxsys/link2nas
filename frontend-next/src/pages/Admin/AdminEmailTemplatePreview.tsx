@@ -34,7 +34,7 @@ export default function AdminEmailTemplatePreview({ preview, loading, error, onD
         )}
 
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
             <XCircle size={14} className="shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>

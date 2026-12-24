@@ -134,7 +134,7 @@ export default function Prowlarr() {
             <span className="text-sm">{t('loading')}</span>
           </div>
         ) : statusError ? (
-          <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
             <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{statusError}</span>
           </div>
@@ -159,7 +159,7 @@ export default function Prowlarr() {
                   onSave={handleSaveSearch}
                 />
                 {searchStatus === 'error' && searchError && (
-                  <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+                  <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
                     <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
                     {searchError}
                   </div>
@@ -210,8 +210,8 @@ function ConnectionBanner({ status }: { status: ProwlarrStatusResult }) {
   const { t } = useI18n()
   const isUser = status.source === 'user'
   const cls = isUser
-    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
-    : 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400'
+    ? 'border-success/30 bg-success-soft text-success'
+    : 'border-primary/30 bg-primary-soft text-primary'
   const Icon = isUser ? CheckCircle2 : Info
   const label = isUser ? t('prowlarrApiSourceUser') : t('prowlarrApiSourceGlobal')
   return (

@@ -43,7 +43,7 @@ export default function Maintenance() {
           </div>
         )}
         {error && (
-          <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
             <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-medium">{t('maintLoadFailed')}</p>

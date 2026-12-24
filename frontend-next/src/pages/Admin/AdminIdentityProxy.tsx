@@ -11,8 +11,9 @@ import {
 import { useI18n } from '@/i18n'
 import AdminIdentityProxyInfoBlock from './AdminIdentityProxyInfoBlock'
 import type { AdminIdentityProxyConfig } from './admin.types'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 function applyConfig(
@@ -184,7 +185,7 @@ export default function AdminIdentityProxy() {
         )}
 
         {saved && (
-          <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+          <div className="flex items-center gap-2 text-sm text-success">
             <CheckCircle2 size={14} aria-hidden="true" />
             {t('adminSettingsSaved')}
           </div>
@@ -193,8 +194,8 @@ export default function AdminIdentityProxy() {
         {testResult && (
           <div className={
             testResult.ok
-              ? 'flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
-              : 'flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'
+              ? 'flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success'
+              : 'flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive'
           }>
             {testResult.ok
               ? <CheckCircle2 size={14} aria-hidden="true" />

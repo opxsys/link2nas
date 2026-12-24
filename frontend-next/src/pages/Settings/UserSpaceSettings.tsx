@@ -55,7 +55,7 @@ export default function UserSpaceSettings() {
 
   if (error || !space) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         {error ?? t('spaceUnavailable')}
       </div>
@@ -89,7 +89,7 @@ export default function UserSpaceSettings() {
               <Button variant="outline" size="icon" className="h-8 w-8 shrink-0"
                 onClick={copyUrl} aria-label={t('ariaCopyPublicUrl')}>
                 {copied
-                  ? <Check size={13} className="text-green-600 dark:text-green-400" aria-hidden="true" />
+                  ? <Check size={13} className="text-success" aria-hidden="true" />
                   : <Copy size={13} aria-hidden="true" />}
               </Button>
               <Button variant="outline" size="icon" className="h-8 w-8 shrink-0"

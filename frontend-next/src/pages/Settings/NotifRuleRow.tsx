@@ -8,9 +8,9 @@ import { useI18n } from '@/i18n'
 
 const SEV_CLASS: Record<string, string> = {
   info:     'border-border bg-muted text-muted-foreground',
-  warning:  'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400',
-  error:    'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400',
-  critical: 'border-red-300 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-300',
+  warning:  'border-warning/30 bg-warning-soft text-warning',
+  error:    'border-destructive/30 bg-destructive-soft text-destructive',
+  critical: 'border-destructive/30 bg-destructive-soft text-destructive',
 }
 const BADGE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize'
 
@@ -46,11 +46,11 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
   }
 
   return (
-    <div className={`flex items-center gap-3 rounded-lg border border-border p-3 ${blocked ? 'opacity-60' : ''}`}>
+    <div className={`flex flex-wrap items-center gap-3 rounded-lg border border-border p-3 ${blocked ? 'opacity-60' : ''}`}>
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
         <Bell size={14} aria-hidden="true" />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-40">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{rule.name}</span>
           <span className={`${BADGE} ${SEV_CLASS[rule.severity_min] ?? SEV_CLASS.info}`}>
@@ -66,7 +66,7 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
           <p className="mt-0.5 text-xs text-muted-foreground">{t('allEvents')}</p>
         )}
         {toggleError && (
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
             <span>{toggleError}</span>
             <button onClick={() => setToggleError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
               <X size={11} aria-hidden="true" />
@@ -74,7 +74,7 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
           </div>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         <label className={`flex items-center gap-1.5 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
           <span className="text-xs text-muted-foreground">{rule.is_enabled ? t('toggleOn') : t('toggleOff')}</span>
           {toggling

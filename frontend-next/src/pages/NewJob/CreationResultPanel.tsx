@@ -38,9 +38,9 @@ export default function CreationResultPanel({ result, onDismiss }: CreationResul
         <div
           className={cn(
             'flex flex-wrap items-center gap-3 rounded-md px-4 py-3 text-sm',
-            allOk && 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300',
-            allFailed && 'bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300',
-            !allOk && !allFailed && 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300',
+            allOk && 'bg-success-soft text-success',
+            allFailed && 'bg-destructive-soft text-destructive',
+            !allOk && !allFailed && 'bg-warning-soft text-warning',
           )}
         >
           {allOk
@@ -88,15 +88,15 @@ export default function CreationResultPanel({ result, onDismiss }: CreationResul
                   </td>
                   <td className={TD}>
                     {item.status === 'failed' ? (
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-red-700 dark:text-red-400">
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-destructive">
                         <CircleX size={13} aria-hidden="true" /> {t('resultFailed')}
                       </span>
                     ) : item.status === 'reused' ? (
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-warning">
                         <CircleCheck size={13} aria-hidden="true" /> {t('resultReused')}
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-success">
                         <CircleCheck size={13} aria-hidden="true" /> {t('resultCreated')}
                       </span>
                     )}

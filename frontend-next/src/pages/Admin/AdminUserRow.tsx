@@ -6,8 +6,8 @@ import { useI18n } from '@/i18n'
 
 const BADGE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium'
 const ROLE_CLASS: Record<string, string> = {
-  super_admin: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-400',
-  user:        'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400',
+  super_admin: 'border-progress/30 bg-progress-soft text-progress',
+  user:        'border-primary/30 bg-primary-soft text-primary',
 }
 const ICON_BTN = 'h-7 w-7'
 
@@ -80,12 +80,12 @@ export default function AdminUserRow({ user, isActing, smtpAvailable, handlers }
       <td className="px-4 py-2.5">
         <div className="flex flex-wrap gap-1">
           <span className={`${BADGE} ${user.is_active
-            ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400'
-            : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'}`}>
+            ? 'border-success/30 bg-success-soft text-success'
+            : 'border-destructive/30 bg-destructive-soft text-destructive'}`}>
             {user.is_active ? t('badgeActive') : t('badgeDisabled')}
           </span>
           {expired && (
-            <span className={`${BADGE} border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-400`}>
+            <span className={`${BADGE} border-warning/30 bg-warning-soft text-warning`}>
               {t('badgeExpired')}
             </span>
           )}
@@ -93,7 +93,7 @@ export default function AdminUserRow({ user, isActing, smtpAvailable, handlers }
       </td>
       <td className="px-4 py-2.5 text-center text-xs">
         {user.email_verified
-          ? <span className="text-emerald-600 dark:text-emerald-400">✓</span>
+          ? <span className="text-success">✓</span>
           : <span className="text-muted-foreground">—</span>}
       </td>
       <td className="px-4 py-2.5 text-xs text-muted-foreground">{fmtDate(user.created_at)}</td>
@@ -149,7 +149,7 @@ export default function AdminUserRow({ user, isActing, smtpAvailable, handlers }
                 disabled={dis || !smtpAvailable}
                 onClick={handlers.onSendResetEmail}
               >
-                <Mail size={13} className="text-amber-600 dark:text-amber-400" />
+                <Mail size={13} className="text-warning" />
               </TipBtn>
 
               <TipBtn tip={t('adminDeleteUserTip')} className="text-destructive hover:text-destructive"

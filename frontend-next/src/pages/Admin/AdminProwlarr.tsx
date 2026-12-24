@@ -11,8 +11,10 @@ import {
 } from '@/api/prowlarr'
 import type { ProwlarrConfigSafe } from '@/api/prowlarr'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const INPUT = cn(FIELD, 'disabled:cursor-not-allowed')
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -136,7 +138,7 @@ export default function AdminProwlarr() {
 
   if (fetchError) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('adminLoadProwlarrFailed')}</p>
@@ -235,7 +237,7 @@ export default function AdminProwlarr() {
             <p className="text-xs text-muted-foreground">{t('prowlarrSaveBeforeTest')}</p>
           )}
           {!dirty && !testable && fields.enabled && (
-            <p className="text-xs text-amber-700 dark:text-amber-400">{t('adminProwlarrNotTestable')}</p>
+            <p className="text-xs text-warning">{t('adminProwlarrNotTestable')}</p>
           )}
         </div>
 

@@ -34,28 +34,28 @@ function DashboardMetrics({ controlCenter, dayCounts, loading }: Props) {
         value={fmt(activeJobs)}
         icon={Activity}
         description={t('dashRunningNow')}
-        iconClassName="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+        iconClassName="bg-primary-soft text-primary"
       />
       <MetricCard
         label={t('dashWaiting')}
         value={fmt(waitingJobs)}
         icon={Clock}
         description={t('dashQueued')}
-        iconClassName="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+        iconClassName="bg-warning-soft text-warning"
       />
       <MetricCard
         label={t('dashCompletedToday')}
         value={fmt(completedToday)}
         icon={CircleCheck}
         description={t('dashSinceMidnight')}
-        iconClassName="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+        iconClassName="bg-success-soft text-success"
       />
       <MetricCard
         label={t('dashFailedToday')}
         value={fmt(failedToday)}
         icon={CircleX}
         description={t('dashSinceMidnight')}
-        iconClassName="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+        iconClassName="bg-destructive-soft text-destructive"
       />
     </div>
   )

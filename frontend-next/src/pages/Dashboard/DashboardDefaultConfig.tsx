@@ -29,42 +29,42 @@ export default function DashboardDefaultConfig({ providers, destinations, loadin
   return (
     <SectionCard title={t('dashDefaultConfig')}>
       <dl className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-            <Cloud size={15} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{t('dashDefaultProvider')}</dt>
-            <dd className="truncate text-sm font-medium text-foreground">
-              {loading ? (
-                <span className="italic text-muted-foreground">{t('loading')}</span>
-              ) : providerName ? (
-                providerName
-              ) : (
-                <span className="italic text-muted-foreground">{t('notConfigured')}</span>
-              )}
-            </dd>
-          </div>
+        <div className="relative min-w-0 pl-11">
+          <dt className="text-xs text-muted-foreground">
+            <span className="absolute left-0 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              <Cloud size={15} aria-hidden="true" />
+            </span>
+            {t('dashDefaultProvider')}
+          </dt>
+          <dd className="truncate text-sm font-medium text-foreground">
+            {loading ? (
+              <span className="italic text-muted-foreground">{t('loading')}</span>
+            ) : providerName ? (
+              providerName
+            ) : (
+              <span className="italic text-muted-foreground">{t('notConfigured')}</span>
+            )}
+          </dd>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-            {linksOnly ? <Link size={15} aria-hidden="true" /> : <FolderOutput size={15} aria-hidden="true" />}
-          </div>
-          <div className="min-w-0">
-            <dt className="text-xs text-muted-foreground">{t('dashDefaultDestination')}</dt>
-            <dd className="truncate text-sm font-medium text-foreground">
-              {loading ? (
-                <span className="italic text-muted-foreground">{t('loading')}</span>
-              ) : linksOnly ? (
-                <span className="text-sky-700 dark:text-sky-400">{t('linksOnlyNoDestination')}</span>
-              ) : destinationName ? (
-                destinationName
-              ) : (
-                <span className="italic text-muted-foreground">{t('notConfigured')}</span>
-              )}
-            </dd>
-          </div>
+        <div className="relative min-w-0 pl-11">
+          <dt className="text-xs text-muted-foreground">
+            <span className="absolute left-0 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              {linksOnly ? <Link size={15} aria-hidden="true" /> : <FolderOutput size={15} aria-hidden="true" />}
+            </span>
+            {t('dashDefaultDestination')}
+          </dt>
+          <dd className="truncate text-sm font-medium text-foreground">
+            {loading ? (
+              <span className="italic text-muted-foreground">{t('loading')}</span>
+            ) : linksOnly ? (
+              <span className="text-primary">{t('linksOnlyNoDestination')}</span>
+            ) : destinationName ? (
+              destinationName
+            ) : (
+              <span className="italic text-muted-foreground">{t('notConfigured')}</span>
+            )}
+          </dd>
         </div>
       </dl>
     </SectionCard>

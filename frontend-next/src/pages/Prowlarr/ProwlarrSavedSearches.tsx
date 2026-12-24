@@ -70,7 +70,7 @@ export default function ProwlarrSavedSearches({ saved, onLoad, onDelete, onSave 
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t('prowlarrSaveSearchName')}
-            className="h-6 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+            className="h-6 rounded-md border border-input bg-card px-2 text-xs focus:outline-none focus:ring-1 focus:ring-ring pointer-coarse:min-h-11"
           />
           <button
             type="submit"

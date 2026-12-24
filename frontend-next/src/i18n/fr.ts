@@ -96,6 +96,7 @@ export const fr: Translations = {
   activatingAccount:    'Activation en cours…',
   inviteAccepted:       'Compte activé. Vous pouvez maintenant vous connecter.',
   invalidInviteLink:    "Ce lien d'invitation est invalide, expiré ou déjà utilisé.",
+  verifyEmailTitle: "Vérification de l'adresse email",
   verifyingEmail:       "Vérification de l'adresse email…",
   emailVerified:        'Email vérifié. Vous pouvez maintenant vous connecter.',
   invalidVerifyLink:    'Ce lien de vérification est invalide, expiré ou déjà utilisé.',
@@ -346,6 +347,7 @@ export const fr: Translations = {
   tabFiles:       'Fichiers',
   tabLinks:       'Liens',
   tabTechnical:   'Technique',
+  ariaJobSections: 'Sections du job',
 
   // JobDetailsSheet — content
   fileSelectionPre:     'Sélection de fichiers requise. Cliquez sur',

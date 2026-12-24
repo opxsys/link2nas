@@ -19,9 +19,9 @@ function formatBytes(bytes: number): string {
 }
 
 function barColor(freePercent: number): string {
-  if (freePercent >= 30) return 'bg-emerald-500'
-  if (freePercent >= 10) return 'bg-amber-500'
-  return 'bg-red-500'
+  if (freePercent >= 30) return 'bg-success'
+  if (freePercent >= 10) return 'bg-warning'
+  return 'bg-destructive'
 }
 
 export default function DashboardStorage({ disk, loading }: Props) {
@@ -65,7 +65,7 @@ export default function DashboardStorage({ disk, loading }: Props) {
           </div>
 
           {!disk.ok && disk.message && (
-            <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">{disk.message}</p>
+            <p className="mt-2 text-xs text-warning">{disk.message}</p>
           )}
         </div>
       )}

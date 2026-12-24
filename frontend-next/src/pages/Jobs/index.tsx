@@ -48,7 +48,7 @@ export default function Jobs() {
       <PageHeader title={t('navJobs')} description={t('jobsDesc')} />
 
       {notice === 'no-active-provider' && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
           <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
             {t('jobsNoActiveProvider')}{' '}
@@ -69,7 +69,7 @@ export default function Jobs() {
       )}
 
       {state.error && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           {state.error}
         </div>

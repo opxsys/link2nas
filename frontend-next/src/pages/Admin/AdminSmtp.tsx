@@ -125,7 +125,7 @@ export default function AdminSmtp() {
 
   if (fetchError) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('adminLoadSmtpFailed')}</p>
@@ -164,14 +164,14 @@ export default function AdminSmtp() {
             </Button>
           </div>
           {!smtpTestable && (
-            <p className="text-xs text-amber-700 dark:text-amber-400">
+            <p className="text-xs text-warning">
               {t('adminSmtpNotTestable')}
             </p>
           )}
         </div>
 
         {saveStatus === 'saved' && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
             <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{saveMessage}</span>
             <button type="button" onClick={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }}
@@ -181,7 +181,7 @@ export default function AdminSmtp() {
           </div>
         )}
         {saveStatus === 'error' && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
             <XCircle size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{saveMessage}</span>
             <button type="button" onClick={() => setSaveStatus('idle')}
@@ -191,7 +191,7 @@ export default function AdminSmtp() {
           </div>
         )}
         {testStatus === 'sent' && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
             <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{testMessage}</span>
             <button type="button" onClick={() => setTestStatus('idle')}
@@ -201,7 +201,7 @@ export default function AdminSmtp() {
           </div>
         )}
         {testStatus === 'failed' && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
             <XCircle size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{testMessage}</span>
             <button type="button" onClick={() => setTestStatus('idle')}

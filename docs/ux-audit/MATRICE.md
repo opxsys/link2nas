@@ -8,21 +8,21 @@ Statuts : à faire → corrigé → vérifié (test) → validé (vous). Aucun c
 | F2 | P1 | Premier démarrage sans guide | 4.4 | Étapes restantes avec lien ; disparaissent une fois faites | navigateur, instance neuve | à faire |
 | F3 | P1 | Échec de soumission sans cause | 4.4 | Cause lisible et action proposée | unitaire + navigateur | à faire |
 | F4 | P1 | Erreurs en anglais ou brutes | 4.4, 4.6 | Message traduit ; brut replié sous « Détail technique » | unitaire sur chaque message connu | à faire |
-| F5 | P1 | Fenêtres sans gestion du clavier | 4.1 | Focus entre, reste, revient ; Échap ferme, pour toutes les fenêtres | navigateur clavier | à faire |
+| F5 | P1 | Fenêtres sans gestion du clavier | 4.1 | Focus entre, reste, revient ; Échap ferme, pour toutes les fenêtres | navigateur clavier | **vérifié (4.1)** : 14/14 fenêtres sur Chromium, Firefox et WebKit (`tools/keyboard.mjs`), 0/14 en beta.10 ; `modal.test.tsx` |
 | F6 | P1 | Jobs illisibles sur mobile | 4.3 | Nom et statut entiers ; filtres repliés ; 8 lignes à 390×844 | navigateur | à faire |
-| F7 | P1 | Contraste insuffisant | 4.1 | Aucune violation axe sur 5 thèmes | axe | à faire |
+| F7 | P1 | Contraste insuffisant | 4.1 | Aucune violation axe sur 5 thèmes | axe | **vérifié (4.1)** : 0 violation axe, 5 thèmes ; `themeContrast.test.ts`. À rejouer à chaque sous-lot |
 | F8 | P2 | Noms coupés à 220 px | 4.3 | Colonne élastique ; nom complet au détail | navigateur, noms longs | à faire |
 | F9 | P2 | Colonnes perdues panneau ouvert | 4.3 | Aucun défilement horizontal ; priorité respectée | navigateur | à faire |
 | F10 | P2 | Section de Paramètres absente de l'adresse | 4.5 | Une adresse par section, conservée au rechargement ; anciennes adresses valides | unitaire de routage | à faire |
 | F11 | P2 | Adresse inconnue : page vide | 4.2 | Page « introuvable » avec retour | unitaire de routage | à faire |
 | F12 | P2 | Administration à plat | 4.6 | 4 familles, libellés sans doublon | navigateur | à faire |
 | F13 | P2 | 7 icônes sans texte par utilisateur | 4.6 | Action principale et menu libellé ; aucune action perdue | unitaire + permissions | à faire |
-| F14 | P2 | Cibles tactiles petites | 4.1 à 4.6 | 44 px jusqu'à 1024 px | mesure automatique | à faire |
+| F14 | P2 | Cibles tactiles petites | 4.1 à 4.6 | 44 px jusqu'à 1024 px | mesure automatique | en cours : boutons, champs et menu à 44 px au tactile ; cibles trop petites sur téléphone 783 → 534 |
 | F15 | P2 | Bandeau d'annonce envahissant | 4.2 | Compact, texte complet à la demande, marquage lu inchangé | navigateur | à faire |
 | F16 | P2 | Anglais dans l'interface française | 4.4 à 4.6 | Aucune chaîne en dur ; clés FR et EN identiques | test des clés + relecture | à faire |
 | F17 | P2 | Codes au lieu des noms de profils | 4.4 | Noms de profils partout | unitaire | à faire |
 | F18 | P2 | Compteurs rognés sur tablette | 4.4 | Lisibles à 768 et 820 px | navigateur | à faire |
-| F19 | P2 | Accessibilité de structure | 4.3 à 4.6 | Aucune violation axe sur chaque page | axe | à faire |
+| F19 | P2 | Accessibilité de structure | 4.3 à 4.6 | Aucune violation axe sur chaque page | axe | en cours : plus de violation axe depuis 4.1 ; à revérifier sur chaque page refaite |
 | F20 | P2 | Débordement Notifications et Utilisateurs | 4.6 | Aucun débordement dès 320 px | mesure automatique | à faire |
 | F21 | P3 | Titre répété | 4.2 | Un seul titre visible, titre d'onglet conservé | unitaire | à faire |
 | F22 | P3 | Compteurs non cliquables | 4.4 | Lien vers la liste filtrée par statut. Limite : l'API ne filtre pas « aujourd'hui » | navigateur | à faire |

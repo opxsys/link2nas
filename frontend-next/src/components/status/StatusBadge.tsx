@@ -22,104 +22,111 @@ interface StatusConfig {
   className: string
 }
 
-const NEUTRAL_CLASS =
-  'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+// One tone per meaning; the icon and the words always go with the colour.
+const TONES = {
+  neutral: 'bg-muted text-muted-foreground',
+  attention: 'bg-warning-soft text-warning',
+  running: 'bg-progress-soft text-progress',
+  done: 'bg-success-soft text-success',
+  failed: 'bg-destructive-soft text-destructive',
+  info: 'bg-primary-soft text-primary',
+}
 
 const STATUS_CONFIG: Partial<Record<JobStatus | string, StatusConfig>> = {
   created: {
     labelKey: 'statusFilterCreated',
     icon: Timer,
-    className: NEUTRAL_CLASS,
+    className: TONES.neutral,
   },
   waiting: {
     labelKey: 'statusFilterWaiting',
     icon: Clock,
-    className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    className: TONES.attention,
   },
   queued: {
     labelKey: 'statusFilterQueued',
     icon: Clock,
-    className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    className: TONES.attention,
   },
   starting: {
     labelKey: 'statusFilterStarting',
     icon: Play,
-    className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    className: TONES.running,
   },
   running: {
     labelKey: 'statusFilterRunning',
     icon: Play,
-    className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    className: TONES.running,
   },
   downloading: {
     labelKey: 'statusFilterDownloading',
     icon: CloudDownload,
-    className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    className: TONES.running,
   },
   downloaded: {
     labelKey: 'statusFilterDownloaded',
     icon: CloudDownload,
-    className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    className: TONES.running,
   },
   waiting_files_selection: {
     labelKey: 'statusFilterWaitingFiles',
     icon: Clock,
-    className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    className: TONES.attention,
   },
   partially_ready: {
     labelKey: 'statusFilterPartiallyReady',
     icon: CircleCheck,
-    className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+    className: TONES.done,
   },
   ready: {
     labelKey: 'statusFilterReady',
     icon: CircleCheck,
-    className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+    className: TONES.done,
   },
   completed: {
     labelKey: 'statusFilterCompleted',
     icon: CircleCheck,
-    className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+    className: TONES.done,
   },
   failed: {
     labelKey: 'statusFilterFailed',
     icon: CircleX,
-    className: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+    className: TONES.failed,
   },
   provider_error: {
     labelKey: 'statusFilterProviderError',
     icon: CircleX,
-    className: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+    className: TONES.failed,
   },
   destination_error: {
     labelKey: 'statusFilterDestinationError',
     icon: CircleX,
-    className: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+    className: TONES.failed,
   },
   cancelled: {
     labelKey: 'statusFilterCancelled',
     icon: CircleMinus,
-    className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+    className: TONES.neutral,
   },
   cancel_requested: {
     labelKey: 'statusFilterCancelRequested',
     icon: CircleMinus,
-    className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
+    className: TONES.neutral,
   },
   sending: {
     labelKey: 'statusFilterSending',
     icon: Send,
-    className: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300',
+    className: TONES.running,
   },
   sent: {
     labelKey: 'statusFilterSent',
     icon: Send,
-    className: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300',
+    className: TONES.done,
   },
   links_only: {
     labelKey: 'statusFilterLinksOnly',
     icon: Link,
-    className: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300',
+    className: TONES.info,
   },
 }
 
@@ -147,19 +154,19 @@ export default function StatusBadge({ status, className }: StatusBadgeProps) {
       ? toReadableLabel(normalizedStatus)
       : t('statusUnknown')
   const Icon = knownConfig?.icon ?? CircleHelp
-  const badgeClass = knownConfig?.className ?? NEUTRAL_CLASS
+  const badgeClass = knownConfig?.className ?? TONES.neutral
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium',
         badgeClass,
         className,
       )}
-      aria-label={`${t('labelStatus')}: ${label}`}
       title={normalizedStatus || 'unknown'}
     >
       <Icon size={12} aria-hidden="true" />
+      <span className="sr-only">{t('labelStatus')}: </span>
       {label}
     </span>
   )

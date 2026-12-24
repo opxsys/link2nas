@@ -31,7 +31,7 @@ function CopyLinkButton({ url, label }: { url: string; label: string }) {
       aria-label={`${t('copy')} ${label}`}
       title={t('copy')}
     >
-      {copied ? <CheckCircle2 size={13} className="text-green-600" /> : <Copy size={13} />}
+      {copied ? <CheckCircle2 size={13} className="text-success" /> : <Copy size={13} />}
     </button>
   )
 }

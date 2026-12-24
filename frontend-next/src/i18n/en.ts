@@ -94,6 +94,7 @@ export const en = {
   activatingAccount:    'Activating…',
   inviteAccepted:       'Account activated. You can now sign in.',
   invalidInviteLink:    'This invitation link is invalid, expired, or already used.',
+  verifyEmailTitle: 'Email address verification',
   verifyingEmail:       'Verifying email…',
   emailVerified:        'Email verified. You can now sign in.',
   invalidVerifyLink:    'This verification link is invalid, expired, or already used.',
@@ -344,6 +345,7 @@ export const en = {
   tabFiles:       'Files',
   tabLinks:       'Links',
   tabTechnical:   'Technical',
+  ariaJobSections: 'Job sections',
 
   // JobDetailsSheet — content
   fileSelectionPre:     'File selection required. Click',

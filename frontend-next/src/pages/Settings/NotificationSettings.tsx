@@ -109,7 +109,7 @@ export default function NotificationSettings() {
   return (
     <div className="flex flex-col gap-6">
       {successMessage && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
           <span className="flex items-center gap-2">
             <CheckCircle2 size={14} aria-hidden="true" />
             {successMessage}
@@ -136,12 +136,12 @@ export default function NotificationSettings() {
           </div>
         )}
         {!loading && error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
             {error}
           </div>
         )}
         {!loading && !error && smtpDisabled && hasEmailConfig && (
-          <div className="mb-3 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+          <div className="mb-3 flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm text-warning">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
             {t('smtpDisabledChannelWarning')}
           </div>

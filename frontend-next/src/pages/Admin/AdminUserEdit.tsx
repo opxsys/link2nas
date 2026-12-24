@@ -6,8 +6,9 @@ import DateTimeField from '@/components/common/DateTimeField'
 import { updateUser, resetUserPassword } from '@/api/admin-users'
 import type { RealUser, EditUserPayload } from './admin.types'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const SELECT = INPUT
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
@@ -156,7 +157,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
             </Button>
           </div>
           {saveError && (
-            <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
               <XCircle size={15} className="shrink-0" aria-hidden="true" />
               <span className="flex-1">{saveError}</span>
               <button
@@ -188,8 +189,8 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
           {resetMsg && (
             <div className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm ${
               resetMsg.ok
-                ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400'
-                : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'
+                ? 'border-success/30 bg-success-soft text-success'
+                : 'border-destructive/30 bg-destructive-soft text-destructive'
             }`}>
               {resetMsg.ok
                 ? <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />

@@ -2,10 +2,12 @@ import SectionCard from '@/components/common/SectionCard'
 import type { DispatcherSettings, OrchestratorSettings, LocalWorkerSettings } from './admin.types'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
 const LABEL = 'text-sm text-foreground'
 const HINT = 'ml-1.5 text-xs text-muted-foreground'
-const NUM = 'h-9 w-28 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const NUM = cn(FIELD, 'w-28')
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
 const ROW = 'flex items-center justify-between gap-4'
 const CHECK_ROW = 'flex items-center gap-2.5'
@@ -68,7 +70,7 @@ export default function AdminRuntimeFields({
                 <p>{t('adminRtLastRun')} {new Date(dispatcherRuntime.last_run_at).toLocaleString()}</p>
               )}
               {dispatcherRuntime.last_error && (
-                <p className="mt-0.5 text-amber-700 dark:text-amber-400">
+                <p className="mt-0.5 text-warning">
                   {t('adminRtLastError')} {dispatcherRuntime.last_error}
                 </p>
               )}

@@ -17,7 +17,7 @@ const TD = 'px-4 py-3 text-sm'
 function ApiKeyStatusBadge({ active }: { active: boolean }) {
   const { t } = useI18n()
   return active
-    ? <span className="inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 border border-green-200 dark:bg-green-950 dark:text-green-400 dark:border-green-800">{t('badgeActive')}</span>
+    ? <span className="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success border border-success/30">{t('badgeActive')}</span>
     : <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground border border-border">{t('badgeRevoked')}</span>
 }
 
@@ -109,7 +109,7 @@ export default function ApiKeysSettings() {
         )}
 
         {actionSuccess && (
-          <div className="flex items-center justify-between gap-2 border-b border-border bg-emerald-50 px-4 py-3 text-xs text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-success-soft px-4 py-3 text-xs text-success">
             <span className="flex items-center gap-2">
               <CheckCircle2 size={13} aria-hidden="true" />
               {actionSuccess}
@@ -121,7 +121,7 @@ export default function ApiKeysSettings() {
         )}
 
         {actionError && (
-          <div className="flex items-center justify-between gap-2 border-b border-border bg-red-50 px-4 py-3 text-xs text-red-700 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-destructive-soft px-4 py-3 text-xs text-destructive">
             <span className="flex items-center gap-2">
               <AlertCircle size={13} aria-hidden="true" />
               {actionError}
@@ -141,7 +141,7 @@ export default function ApiKeysSettings() {
 
         {fetchError && !loading && (
           <div className="flex items-center justify-between px-4 py-6">
-            <span className="flex items-center gap-2 text-sm text-red-700 dark:text-red-400">
+            <span className="flex items-center gap-2 text-sm text-destructive">
               <AlertCircle size={14} aria-hidden="true" /> {fetchError}
             </span>
             <Button variant="outline" size="sm" onClick={fetchKeys}>
@@ -219,7 +219,7 @@ export default function ApiKeysSettings() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
+                            className="text-muted-foreground hover:text-warning"
                             aria-label={`${t('btnRevoke')} ${key.name}`}
                             onClick={() => setConfirm({ keyId: key.id, keyName: key.name, action: 'revoke' })}
                           >

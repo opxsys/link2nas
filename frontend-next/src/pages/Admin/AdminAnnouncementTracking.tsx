@@ -33,11 +33,11 @@ function ReadRow({ r, showEmail }: { r: AnnouncementTrackingRead; showEmail: boo
           <td className="px-3 py-2 text-xs text-muted-foreground">
             {r.email_status
               ? <span className={r.email_status === 'sent'
-                  ? 'text-emerald-700 dark:text-emerald-400'
-                  : 'text-amber-700 dark:text-amber-400'}>{r.email_status}</span>
+                  ? 'text-success'
+                  : 'text-warning'}>{r.email_status}</span>
               : '—'}
             {r.email_error && (
-              <span className="ml-1 text-red-600 dark:text-red-400" title={r.email_error}>(!)</span>
+              <span className="ml-1 text-destructive" title={r.email_error}>(!)</span>
             )}
           </td>
         </>
@@ -105,7 +105,7 @@ export default function AdminAnnouncementTracking({ id, onBack }: Props) {
       )}
 
       {error && (
-        <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-medium">{t('adminTrackLoadFailed')}</p>

@@ -25,23 +25,23 @@ interface SevStyle {
 
 const SEV: Record<string, SevStyle> = {
   critical: {
-    wrapper:  'bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800',
-    text:     'text-red-900 dark:text-red-100',
-    muted:    'text-red-700 dark:text-red-300',
+    wrapper:  'bg-destructive-soft border-destructive/30',
+    text:     'text-destructive',
+    muted:    'text-destructive',
     labelKey: 'sevCritical',
     Icon:     AlertCircle,
   },
   warning: {
-    wrapper:  'bg-amber-50 border-amber-200 dark:bg-amber-950 dark:border-amber-800',
-    text:     'text-amber-900 dark:text-amber-100',
-    muted:    'text-amber-700 dark:text-amber-300',
+    wrapper:  'bg-warning-soft border-warning/30',
+    text:     'text-warning',
+    muted:    'text-warning',
     labelKey: 'sevWarning',
     Icon:     AlertTriangle,
   },
   info: {
-    wrapper:  'bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800',
-    text:     'text-blue-900 dark:text-blue-100',
-    muted:    'text-blue-700 dark:text-blue-300',
+    wrapper:  'bg-primary-soft border-primary/30',
+    text:     'text-primary',
+    muted:    'text-primary',
     labelKey: 'sevInfo',
     Icon:     Info,
   },

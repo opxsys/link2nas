@@ -31,7 +31,7 @@ function CopyBtn({ text, label, small }: { text: string; label: string; small?: 
   function copy() { navigator.clipboard.writeText(text).catch(() => undefined); setDone(true); setTimeout(() => setDone(false), 2000) }
   return (
     <button onClick={copy} className={cn('shrink-0 rounded text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', small && 'p-0.5')} aria-label={label} title={t('copy')}>
-      {done ? <CheckCircle2 size={small ? 12 : 14} className="text-green-600" /> : <Copy size={small ? 12 : 14} />}
+      {done ? <CheckCircle2 size={small ? 12 : 14} className="text-success" /> : <Copy size={small ? 12 : 14} />}
     </button>
   )
 }
@@ -48,7 +48,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 function ProgressBar({ percent, colorClass }: { percent: number; colorClass?: string }) {
   const pct = Math.max(0, Math.min(100, percent))
-  const cls = colorClass ?? (pct >= 100 ? 'bg-emerald-500' : pct === 0 ? 'bg-muted-foreground/30' : 'bg-primary')
+  const cls = colorClass ?? (pct >= 100 ? 'bg-success' : pct === 0 ? 'bg-muted-foreground/30' : 'bg-primary')
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
       <div className={cn('h-full rounded-full transition-all', cls)} style={{ width: `${pct}%` }}
@@ -64,7 +64,7 @@ function InlineSelector<T extends { id: string }>({ items, onSelect, onCancel, t
   return (
     <div data-user-input className="rounded-md border border-border bg-muted/30 p-3 text-xs">
       <p className="mb-2 font-medium text-foreground">{title}</p>
-      <select value={chosen} onChange={e => setChosen(e.target.value)} className="mb-2 h-8 w-full rounded border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+      <select value={chosen} onChange={e => setChosen(e.target.value)} className="mb-2 h-8 w-full rounded border border-input bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring pointer-coarse:min-h-11">
         {items.map(item => <option key={item.id} value={item.id}>{labelFn(item)}</option>)}
       </select>
       <div className="flex gap-2">
@@ -234,7 +234,7 @@ function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, o
 
       {/* Action error */}
       {actionError && (
-        <div className="flex items-start gap-2 border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="flex items-start gap-2 border-b border-destructive/30 bg-destructive-soft px-4 py-2 text-xs text-destructive">
           <AlertCircle size={13} className="mt-0.5 shrink-0" />
           <span className="flex-1"><span className="font-medium">{t('actionFailed')}</span> {actionError}</span>
           {onDismissError && (
@@ -272,13 +272,13 @@ function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, o
       )}
 
       {/* Tabs */}
-      <nav className="flex shrink-0 overflow-x-auto border-b border-border">
+      <div role="tablist" aria-label={t('ariaJobSections')} className="flex shrink-0 overflow-x-auto border-b border-border">
         {TABS.map(({ id, label }) => (
-          <button key={id} onClick={() => setTab(id)}
+          <button key={id} role="tab" onClick={() => setTab(id)}
             className={cn('shrink-0 px-3.5 py-2.5 text-xs transition-colors', tab === id ? 'border-b-2 border-primary font-medium text-primary' : 'text-muted-foreground hover:text-foreground')}
             aria-selected={tab === id}>{label}</button>
         ))}
-      </nav>
+      </div>
 
       {/* Tab content */}
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -288,7 +288,7 @@ function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, o
           <div className="space-y-3 p-4 text-xs">
             {/* Hint: file selection required */}
             {job.status === 'waiting_files_selection' && (
-              <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+              <div className="rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-warning">
                 <p>
                   {t('fileSelectionPre')} <span className="font-medium">{t('selectAllFiles')}</span> {t('fileSelectionMid')} <span className="font-medium">{t('tabFiles')}</span> {t('fileSelectionPost')}
                 </p>
@@ -317,7 +317,7 @@ function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, o
 
             {/* Last job error — shown before timestamps so it is not buried */}
             {job.error_message && (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+              <div className="rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-destructive">
                 <p className="mb-1 font-medium">{t('labelLastJobError')}</p>
                 <p className="font-mono text-[11px]">{job.error_message}</p>
               </div>
@@ -361,7 +361,7 @@ function JobDetailsSheet({ job, actionPending, actionError, onClose, onAction, o
                 </div>
                 <ProgressBar
                   percent={job.destination_progress}
-                  colorClass={job.destination_status === 'sent' ? 'bg-emerald-500' : job.destination_status === 'failed' ? 'bg-red-500' : 'bg-primary'}
+                  colorClass={job.destination_status === 'sent' ? 'bg-success' : job.destination_status === 'failed' ? 'bg-destructive' : 'bg-primary'}
                 />
               </div>
             )}

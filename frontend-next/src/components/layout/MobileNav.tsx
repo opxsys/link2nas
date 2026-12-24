@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -28,6 +28,7 @@ export default function MobileNav({ open, onClose }: Props) {
   const isSuperAdmin = me?.role === 'super_admin'
   const singleUserMode = me?.single_user_mode === true
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   const announcementsEnabled = me?.announcements_enabled !== false
 
@@ -39,20 +40,18 @@ export default function MobileNav({ open, onClose }: Props) {
     return true
   })
 
-  // Move focus into the drawer when it opens (dialog accessibility pattern)
-  useEffect(() => {
-    if (open) closeButtonRef.current?.focus()
-  }, [open])
-
-  // Close on ESC
-  useEffect(() => {
+  // Native modal window: the focus goes in, stays in and returns to the menu button.
+  useLayoutEffect(() => {
     if (!open) return
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
+    const opener = document.activeElement as HTMLElement | null
+    const node = dialogRef.current
+    node?.showModal()
+    closeButtonRef.current?.focus()
+    return () => {
+      node?.close()
+      if (opener?.isConnected) opener.focus()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open])
 
   // Close when route changes (programmatic navigation)
   useEffect(() => {
@@ -69,29 +68,30 @@ export default function MobileNav({ open, onClose }: Props) {
   if (!open) return null
 
   return (
-    <div id="mobile-nav" className="fixed inset-0 z-50 md:hidden" aria-modal="true" role="dialog" aria-label={t('ariaMobileNav')}>
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Panel */}
-      <aside className="absolute inset-y-0 left-0 flex w-64 flex-col overflow-x-hidden border-r border-sidebar-border bg-sidebar">
+    <dialog
+      ref={dialogRef}
+      id="mobile-nav"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('ariaMobileNav')}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}
+      className="on-sidebar m-0 h-dvh max-h-none w-64 max-w-[85vw] bg-sidebar p-0 text-sidebar-foreground"
+    >
+      <aside className="flex h-full flex-col overflow-x-hidden" aria-label={appName}>
         {/* Brand + close */}
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border px-4">
           <button
             onClick={() => { navigate(resolveHomePath(integrationSettings)); onClose() }}
-            className="flex-1 min-w-0 truncate text-left text-sm font-semibold tracking-wide text-sidebar-foreground transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            aria-label={t('ariaGoHome')}
+            className="flex-1 min-w-0 truncate text-left text-sm font-semibold tracking-wide text-sidebar-foreground transition-opacity hover:opacity-70 rounded pointer-coarse:min-h-11"
+            aria-label={`${appName} — ${t('ariaGoHome')}`}
           >
             {appName}
           </button>
           <button
             ref={closeButtonRef}
             onClick={onClose}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-active hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             aria-label={t('ariaCloseNav')}
           >
             <X size={15} aria-hidden="true" />
@@ -112,16 +112,16 @@ export default function MobileNav({ open, onClose }: Props) {
                     onClick={onClose}
                     className={({ isActive }) =>
                       cn(
-                        'flex h-9 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors',
-                        'hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        isActive && 'bg-primary/10 text-primary font-medium',
+                        'flex h-9 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground transition-colors pointer-coarse:min-h-11',
+                        'hover:bg-sidebar-active',
+                        isActive && 'bg-sidebar-active font-semibold',
                       )
                     }
                   >
                     <Icon size={18} aria-hidden="true" className="shrink-0" />
                     <span className="truncate">{t(i18nKey)}</span>
                     {badge > 0 && (
-                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground">
+                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-sidebar-foreground px-1 text-[10px] font-semibold leading-none text-sidebar">
                         {badge > 99 ? '99+' : badge}
                       </span>
                     )}
@@ -132,6 +132,6 @@ export default function MobileNav({ open, onClose }: Props) {
           </ul>
         </nav>
       </aside>
-    </div>
+    </dialog>
   )
 }

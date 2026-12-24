@@ -6,8 +6,10 @@ import { useI18n } from '@/i18n'
 import { PROWLARR_CATEGORIES, groupedCategories } from './prowlarr.categories'
 import type { ProwlarrIndexer } from '@/api/prowlarr'
 import type { SearchFilters, PeriodFilter, SearchStatus } from './prowlarr.types'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT_CLS = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const INPUT_CLS = cn(FIELD, 'disabled:cursor-not-allowed')
 
 interface Props {
   filters: SearchFilters
@@ -124,7 +126,7 @@ export default function ProwlarrSearchForm({
           </Button>
         </div>
         {blockError && (
-          <p className="text-xs text-red-600 dark:text-red-400">
+          <p className="text-xs text-destructive">
             {t('prowlarrSearchBlockedMsg')}
           </p>
         )}
@@ -142,7 +144,7 @@ export default function ProwlarrSearchForm({
           onChange={(e) => setField('period', e.target.value as PeriodFilter)}
           disabled={searching}
           aria-label={t('prowlarrPeriodLabel')}
-          className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+          className="h-8 rounded-md border border-input bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 pointer-coarse:min-h-11"
         >
           {PERIOD_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>

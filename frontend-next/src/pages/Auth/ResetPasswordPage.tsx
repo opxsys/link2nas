@@ -7,8 +7,9 @@ import { validatePasswordResetToken, confirmPasswordReset } from '@/api/auth'
 import { useAppInfo } from '@/lib/useAppInfo'
 import { useAuthI18n } from '@/i18n'
 import { ApiError } from '@/api/client'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 type PageState = 'checking' | 'valid' | 'invalid' | 'done'
@@ -60,6 +61,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell appName={appName}>
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        {pageState !== 'valid' && <h1 className="sr-only">{t('resetPassword')}</h1>}
 
         {pageState === 'checking' && (
           <div className="flex flex-col items-center gap-3 py-6">
@@ -83,7 +85,7 @@ export default function ResetPasswordPage() {
 
         {pageState === 'done' && (
           <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <CheckCircle2 size={24} className="text-green-600" aria-hidden="true" />
+            <CheckCircle2 size={24} className="text-success" aria-hidden="true" />
             <p className="text-sm text-foreground">{t('passwordResetSuccess')}</p>
             <Link
               to="/login"
@@ -96,7 +98,7 @@ export default function ResetPasswordPage() {
 
         {pageState === 'valid' && (
           <form onSubmit={handleSubmit} noValidate>
-            <h2 className="mb-6 text-lg font-semibold text-foreground">{t('resetPassword')}</h2>
+            <h1 className="mb-6 text-lg font-semibold text-foreground">{t('resetPassword')}</h1>
 
             <div className="mb-4">
               <label htmlFor="reset-pw" className={LABEL}>{t('newPassword')}</label>

@@ -33,21 +33,21 @@ export default function NotificationSummaryCards({
         value={v(eventsToday)}
         icon={CalendarDays}
         description={t('notifSinceMidnight')}
-        iconClassName="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+        iconClassName="bg-primary-soft text-primary"
       />
       <MetricCard
         label={t('notifFailedDlv')}
         value={v(failedDeliveries)}
         icon={AlertCircle}
         description={t('notifUndelivered')}
-        iconClassName="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+        iconClassName="bg-destructive-soft text-destructive"
       />
       <MetricCard
         label={t('notifPending')}
         value={v(pending)}
         icon={Clock}
         description={t('notifQueuedDlv')}
-        iconClassName="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+        iconClassName="bg-warning-soft text-warning"
       />
     </div>
   )

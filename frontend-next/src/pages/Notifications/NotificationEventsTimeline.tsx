@@ -18,9 +18,9 @@ const SEVERITY_CONFIG: Record<
   { icon: React.ReactNode; className: string }
 > = {
   info:     { icon: <Info size={15} aria-hidden="true" />,          className: 'text-muted-foreground' },
-  warning:  { icon: <AlertTriangle size={15} aria-hidden="true" />, className: 'text-orange-600 dark:text-orange-400' },
-  error:    { icon: <XCircle size={15} aria-hidden="true" />,       className: 'text-red-600 dark:text-red-400' },
-  critical: { icon: <AlertTriangle size={15} aria-hidden="true" />, className: 'text-red-700 dark:text-red-300' },
+  warning:  { icon: <AlertTriangle size={15} aria-hidden="true" />, className: 'text-warning' },
+  error:    { icon: <XCircle size={15} aria-hidden="true" />,       className: 'text-destructive' },
+  critical: { icon: <AlertTriangle size={15} aria-hidden="true" />, className: 'text-destructive' },
 }
 
 interface StatusBadgeConfig {
@@ -32,12 +32,12 @@ interface StatusBadgeConfig {
 const NOTIF_STATUS_BADGES: Record<string, StatusBadgeConfig> = {
   failed: {
     icon: <MailX size={10} aria-hidden="true" />,
-    className: 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400',
+    className: 'border-destructive/30 bg-destructive-soft text-destructive',
     labelKey: 'notifEvFailed',
   },
   retrying: {
     icon: <RotateCcw size={10} aria-hidden="true" />,
-    className: 'border-yellow-200 bg-yellow-50 text-yellow-700 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-400',
+    className: 'border-warning/30 bg-warning-soft text-warning',
     labelKey: 'notifEvRetrying',
   },
   pending: {
@@ -47,17 +47,17 @@ const NOTIF_STATUS_BADGES: Record<string, StatusBadgeConfig> = {
   },
   sent: {
     icon: <CheckCircle2 size={10} aria-hidden="true" />,
-    className: 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400',
+    className: 'border-success/30 bg-success-soft text-success',
     labelKey: 'notifEvSent',
   },
   processing: {
     icon: <Loader2 size={10} className="animate-spin" aria-hidden="true" />,
-    className: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400',
+    className: 'border-primary/30 bg-primary-soft text-primary',
     labelKey: 'notifEvProcessing',
   },
   expired: {
     icon: <MailX size={10} aria-hidden="true" />,
-    className: 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+    className: 'border-border bg-muted text-muted-foreground',
     labelKey: 'notifEvExpired',
   },
 }

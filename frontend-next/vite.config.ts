@@ -23,6 +23,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     environmentOptions: { jsdom: { url: 'https://link2nas.test/' } },
+    // Stylesheets are stubbed in tests, except the tokens the contrast test reads.
+    css: { include: [/tokens\.css/] },
   },
   server: {
     proxy: {

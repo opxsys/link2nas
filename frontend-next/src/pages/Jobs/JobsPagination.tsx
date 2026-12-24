@@ -38,7 +38,7 @@ export default function JobsPagination({ data, onPage, onPageSize }: JobsPaginat
         <select
           value={perPage}
           onChange={(e) => onPageSize(Number(e.target.value))}
-          className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-8 rounded-md border border-input bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring pointer-coarse:min-h-11"
         >
           {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
         </select>

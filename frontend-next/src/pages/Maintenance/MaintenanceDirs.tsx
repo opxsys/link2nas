@@ -13,9 +13,9 @@ const STATUS_ICON: Record<DirStatus, typeof CircleCheck> = {
 }
 
 const STATUS_CLASS: Record<DirStatus, string> = {
-  ok: 'text-emerald-600 dark:text-emerald-400',
-  error: 'text-red-600 dark:text-red-400',
-  unknown: 'text-amber-600 dark:text-amber-400',
+  ok: 'text-success',
+  error: 'text-destructive',
+  unknown: 'text-warning',
 }
 
 interface Props {
@@ -41,7 +41,7 @@ export default function MaintenanceDirs({ status }: Props) {
 
   return (
     <SectionCard title={t('maintDirsTitle')} bodyClassName="p-0">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('maintDirsTitle')}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border">

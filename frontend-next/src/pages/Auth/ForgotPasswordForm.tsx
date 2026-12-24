@@ -5,8 +5,9 @@ import { requestPasswordReset } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import { useAuthI18n } from '@/i18n'
 import type { AuthView } from './auth.types'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {
@@ -43,7 +44,7 @@ export default function ForgotPasswordForm({ smtpAvailable, onSetView }: Props) 
     return (
       <div className="py-2">
         <div className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground">
-          <CheckCircle2 size={16} className="text-green-600" aria-hidden="true" />
+          <CheckCircle2 size={16} className="text-success" aria-hidden="true" />
           {t('sentTitle')}
         </div>
         <p className="mb-6 text-sm text-muted-foreground">{t('resetEmailSent')}</p>
@@ -81,7 +82,7 @@ export default function ForgotPasswordForm({ smtpAvailable, onSetView }: Props) 
       >
         ← {t('back')}
       </button>
-      <h2 className="mb-6 text-lg font-semibold text-foreground">{t('forgotPassword')}</h2>
+      <h1 className="mb-6 text-lg font-semibold text-foreground">{t('forgotPassword')}</h1>
 
       <div className="mb-5">
         <label htmlFor="forgot-email" className={LABEL}>{t('email')}</label>

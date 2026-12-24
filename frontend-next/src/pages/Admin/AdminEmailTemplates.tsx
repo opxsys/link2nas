@@ -9,14 +9,16 @@ import { useMe } from '@/lib/useMe'
 import type { EmailTemplate, EmailTemplatePreview } from '@/api/admin-email-templates'
 import AdminEmailTemplatePreview from './AdminEmailTemplatePreview'
 import { useI18n } from '@/i18n'
+import { AREA, FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
 const SINGLE_USER_HIDDEN_TPLS = new Set([
   'invitation', 'password_reset', 'email_verification', 'magic_login', 'announcement',
 ])
 
-const INPUT    = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL    = 'mb-1.5 block text-xs font-medium text-foreground'
-const TEXTAREA = 'w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const TEXTAREA = cn(AREA, 'font-mono text-xs')
 
 export default function AdminEmailTemplates() {
   const { t } = useI18n()
@@ -172,7 +174,7 @@ export default function AdminEmailTemplates() {
   return (
     <SectionCard title={t('adminTplTitle')} description={t('adminTplDesc')}>
       {smtpUnavailable && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm text-warning">
           <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           {t('adminTplSmtpWarning')}
         </div>
@@ -207,7 +209,7 @@ export default function AdminEmailTemplates() {
       )}
 
       {!loading && loadError && (
-        <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-medium">{t('adminTplLoadFailed')}</p>
@@ -225,7 +227,7 @@ export default function AdminEmailTemplates() {
           {/* Status / custom indicator */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {template.is_custom
-              ? <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400">{t('adminTplCustom')}</span>
+              ? <span className="rounded-full border border-primary/30 bg-primary-soft px-2 py-0.5 text-primary">{t('adminTplCustom')}</span>
               : <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-muted-foreground">{t('adminTplDefault')}</span>
             }
             {template.updated_at && (
@@ -294,7 +296,7 @@ export default function AdminEmailTemplates() {
           </div>
 
           {saveError && (
-            <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
               <XCircle size={14} className="shrink-0" aria-hidden="true" />
               <span className="flex-1">{saveError}</span>
               <button type="button" onClick={() => setSaveError(null)}
@@ -304,7 +306,7 @@ export default function AdminEmailTemplates() {
             </div>
           )}
           {successMsg && (
-            <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+            <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
               <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />
               <span className="flex-1">{successMsg}</span>
               <button type="button" onClick={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSuccessMsg(null) }}

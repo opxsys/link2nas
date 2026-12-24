@@ -16,7 +16,7 @@ export default function Dashboard() {
       <PageHeader title={t('navDashboard')} description={t('dashboardDesc')} />
 
       {data.error && (
-        <div className="mb-4 flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="mb-4 flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <span className="flex-1">{data.error}</span>
           <Button size="sm" variant="outline" onClick={data.refresh} className="shrink-0 h-7 text-xs">

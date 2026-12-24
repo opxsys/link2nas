@@ -28,7 +28,7 @@ function CopyBtn({ text }: { text: string }) {
       className="ml-1.5 shrink-0 text-muted-foreground transition-colors hover:text-foreground"
     >
       {done
-        ? <CheckCircle2 size={12} className="text-emerald-600" aria-hidden="true" />
+        ? <CheckCircle2 size={12} className="text-success" aria-hidden="true" />
         : <Copy size={12} aria-hidden="true" />}
     </button>
   )

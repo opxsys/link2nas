@@ -8,8 +8,9 @@ import { useAuthI18n } from '@/i18n'
 import type { LoginUser } from '@/api/auth'
 import type { OidcPublicProvider } from '@/api/app-info'
 import type { AuthView } from './auth.types'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {
@@ -66,7 +67,7 @@ export default function LoginForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <h2 className="mb-1 text-lg font-semibold text-foreground">{t('loginTitle')}</h2>
+      <h1 className="mb-1 text-lg font-semibold text-foreground">{t('loginTitle')}</h1>
       <p className="mb-6 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
 
       <div className="mb-4">

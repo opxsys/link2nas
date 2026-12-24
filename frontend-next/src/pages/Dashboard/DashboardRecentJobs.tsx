@@ -37,7 +37,7 @@ function DashboardRecentJobs({ jobs, loading }: Props) {
       ) : !jobs || jobs.length === 0 ? (
         <UnavailableState message={t('dashNoJobsYet')} className="py-6" />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('dashRecentJobs')}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">

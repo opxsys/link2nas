@@ -18,9 +18,9 @@ type View = 'list' | 'form' | 'tracking'
 
 const TYPE_CLASS: Record<string, string> = {
   news:        'border-border bg-muted text-muted-foreground',
-  maintenance: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400',
-  incident:    'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400',
-  security:    'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400',
+  maintenance: 'border-warning/30 bg-warning-soft text-warning',
+  incident:    'border-destructive/30 bg-destructive-soft text-destructive',
+  security:    'border-primary/30 bg-primary-soft text-primary',
 }
 const BADGE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium capitalize'
 
@@ -46,12 +46,12 @@ function AnnRow({
           <span className="text-sm font-medium text-foreground">{ann.title}</span>
           <span className={`${BADGE} ${TYPE_CLASS[ann.type] ?? TYPE_CLASS.news}`}>{ann.type}</span>
           <span className={`${BADGE} ${ann.is_active
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
+            ? 'border-success/30 bg-success-soft text-success'
             : 'border-border bg-muted text-muted-foreground'}`}>
             {ann.is_active ? t('badgeActive') : t('adminAnnInactive')}
           </span>
           {ann.require_acknowledgement && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-soft px-2 py-0.5 text-xs text-primary">
               <CheckSquare size={10} aria-hidden="true" /> {t('adminAnnRequiresAck')}
             </span>
           )}
@@ -219,7 +219,7 @@ export default function AdminAnnouncements({ openCreate }: Props) {
 
       {/* Disabled warning */}
       {systemEnabled === false && (
-        <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+        <div className="flex items-start gap-3 rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <p>
             {t('adminAnnSystemDisabledWarn')}
@@ -245,7 +245,7 @@ export default function AdminAnnouncements({ openCreate }: Props) {
             </div>
           )}
           {banner && (
-            <div className="mb-2 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+            <div className="mb-2 flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
               <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
               <span className="flex-1">{banner}</span>
               <button
@@ -258,7 +258,7 @@ export default function AdminAnnouncements({ openCreate }: Props) {
             </div>
           )}
           {fetchError && (
-            <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
               <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
               <div>
                 <p className="font-medium">{t('adminLoadAnnouncements')}</p>
@@ -268,7 +268,7 @@ export default function AdminAnnouncements({ openCreate }: Props) {
             </div>
           )}
           {deleteError && (
-            <div className="mb-2 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div className="mb-2 flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
               <XCircle size={15} className="shrink-0" aria-hidden="true" />
               <span className="flex-1">{deleteError}</span>
               <button

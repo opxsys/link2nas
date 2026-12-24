@@ -7,9 +7,11 @@ import {
   saveAdminNotificationSettings,
 } from '@/api/admin-notification-settings'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
 const DEFAULT_MAX_AGE_HOURS = 24
-const INPUT = 'h-9 w-24 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = cn(FIELD, 'w-24')
 
 export default function AdminNotifications() {
   const { t } = useI18n()
@@ -82,8 +84,8 @@ export default function AdminNotifications() {
           </div>
         </div>
         <div><Button type="submit" size="sm" disabled={saving || maxAgeHours < 1 || maxAgeHours > 720}>{saving && <Loader2 size={13} className="mr-1.5 animate-spin" />}{t('adminSaveSettings')}</Button></div>
-        {saved && <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400"><CheckCircle2 size={15} />{t('adminNotificationsSaved')}</div>}
-        {error && <div className="flex items-center gap-2 text-sm text-red-700 dark:text-red-400"><AlertCircle size={15} />{error}</div>}
+        {saved && <div className="flex items-center gap-2 text-sm text-success"><CheckCircle2 size={15} />{t('adminNotificationsSaved')}</div>}
+        {error && <div className="flex items-center gap-2 text-sm text-destructive"><AlertCircle size={15} />{error}</div>}
       </form>
     </SectionCard>
   )

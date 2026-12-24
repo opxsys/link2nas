@@ -32,7 +32,7 @@ function ConfigRow({ label, value, bad, mono }: { label: string; value: string; 
   return (
     <div className="flex items-baseline gap-4 py-2 first:pt-0 last:pb-0">
       <dt className="w-28 shrink-0 text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className={`min-w-0 truncate text-sm ${mono ? 'font-mono text-xs' : ''} ${bad ? 'text-red-600 dark:text-red-400' : 'text-foreground'}`}>
+      <dd className={`min-w-0 truncate text-sm ${mono ? 'font-mono text-xs' : ''} ${bad ? 'text-destructive' : 'text-foreground'}`}>
         {value}
       </dd>
     </div>
@@ -110,11 +110,11 @@ export default function AdminOverview({ singleUserMode }: Props) {
         {maintenance ? (
           <div className="flex items-center gap-2">
             {maintenance.ok
-              ? <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              : <XCircle size={15} className="text-red-600 dark:text-red-400" aria-hidden="true" />}
+              ? <CheckCircle2 size={15} className="text-success" aria-hidden="true" />
+              : <XCircle size={15} className="text-destructive" aria-hidden="true" />}
             <span className={`text-sm font-medium ${maintenance.ok
-              ? 'text-emerald-700 dark:text-emerald-400'
-              : 'text-red-700 dark:text-red-400'}`}>
+              ? 'text-success'
+              : 'text-destructive'}`}>
               {maintenance.ok ? t('adminAllSystemsOk') : t('adminIssuesDetected')}
             </span>
             <span className="text-xs text-muted-foreground">
@@ -147,7 +147,7 @@ export default function AdminOverview({ singleUserMode }: Props) {
               value={userStats?.active ?? '—'}
               icon={UserCheck}
               description={userStats ? `${userStats.disabled} ${t('adminCfgDisabled')}` : undefined}
-              iconClassName="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+              iconClassName="bg-success-soft text-success"
             />
           </>
         )}
@@ -156,14 +156,14 @@ export default function AdminOverview({ singleUserMode }: Props) {
           value={smtpReady === null ? '—' : smtpReady ? t('adminSmtpReady') : (smtp && smtp.host.trim() !== '') ? t('badgeDisabled') : t('notConfigured')}
           icon={Mail}
           description={smtpReady && smtp?.host ? smtp.host : undefined}
-          iconClassName={smtpReady === false ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' : undefined}
+          iconClassName={smtpReady === false ? 'bg-warning-soft text-warning' : undefined}
         />
         <MetricCard
           label={t('adminDiskFreeLabel')}
           value={maintenance ? `${maintenance.disk.percent_free.toFixed(1)}%` : '—'}
           icon={HardDrive}
           description={maintenance ? `${fmtBytes(maintenance.disk.free_bytes)} ${t('adminCfgAvailable')}` : undefined}
-          iconClassName={maintenance && !maintenance.disk.ok ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : undefined}
+          iconClassName={maintenance && !maintenance.disk.ok ? 'bg-destructive-soft text-destructive' : undefined}
         />
       </div>
 
@@ -182,7 +182,7 @@ export default function AdminOverview({ singleUserMode }: Props) {
                   [t('adminStatTotal'),       userStats.total,       false],
                 ] as [string, number, boolean][]).map(([label, value, warn]) => (
                   <div key={label} className="rounded-md border border-border bg-muted/20 p-2.5 text-center">
-                    <p className={`text-lg font-semibold ${warn ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'}`}>
+                    <p className={`text-lg font-semibold ${warn ? 'text-warning' : 'text-foreground'}`}>
                       {value}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>

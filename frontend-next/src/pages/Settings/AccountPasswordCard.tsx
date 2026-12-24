@@ -6,8 +6,9 @@ import { changePassword } from '@/api/me'
 import { ApiError } from '@/api/client'
 import { useI18n } from '@/i18n'
 import { invalidateMe } from '@/lib/useMe'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {
@@ -82,13 +83,13 @@ export default function AccountPasswordCard({ singleUserMode }: Props) {
 
           <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
             <div>
-              <Button size="sm" onClick={handleSave} disabled={saving}>
+              <Button size="sm" variant="outline" onClick={handleSave} disabled={saving}>
                 {saving && <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />}
                 {t('changePasswordBtn')}
               </Button>
             </div>
             {saved && (
-              <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+              <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
                 <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {t('passwordChanged')}</span>
                 <button onClick={() => setSaved(false)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
                   <X size={14} aria-hidden="true" />
@@ -96,7 +97,7 @@ export default function AccountPasswordCard({ singleUserMode }: Props) {
               </div>
             )}
             {error && (
-              <div className="flex items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+              <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
                 <span>{error}</span>
                 <button onClick={() => setError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
                   <X size={14} aria-hidden="true" />

@@ -10,19 +10,19 @@ import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
 
 const SEV: Record<SystemEventSeverity, { icon: React.ReactNode; color: string }> = {
-  critical: { icon: <XCircle size={13} aria-hidden="true" />,      color: 'text-red-700 dark:text-red-400'   },
-  error:    { icon: <AlertCircle size={13} aria-hidden="true" />,  color: 'text-red-600 dark:text-red-400'   },
-  warning:  { icon: <AlertTriangle size={13} aria-hidden="true" />,color: 'text-amber-600 dark:text-amber-400'},
-  info:     { icon: <Info size={13} aria-hidden="true" />,          color: 'text-blue-600 dark:text-blue-400' },
+  critical: { icon: <XCircle size={13} aria-hidden="true" />,      color: 'text-destructive'   },
+  error:    { icon: <AlertCircle size={13} aria-hidden="true" />,  color: 'text-destructive'   },
+  warning:  { icon: <AlertTriangle size={13} aria-hidden="true" />,color: 'text-warning'},
+  info:     { icon: <Info size={13} aria-hidden="true" />,          color: 'text-primary' },
 }
 
 const STATUS_BADGE: Record<NotificationEventStatus, string> = {
-  sent:     'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400',
-  failed:   'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400',
-  retrying: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400',
+  sent:     'border-success/30 bg-success-soft text-success',
+  failed:   'border-destructive/30 bg-destructive-soft text-destructive',
+  retrying: 'border-warning/30 bg-warning-soft text-warning',
   pending:  'border-border bg-muted text-muted-foreground',
-  processing: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400',
-  expired:  'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+  processing: 'border-primary/30 bg-primary-soft text-primary',
+  expired:  'border-border bg-muted text-muted-foreground',
   ignored:  'border-border bg-muted text-muted-foreground',
 }
 
@@ -52,7 +52,7 @@ function EventItem({ ev }: { ev: AdminNotificationEvent }) {
           <p className="mt-0.5 text-xs text-muted-foreground">{ev.message}</p>
         )}
         {ev.last_error && (
-          <p className="mt-1 break-words rounded bg-red-50 px-2 py-1 text-xs text-red-700 dark:bg-red-950 dark:text-red-400">
+          <p className="mt-1 break-words rounded bg-destructive-soft px-2 py-1 text-xs text-destructive">
             {ev.last_error}
           </p>
         )}
@@ -124,7 +124,8 @@ export default function AdminSystemEvents() {
         <div className="flex flex-wrap gap-1.5">
           {STATUS_CHIPS.map(({ key, labelKey }) => (
             <Button key={key} size="sm"
-              variant={statusFilter === key ? 'default' : 'outline'}
+              variant={statusFilter === key ? 'selected' : 'outline'}
+              aria-pressed={statusFilter === key}
               className="h-7 text-xs"
               onClick={() => setStatusFilter(key)}>
               {t(labelKey)}
@@ -134,9 +135,10 @@ export default function AdminSystemEvents() {
         <div className="flex items-center gap-1.5 ml-auto">
           <span className="text-xs text-muted-foreground">{t('adminEventsLimit')}</span>
           <select
+            aria-label={t('adminEventsLimit')}
             value={limit}
             onChange={(e) => setLimit(Number(e.target.value))}
-            className="h-7 rounded-md border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-7 rounded-md border border-input bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring pointer-coarse:min-h-11"
           >
             {LIMITS.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
@@ -151,7 +153,7 @@ export default function AdminSystemEvents() {
       )}
 
       {error && !loading && (
-        <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-medium">{t('adminLoadEventsFailed')}</p>

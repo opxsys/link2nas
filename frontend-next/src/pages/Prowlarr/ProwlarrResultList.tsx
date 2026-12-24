@@ -140,13 +140,13 @@ export default function ProwlarrResultList({
                 <td className="px-3 py-2.5 text-right">
                   {state === 'ok' && jobId ? (
                     <button type="button" onClick={() => handleViewJob(jobId)}
-                      className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline dark:text-emerald-400">
+                      className="inline-flex items-center gap-1 text-xs text-success hover:underline">
                       <CheckCircle2 size={12} aria-hidden="true" />
                       {t('prowlarrGoToJob')}
                     </button>
                   ) : state === 'partial_ok' && jobId ? (
                     <div className="flex flex-col items-end gap-1">
-                      <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                      <span className="inline-flex items-center gap-1 text-xs text-warning">
                         <AlertCircle size={12} aria-hidden="true" />
                         {errMsg
                           ? `${t('prowlarrJobNotStarted')}: ${errMsg}`
@@ -158,7 +158,7 @@ export default function ProwlarrResultList({
                       </button>
                     </div>
                   ) : state === 'error' ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400"
+                    <span className="inline-flex items-center gap-1 text-xs text-destructive"
                       title={errMsg}>
                       <XCircle size={12} aria-hidden="true" />
                       {errMsg ?? t('prowlarrAddJobFailed')}
@@ -219,19 +219,19 @@ function LinkBadges({ result }: { result: ProwlarrSearchResult }) {
   return (
     <div className="flex flex-wrap gap-1">
       {result.has_real_magnet && (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+        <span className="inline-flex items-center gap-0.5 rounded-full bg-progress-soft px-2 py-0.5 text-xs font-medium text-progress">
           <Magnet size={10} aria-hidden="true" />
           {t('prowlarrMagnet')}
         </span>
       )}
       {result.has_torrent_download && (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
           <Download size={10} aria-hidden="true" />
           {t('prowlarrBadgeTorrent')}
         </span>
       )}
       {result.has_info_url && (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+        <span className="inline-flex items-center gap-0.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
           <Info size={10} aria-hidden="true" />
           {t('prowlarrBadgeInfo')}
         </span>

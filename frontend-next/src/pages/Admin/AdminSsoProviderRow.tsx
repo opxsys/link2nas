@@ -36,7 +36,7 @@ export default function AdminSsoProviderRow({
             {provider.slug}
           </span>
           {provider.enabled ? (
-            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
+            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
               {t('adminSsoEnabled')}
             </span>
           ) : (
@@ -56,7 +56,7 @@ export default function AdminSsoProviderRow({
         <p className="mt-0.5 text-xs text-muted-foreground truncate">{provider.issuer}</p>
 
         {testResult !== null && (
-          <div className={`mt-1.5 flex items-center gap-1.5 text-xs ${testResult.ok ? 'text-green-700 dark:text-green-400' : 'text-destructive'}`}>
+          <div className={`mt-1.5 flex items-center gap-1.5 text-xs ${testResult.ok ? 'text-success' : 'text-destructive'}`}>
             {testResult.ok
               ? <CheckCircle2 size={12} aria-hidden="true" />
               : <XCircle size={12} aria-hidden="true" />}

@@ -3,9 +3,10 @@ import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import type { NotificationConfig, TestStatus } from './notifications.types'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const SELECT =
-  'h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const SELECT = cn(FIELD, 'w-auto')
 
 interface Props {
   configs: NotificationConfig[]
@@ -75,20 +76,20 @@ export default function NotificationTestPanel({
             </div>
 
             {blocked && (
-              <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+              <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm text-warning">
                 <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                 {t('adminSmtpNotTestable')}
               </div>
             )}
 
             {testStatus === 'sent' && (
-              <div className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+              <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
                 <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
                 {t('notifTestSentPre')} {selectedConfig?.name ?? t('labelChannel')}.
               </div>
             )}
             {testStatus === 'failed' && (
-              <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+              <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
                 <XCircle size={15} className="shrink-0" aria-hidden="true" />
                 {t('notifTestFailedMsg')}
               </div>

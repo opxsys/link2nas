@@ -27,7 +27,7 @@ export default function MagnetLinksForm({ value, onChange }: MagnetLinksFormProp
           }
           rows={7}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 font-mono text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-y rounded-md border border-input bg-card px-3 py-2 font-mono text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           aria-describedby="magnet-links-hint"
         />
       </div>

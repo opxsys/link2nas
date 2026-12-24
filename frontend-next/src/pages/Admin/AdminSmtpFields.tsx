@@ -1,7 +1,8 @@
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const CHECK_ROW = 'flex items-center gap-2.5'
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
 

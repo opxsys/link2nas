@@ -38,17 +38,17 @@ export default function DestinationRow({ config, onEdit, onDelete }: Props) {
   }
 
   return (
-    <div className="flex items-start gap-4 rounded-lg border border-border p-4">
+    <div className="flex flex-wrap items-start gap-4 rounded-lg border border-border p-4">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
         <FolderOutput size={18} aria-hidden="true" />
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-40">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{config.name}</span>
           <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{typeLabel}</span>
           {config.is_enabled && (
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400">{t('badgeActive')}</span>
+            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">{t('badgeActive')}</span>
           )}
           {config.is_default && (
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{t('badgeDefault')}</span>
@@ -72,21 +72,21 @@ export default function DestinationRow({ config, onEdit, onDelete }: Props) {
         )}
 
         {testStatus === 'ok' && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-success/30 bg-success-soft px-2.5 py-1.5 text-xs text-success">
             <CheckCircle2 size={11} aria-hidden="true" />
             <span>{testMessage}</span>
           </div>
         )}
 
         {testStatus === 'error' && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
             <XCircle size={11} aria-hidden="true" />
             <span>{testMessage}</span>
           </div>
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         <Button variant="ghost" size="icon" className="h-7 w-7"
           aria-label={`${t('titleEdit')} ${config.name}`} title={t('titleEdit')} onClick={onEdit}>
           <Pencil size={13} aria-hidden="true" />

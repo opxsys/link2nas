@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, X, Loader2, Trash2 } from 'lucide-react'
+import { Plus, Loader2, Trash2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/api/client'
@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n'
 import AdminSsoProviderRow from './AdminSsoProviderRow'
 import AdminSsoProviderForm from './AdminSsoProviderForm'
 import type { AdminOidcProvider } from './admin.types'
+import Modal from '@/components/common/Modal'
 
 interface DiscoveryResult {
   ok: boolean
@@ -143,42 +144,29 @@ export default function AdminSso() {
       )}
 
       {deleteTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setDeleteTarget(null) }}
-        >
-          <div className="w-full max-w-sm rounded-lg border border-border bg-card shadow-lg">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h2 className="text-sm font-semibold text-foreground">{t('adminSsoDeleteConfirmTitle')}</h2>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDeleteTarget(null)} aria-label={t('close')}>
-                <X size={14} aria-hidden="true" />
+        <Modal title={t('adminSsoDeleteConfirmTitle')} onClose={() => setDeleteTarget(null)}>
+          <div className="p-5">
+            <p className="text-sm text-foreground">
+              {t('adminSsoDeleteConfirmBody')}{' '}
+              <span className="font-semibold">{deleteTarget.name}</span>?
+            </p>
+            {deleteError && (
+              <p className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {deleteError}
+              </p>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setDeleteTarget(null)} disabled={deletePending}>
+                {t('adminSsoCancel')}
+              </Button>
+              <Button type="button" variant="destructive" size="sm" onClick={handleDelete} disabled={deletePending}>
+                {deletePending && <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />}
+                <Trash2 size={13} className="mr-1.5" aria-hidden="true" />
+                {t('delete')}
               </Button>
             </div>
-            <div className="p-5">
-              <p className="text-sm text-foreground">
-                {t('adminSsoDeleteConfirmBody')}{' '}
-                <span className="font-semibold">{deleteTarget.name}</span>?
-              </p>
-              {deleteError && (
-                <p className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {deleteError}
-                </p>
-              )}
-              <div className="mt-4 flex justify-end gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setDeleteTarget(null)} disabled={deletePending}>
-                  {t('adminSsoCancel')}
-                </Button>
-                <Button type="button" variant="destructive" size="sm" onClick={handleDelete} disabled={deletePending}>
-                  {deletePending && <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />}
-                  <Trash2 size={13} className="mr-1.5" aria-hidden="true" />
-                  {t('delete')}
-                </Button>
-              </div>
-            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   )

@@ -1,13 +1,14 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
 interface AdvancedOptionsProps {
   open: boolean
   onToggle: () => void
 }
 
-const SELECT_CLASS =
-  'h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring'
+const SELECT_CLASS = cn(FIELD, 'w-auto')
 
 export default function AdvancedOptions({ open, onToggle }: AdvancedOptionsProps) {
   const { t } = useI18n()
@@ -46,7 +47,7 @@ export default function AdvancedOptions({ open, onToggle }: AdvancedOptionsProps
               type="text"
               placeholder={t('customPathPlaceholder')}
               disabled
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11"
             />
           </div>
         </div>

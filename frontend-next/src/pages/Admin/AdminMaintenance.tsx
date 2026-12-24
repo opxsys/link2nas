@@ -16,7 +16,7 @@ function formatBytes(bytes: number): string {
 function CheckItem({ label, ok, detail }: { label: string; ok: boolean; detail: string }) {
   return (
     <div className="flex items-start gap-3 rounded-md border border-border bg-muted/20 p-3">
-      <span className={`mt-0.5 shrink-0 ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+      <span className={`mt-0.5 shrink-0 ${ok ? 'text-success' : 'text-destructive'}`}>
         {ok ? <CheckCircle2 size={15} aria-hidden="true" /> : <XCircle size={15} aria-hidden="true" />}
       </span>
       <div className="min-w-0">
@@ -58,7 +58,7 @@ export default function AdminMaintenance() {
 
   if (error) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('adminLoadMaintFailed')}</p>
@@ -77,7 +77,7 @@ export default function AdminMaintenance() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${status.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400' : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'}`}>
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${status.ok ? 'border-success/30 bg-success-soft text-success' : 'border-destructive/30 bg-destructive-soft text-destructive'}`}>
             {status.ok ? <CheckCircle2 size={12} aria-hidden="true" /> : <XCircle size={12} aria-hidden="true" />}
             {status.ok ? t('adminMaintAllOk') : t('adminMaintIssuesDetected')}
           </span>

@@ -11,16 +11,16 @@ interface ServiceStatusCardProps {
 }
 
 const DOT_CLASS: Record<HealthStatus, string> = {
-  ok: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  error: 'bg-red-500',
+  ok: 'bg-success',
+  warning: 'bg-warning',
+  error: 'bg-destructive',
   unknown: 'bg-muted-foreground',
 }
 
 const LABEL_CLASS: Record<HealthStatus, string> = {
-  ok: 'text-emerald-700 dark:text-emerald-400',
-  warning: 'text-amber-700 dark:text-amber-400',
-  error: 'text-red-700 dark:text-red-400',
+  ok: 'text-success',
+  warning: 'text-warning',
+  error: 'text-destructive',
   unknown: 'text-muted-foreground',
 }
 

@@ -7,8 +7,9 @@ import { createUser } from '@/api/admin-users'
 import { useSmtpStatus } from '@/lib/useSmtpStatus'
 import type { CreateUserResponse } from './admin.types'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const SELECT = INPUT
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
@@ -136,7 +137,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
         </div>
 
         {mode === 'invitation' && !smtpAvailable && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">
+          <p className="text-xs text-warning">
             {t('adminSmtpInviteWarning')}
           </p>
         )}
@@ -151,7 +152,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
           </Button>
         </div>
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
             <XCircle size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{error}</span>
             <button

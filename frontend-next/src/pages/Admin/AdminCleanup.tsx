@@ -6,8 +6,10 @@ import { getCleanupSettings, saveCleanupSettings, runCleanupNow } from '@/api/ad
 import type { CleanupRetention, CleanupRunResult } from './admin.types'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT = 'h-9 w-24 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = cn(FIELD, 'w-24')
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 type RunStatus = 'idle' | 'running' | 'done' | 'failed'
@@ -110,7 +112,7 @@ export default function AdminCleanup() {
 
   if (fetchError) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('adminLoadCleanupFailed')}</p>
@@ -160,7 +162,7 @@ export default function AdminCleanup() {
               </Button>
             </div>
             {saveStatus === 'saved' && (
-              <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+              <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
                 <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
                 <span className="flex-1">{saveMessage}</span>
                 <button
@@ -174,7 +176,7 @@ export default function AdminCleanup() {
               </div>
             )}
             {saveStatus === 'error' && (
-              <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+              <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
                 <XCircle size={15} className="shrink-0" aria-hidden="true" />
                 <span className="flex-1">{saveMessage}</span>
                 <button
@@ -204,22 +206,22 @@ export default function AdminCleanup() {
 
           {runStatus === 'done' && runResult && (
             runResult.enabled ? (
-              <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-emerald-800 dark:bg-emerald-950">
+              <div className="rounded-md border border-success/30 bg-success-soft px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center gap-2 text-sm font-medium text-success">
                     <CheckCircle2 size={15} aria-hidden="true" />
                     {t('adminCleanupDone')}
                   </div>
                   <button
                     type="button"
                     onClick={dismissRun}
-                    className="shrink-0 rounded text-emerald-700 hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:text-emerald-400"
+                    className="shrink-0 rounded text-success hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     aria-label={t('dismiss')}
                   >
                     <X size={13} aria-hidden="true" />
                   </button>
                 </div>
-                <ul className="mt-2 space-y-0.5 text-xs text-emerald-700 dark:text-emerald-400">
+                <ul className="mt-2 space-y-0.5 text-xs text-success">
                   <li>{t('adminCleanupCompletedJobs')}: {runResult.completed_jobs_deleted} {t('adminCleanupRemoved')}</li>
                   <li>{t('adminCleanupFailedJobs')}: {runResult.failed_jobs_deleted} {t('adminCleanupRemoved')}</li>
                   <li>{t('adminCleanupCancelledJobs')}: {runResult.cancelled_jobs_deleted} {t('adminCleanupRemoved')}</li>
@@ -227,7 +229,7 @@ export default function AdminCleanup() {
                   <li>{t('adminCleanupTempTorrents')}: {runResult.temp_files_deleted} {t('adminCleanupRemoved')}</li>
                 </ul>
                 {runResult.temp_files_errors.length > 0 && (
-                  <ul className="mt-2 space-y-0.5 text-xs text-amber-700 dark:text-amber-400">
+                  <ul className="mt-2 space-y-0.5 text-xs text-warning">
                     {runResult.temp_files_errors.map((msg, i) => (
                       <li key={i}>{msg}</li>
                     ))}
@@ -235,7 +237,7 @@ export default function AdminCleanup() {
                 )}
               </div>
             ) : (
-              <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+              <div className="flex items-start gap-3 rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
                 <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span className="flex-1">{t('adminCleanupIsDisabled')}</span>
                 <button
@@ -251,7 +253,7 @@ export default function AdminCleanup() {
           )}
 
           {runStatus === 'failed' && (
-            <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
               <XCircle size={15} className="shrink-0" aria-hidden="true" />
               <span className="flex-1">{runError}</span>
               <button

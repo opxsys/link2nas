@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils'
 import { useI18n } from '@/i18n'
 import type { ProviderConfig } from '@/api/provider-configs'
 import type { DestinationConfig } from '@/api/destination-configs'
+import { FIELD } from '@/components/ui/field'
 
 interface ProviderDestinationSelectorsProps {
   providers: ProviderConfig[]
@@ -14,8 +15,7 @@ interface ProviderDestinationSelectorsProps {
   onLinksOnlyChange: (value: boolean) => void
 }
 
-const SELECT_CLASS =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const SELECT_CLASS = cn(FIELD, 'disabled:cursor-not-allowed')
 
 function providerLabel(provider: ProviderConfig): string {
   return provider.name || provider.provider_type || provider.id
@@ -98,7 +98,7 @@ export default function ProviderDestinationSelectors({
       </label>
 
       {(linksOnly || noDestination) && (
-        <p className="rounded-md bg-sky-50 px-3 py-2 text-xs text-sky-700 dark:bg-sky-900/20 dark:text-sky-400">
+        <p className="rounded-md bg-primary-soft px-3 py-2 text-xs text-primary">
           {t('linksOnlyHint')}
         </p>
       )}

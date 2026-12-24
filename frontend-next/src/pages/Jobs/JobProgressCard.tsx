@@ -7,7 +7,7 @@ interface JobProgressCardProps {
 }
 
 function progressBarClass(percent: number): string {
-  if (percent >= 100) return 'bg-emerald-500'
+  if (percent >= 100) return 'bg-success'
   if (percent === 0) return 'bg-muted-foreground/40'
   return 'bg-primary'
 }

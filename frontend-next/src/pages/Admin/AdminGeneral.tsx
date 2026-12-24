@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button'
 import { getGeneralSettings, saveGeneralSettings } from '@/api/admin-settings'
 import type { GeneralSettings } from './admin.types'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 
 export default function AdminGeneral() {
   const { t } = useI18n()
@@ -83,7 +84,7 @@ export default function AdminGeneral() {
 
   if (fetchError) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('adminLoadGeneralFailed')}</p>
@@ -150,7 +151,7 @@ export default function AdminGeneral() {
         </div>
 
         {saveStatus === 'saved' && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
             <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{saveMessage}</span>
             <button
@@ -164,7 +165,7 @@ export default function AdminGeneral() {
           </div>
         )}
         {saveStatus === 'error' && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
             <XCircle size={15} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{saveMessage}</span>
             <button

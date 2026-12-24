@@ -38,11 +38,11 @@ export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete 
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
         <Icon size={14} aria-hidden="true" />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-40">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{config.name}</span>
           <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] text-muted-foreground capitalize">
@@ -54,7 +54,7 @@ export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete 
             </span>
           )}
           {emailBlocked && (
-            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+            <span className="inline-flex items-center rounded-full border border-warning/30 bg-warning-soft px-2 py-0.5 text-[10px] text-warning">
               {t('badgeSmtpUnavailable')}
             </span>
           )}
@@ -66,19 +66,19 @@ export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete 
           </div>
         )}
         {testStatus === 'ok' && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-success/30 bg-success-soft px-2.5 py-1.5 text-xs text-success">
             <CheckCircle2 size={11} aria-hidden="true" />
             <span>{testMessage}</span>
           </div>
         )}
         {testStatus === 'error' && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
             <XCircle size={11} aria-hidden="true" />
             <span>{testMessage}</span>
           </div>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         <Button
           variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1"
           disabled={testStatus === 'testing' || emailBlocked || !config.is_enabled}

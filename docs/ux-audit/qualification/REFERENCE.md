@@ -20,7 +20,14 @@ Machine : 4 cœurs, 7 Go de mémoire, partagée avec la production. Les **temps*
 | Mise à niveau depuis la beta.9, SQLite puis PostgreSQL | OK |
 | Mise à jour d'images sous un onglet ouvert, Nginx | OK |
 
-Non rejouées, car propres à la publication : répétition de publication, `actionlint`, `docker compose config`.
+Complément après le redémarrage de la VM (2026-12-24), sur le même clone : `actionlint` 1.7.12 et `docker compose config` (SQLite et PostgreSQL) sont OK.
+
+Non lancés sur cette machine :
+
+- les tests de démarrage Docker de la CI (`scripts/ci/test_docker_smoke_*.sh`) refusent une machine qui héberge des conteneurs `link2nas-*`. La publication (`docker.yml`) les exige ; leur résultat pour la beta.10 n'a pas été relu. En local, l'image Docker n'a été exercée qu'avec SQLite (scénarios navigateur, mise à jour d'images) : **l'image avec PostgreSQL reste à vérifier au lot 4.7** ;
+- la répétition de publication, à faire au lot 4.7.
+
+La VM est depuis passée de 7 à 24 Gio : les temps ci-dessous ne sont plus comparables directement. Au lot 4, mesurer la beta.10 et la version en cours à la suite, sur la même configuration.
 
 Avertissements déjà présents dans la beta.10 : deux liens (connexion magique, vérification d'e-mail) absents d'une réponse, et un contrôle de table SQLite sauté sur PostgreSQL.
 
