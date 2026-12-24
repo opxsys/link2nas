@@ -4,77 +4,23 @@
 
 Link2NAS is a self-hosted Flask application for creating download jobs from magnet links, torrent files, direct links, and Prowlarr/qBittorrent-compatible submissions.
 
-Link2NAS 3.0.0.0 is stable.
+The web interface is the React application in `frontend-next/` (React, Vite, TypeScript, Tailwind CSS, shadcn/ui). It is the only interface: Flask serves its build from `/`, and old `/next` URLs redirect there with a 301. There is no legacy UI any more.
 
-The current legacy UI is stable and must remain available.
-
-## Current goal
-
-Build a new optional frontend served under `/next`.
-
-The new frontend must:
-- use React + Vite + TypeScript
-- use Tailwind CSS
-- use shadcn/ui components
-- keep the current legacy UI intact
-- consume the existing backend APIs
-- avoid backend business changes unless strictly required
-- be served as static files by Flask under `/next`
-- use light mode as the default theme
-- support dark mode, high contrast mode, and colorblind-friendly visual status indicators
-- include a collapsible sidebar
-- be desktop-first and responsive enough for mobile
+See `docs/RELEASE_NOTES.md` for the current version.
 
 ## Do not do
 
-- Do not replace the existing UI.
-- Do not remove legacy frontend files.
-- Do not rename existing API endpoints.
+- Do not rename existing API endpoints or change the shape of their responses: scripts and external clients rely on them.
 - Do not modify provider/destination/job business logic unless explicitly requested.
 - Do not introduce Next.js.
 - Do not add heavy dependencies unless justified.
 - Do not log or expose secrets.
 - Do not touch production secrets or real `.env` values.
-- Do not perform large refactors during the first implementation step.
+- Do not test against a running instance (port 5000): use the throwaway runners in `scripts/`.
 
-## Next UI reference
+## UI references
 
-For the Link2NAS v3.1 Next UI work, read:
-
-- `docs/ui-next/design-spec.md`
-
-Visual references are stored in:
-
-- `docs/ui-next/mockups/00-dark-reference-collage.jpeg`
-- `docs/ui-next/mockups/01-dashboard-light.png`
-- `docs/ui-next/mockups/02-jobs-detail-light.jpeg`
-- `docs/ui-next/mockups/03-accessibility-settings-light.jpeg`
-
-These images are references, not strict pixel-perfect requirements.
-
-The goal is to reproduce the general product feel:
-- clean light UI by default;
-- collapsible sidebar;
-- clear cards;
-- readable tables;
-- status badges with icons and text;
-- accessible themes;
-- self-hosted admin-product style.
-
-## Preferred pages
-
-Initial pages:
-
-- Dashboard
-- Jobs
-- New Job
-- Providers
-- Destinations
-- Prowlarr
-- Notifications
-- Settings
-- Admin
-- Maintenance
+`docs/ui-next/design-spec.md` and the images in `docs/ui-next/mockups/` are historical design documents. Keep their general feel; they are not pixel-perfect requirements.
 
 ## UI style
 
@@ -83,9 +29,9 @@ The UI should feel like a clean self-hosted admin product:
 - sober
 - readable
 - not flashy
-- light theme first
-- strong accessibility
-- clear status badges with icons and text, not color only
+- light theme by default, with dark mode and high contrast
+- colorblind-friendly: clear status badges with icons and text, not color only
+- collapsible sidebar, desktop-first and responsive enough for mobile
 
 ## Development rules
 
@@ -101,24 +47,6 @@ After each step, explain:
 - commands to run;
 - how to test;
 - risks.
-
-## First implementation target
-
-The first implementation should only create the `/next` shell:
-
-- `frontend-next/`
-- React + Vite + TypeScript
-- Tailwind CSS
-- shadcn/ui
-- AppShell
-- collapsible sidebar
-- header
-- route/pages placeholders
-- light theme default
-- theme/accessibility foundation
-- Flask route/static serving for `/next`
-
-Do not migrate Jobs, Settings, Admin, or provider/destination logic in the first step.
 
 ## Code size and file structure rules
 

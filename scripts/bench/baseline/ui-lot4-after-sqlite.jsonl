@@ -1,0 +1,3 @@
+{"phase":"ui","size":100,"rows":50,"dom_nodes":843,"heap_mb":4,"ready_ms":160,"search_ms":332,"select_ms":43,"page_ms":43}
+{"phase":"ui","size":1000,"rows":50,"dom_nodes":849,"heap_mb":4,"ready_ms":160,"search_ms":348,"select_ms":50,"page_ms":53}
+{"phase":"ui","size":10000,"rows":50,"dom_nodes":847,"heap_mb":4,"ready_ms":170,"search_ms":365,"select_ms":38,"page_ms":60}

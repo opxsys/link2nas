@@ -92,6 +92,7 @@ _VALID_TORRENT = b"d8:announce35:udp://tracker.example.com:80/announcee"
 class _FakeApiToken:
     def __init__(self, user_id: str):
         self.user_id = user_id
+        self.created_at = utc_now_iso()  # a session opened now
 
 
 class FakeTokenRepo:

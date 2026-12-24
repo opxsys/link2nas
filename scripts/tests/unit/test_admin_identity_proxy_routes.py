@@ -70,6 +70,7 @@ class _FakeSettings:
 class _FakeApiToken:
     def __init__(self, user_id: str):
         self.user_id = user_id
+        self.created_at = utc_now_iso()  # a session opened now
 
 
 class _FakeTokenRepo:

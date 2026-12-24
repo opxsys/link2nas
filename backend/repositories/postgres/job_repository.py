@@ -1,7 +1,11 @@
-from backend.models.job import Job
+from backend.models.job import Job, StatusSummary
+from backend.repositories.job_list_mixin import JobListMixin
 
 
-class JobRepository:
+class JobRepository(JobListMixin):
+    placeholder = "%s"
+    position_function = "strpos"
+
     def __init__(self, db):
         self.db = db
 
@@ -74,6 +78,7 @@ class JobRepository:
                     job.destination_progress,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def get_by_id(self, user_id: str, job_id: str) -> Job | None:
         with self.db.connect() as conn:
@@ -88,19 +93,38 @@ class JobRepository:
 
         return self._map_row(row) if row else None
 
-    def list_for_user(self, user_id: str) -> list[Job]:
+    def list_for_user(self, user_id: str, statuses: list[str] | None = None) -> list[Job]:
+        """The user's jobs, newest first; only those stored with one of `statuses` if given."""
+        condition, params = "user_id = %s", [user_id]
+        if statuses is not None:
+            if not statuses:
+                return []
+            condition += f" AND status IN ({", ".join(["%s"] * len(statuses))})"
+            params += statuses
+
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                f"SELECT * FROM jobs WHERE {condition} ORDER BY created_at DESC, id DESC",
+                params,
+            ).fetchall()
+
+        return [self._map_row(row) for row in rows]
+
+    def summarize_for_user(self, user_id: str) -> list[StatusSummary]:
         with self.db.connect() as conn:
             rows = conn.execute(
                 """
-                SELECT *
+                SELECT status,
+                       COUNT(*) AS total,
+                       SUM(CASE WHEN send_to_destination AND NOT sent_to_destination THEN 1 ELSE 0 END) AS destination_pending
                 FROM jobs
                 WHERE user_id = %s
-                ORDER BY created_at DESC
+                GROUP BY status
                 """,
                 (user_id,),
             ).fetchall()
 
-        return [self._map_row(row) for row in rows]
+        return [StatusSummary(row["status"], row["total"], row["destination_pending"]) for row in rows]
 
     def list_queued_for_destination(self) -> list[Job]:
         with self.db.connect() as conn:
@@ -264,6 +288,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def record_provider_failure(self, job: Job, fingerprint: str, *, terminal: bool) -> tuple[bool, bool]:
         """Atomically record a provider failure; return (job_exists, first_occurrence)."""
@@ -318,6 +343,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_after_select_files(self, job: Job) -> None:
         with self.db.connect() as conn:
@@ -343,6 +369,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_unrestrict_state(self, job: Job) -> None:
         with self.db.connect() as conn:
@@ -370,6 +397,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_destination_state(self, job: Job) -> None:
         with self.db.connect() as conn:
@@ -474,6 +502,7 @@ class JobRepository:
                     job.user_id,
                 ),
             )
+            self._refresh_list_fields(conn, job.id)
 
     def update_status_state(self, job: Job) -> None:
         with self.db.connect() as conn:

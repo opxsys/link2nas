@@ -1,0 +1,12 @@
+{"phase":"load","network":"local","route":"/dashboard","cache":"cold","static_requests":4,"static_kb":135,"fcp_ms":120,"lcp_ms":188,"ready_ms":166}
+{"phase":"load","network":"local","route":"/dashboard","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":88,"lcp_ms":148,"ready_ms":127}
+{"phase":"load","network":"local","route":"/jobs","cache":"cold","static_requests":4,"static_kb":135,"fcp_ms":96,"lcp_ms":96,"ready_ms":135}
+{"phase":"load","network":"local","route":"/jobs","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":68,"lcp_ms":68,"ready_ms":99}
+{"phase":"load","network":"local","route":"/login","cache":"cold","static_requests":4,"static_kb":135,"fcp_ms":64,"lcp_ms":64,"ready_ms":71}
+{"phase":"load","network":"local","route":"/login","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":48,"lcp_ms":48,"ready_ms":44}
+{"phase":"load","network":"wan","route":"/dashboard","cache":"cold","static_requests":4,"static_kb":135,"fcp_ms":600,"lcp_ms":828,"ready_ms":817}
+{"phase":"load","network":"wan","route":"/dashboard","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":356,"lcp_ms":572,"ready_ms":560}
+{"phase":"load","network":"wan","route":"/jobs","cache":"cold","static_requests":4,"static_kb":135,"fcp_ms":592,"lcp_ms":592,"ready_ms":731}
+{"phase":"load","network":"wan","route":"/jobs","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":356,"lcp_ms":356,"ready_ms":474}
+{"phase":"load","network":"wan","route":"/login","cache":"cold","static_requests":4,"static_kb":135,"fcp_ms":372,"lcp_ms":372,"ready_ms":473}
+{"phase":"load","network":"wan","route":"/login","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":140,"lcp_ms":140,"ready_ms":225}

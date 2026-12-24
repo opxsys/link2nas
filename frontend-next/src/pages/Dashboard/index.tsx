@@ -28,7 +28,7 @@ export default function Dashboard() {
       <div className="space-y-6">
         <DashboardMetrics
           controlCenter={data.controlCenter}
-          jobs={data.jobs}
+          dayCounts={data.dayCounts}
           loading={data.loading}
         />
         <DashboardConfigGrid
@@ -38,7 +38,7 @@ export default function Dashboard() {
           loading={data.loading}
           canViewStorage={data.canViewStorage}
         />
-        <DashboardRecentJobs jobs={data.jobs} loading={data.loading} />
+        <DashboardRecentJobs jobs={data.recentJobs} loading={data.loading} />
       </div>
     </>
   )

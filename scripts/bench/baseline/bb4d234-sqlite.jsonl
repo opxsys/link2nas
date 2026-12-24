@@ -1,0 +1,25 @@
+{"phase": "meta", "backend": "sqlite", "revision": "bb4d234", "python": "3.13.5", "cpus": 4, "date": "2026-12-23"}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "list", "queries": 5, "connections": 5, "db_ms": 4, "total_ms": 14, "bytes": 973842, "gzip_bytes": 115970}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "status", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 5, "bytes": 23222}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 3, "bytes": 2993}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 7, "bytes": 822}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "list", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 91, "bytes": 7006846, "gzip_bytes": 729139}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 12, "bytes": 467259}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 4, "total_ms": 5, "bytes": 4011}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 5, "total_ms": 8, "bytes": 831}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "list", "queries": 5, "connections": 5, "db_ms": 4, "total_ms": 439, "bytes": 35421168, "gzip_bytes": 3703433}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 41, "bytes": 2137246}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 4, "bytes": 4014}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 7, "bytes": 836}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "list", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 899, "bytes": 71502391, "gzip_bytes": 7503559}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 69, "bytes": 3954168}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 4, "bytes": 4011}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 8, "bytes": 838}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 100, "status": 200, "seconds": 0.02}
+{"phase": "http", "backend": "sqlite", "size": 100, "gunicorn_timeout_s": 900, "runs": 7, "list_median_ms": 15, "list_max_ms": 18, "bytes": 973842, "content_encoding": null, "cpu_s": 0.016, "rss_idle_mb": 74, "rss_peak_mb": 80, "detail_while_busy_ms": 16, "control_center_ms": 7}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 1000, "status": 200, "seconds": 0.1}
+{"phase": "http", "backend": "sqlite", "size": 1000, "gunicorn_timeout_s": 900, "runs": 5, "list_median_ms": 92, "list_max_ms": 96, "bytes": 7006846, "content_encoding": null, "cpu_s": 0.088, "rss_idle_mb": 74, "rss_peak_mb": 99, "detail_while_busy_ms": 75, "control_center_ms": 6}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 5000, "status": 200, "seconds": 0.45}
+{"phase": "http", "backend": "sqlite", "size": 5000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 459, "list_max_ms": 485, "bytes": 35421168, "content_encoding": null, "cpu_s": 0.447, "rss_idle_mb": 74, "rss_peak_mb": 199, "detail_while_busy_ms": 352, "control_center_ms": 8}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 10000, "status": 200, "seconds": 1.01}
+{"phase": "http", "backend": "sqlite", "size": 10000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 916, "list_max_ms": 992, "bytes": 71502391, "content_encoding": null, "cpu_s": 0.903, "rss_idle_mb": 74, "rss_peak_mb": 331, "detail_while_busy_ms": 852, "control_center_ms": 10}

@@ -1,6 +1,9 @@
 import sqlite3
 from pathlib import Path
 
+from backend.storage import session_migration
+from backend.storage.job_list_migration import migrate_sqlite
+
 
 class Database:
     def __init__(self, db_path: str):
@@ -40,3 +43,5 @@ class Database:
                     conn.execute(sql)
             for sql in index_migrations:
                 conn.execute(sql)
+        session_migration.migrate_sqlite(self)
+        migrate_sqlite(self)

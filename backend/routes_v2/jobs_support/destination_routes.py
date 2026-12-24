@@ -9,6 +9,7 @@ from backend.routes_v2.jobs_support.errors import (
 )
 
 from backend.routes_v2.jobs_support.serialization import serialize_job
+from backend.routes_v2.jobs_support.serialization_context import build_serialization_context
 
 from backend.routes_v2.jobs_support.request_validation import (
     validate_destination_name,
@@ -45,7 +46,7 @@ def register_destination_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/resend")
     def resend_to_destination_v2(job_id):
@@ -75,7 +76,7 @@ def register_destination_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/destination/cancel")
     def cancel_local_destination_download_v2(job_id):
@@ -90,4 +91,4 @@ def register_destination_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))

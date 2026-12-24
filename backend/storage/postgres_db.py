@@ -1,6 +1,9 @@
 import psycopg
 from psycopg.rows import dict_row
 
+from backend.storage import session_migration
+from backend.storage.job_list_migration import migrate_postgres
+
 
 class PostgresDatabase:
     def __init__(self, dsn: str):
@@ -27,3 +30,6 @@ class PostgresDatabase:
                     "ALTER TABLE jobs ADD COLUMN IF NOT EXISTS provider_error_fingerprint TEXT DEFAULT NULL"
                 )
             conn.commit()
+
+        session_migration.migrate_postgres(self)
+        migrate_postgres(self)

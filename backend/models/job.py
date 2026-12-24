@@ -1,4 +1,13 @@
 from dataclasses import dataclass
+from typing import NamedTuple
+
+
+class StatusSummary(NamedTuple):
+    """A user's jobs sharing one stored status."""
+
+    status: str
+    total: int
+    destination_pending: int  # to be sent to a destination and not sent yet
 
 
 @dataclass

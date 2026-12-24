@@ -235,6 +235,25 @@ Expected output ends with:
 ---
 
 
+### run_jobs_ui_test.sh — Jobs page in a browser
+
+```bash
+(cd frontend-next && npm run build)
+scripts/tests/run_jobs_ui_test.sh sqlite     # or postgres
+```
+
+Playwright scenarios, timings and screenshots of the Jobs page and the Dashboard
+on a throwaway instance holding 100, 1 000 and 10 000 jobs. `UI_DIST` serves another build and
+`UI_STEPS=measure` only measures it; `UI_OUT` keeps the results. Needs
+`npm ci` in `scripts/tests/e2e`, Redis, and Docker for PostgreSQL.
+
+The throwaway-instance scripts (this one, `scripts/bench/run.sh`,
+`run_upgrade_test.sh`) work under `/var/tmp` and remove everything on success,
+failure and interruption; `L2N_KEEP_WORK=1` keeps the directory.
+`scripts/tests/test_bench_cleanup.sh` checks this.
+
+---
+
 ## CI runners (GitHub Actions)
 
 `scripts/ci/` contains scripts designed to run in GitHub Actions without any pre-existing application, secrets, or external services. Each script:

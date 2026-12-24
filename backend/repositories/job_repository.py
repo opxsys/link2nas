@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from backend.models.job import Job
+from backend.models.job import Job, StatusSummary
 
 
 class JobRepository(ABC):
@@ -11,7 +11,24 @@ class JobRepository(ABC):
     def get_by_id(self, user_id: str, job_id: str) -> Job | None: ...
 
     @abstractmethod
-    def list_for_user(self, user_id: str) -> list[Job]: ...
+    def list_for_user(self, user_id: str, statuses: list[str] | None = None) -> list[Job]: ...
+
+    @abstractmethod
+    def summarize_for_user(self, user_id: str) -> list[StatusSummary]: ...
+
+    @abstractmethod
+    def group_for_list(self, user_id: str, search: str) -> list[tuple[str, str, str, int]]: ...
+
+    @abstractmethod
+    def has_active_jobs(self, user_id: str, recent_since: str) -> bool: ...
+
+    @abstractmethod
+    def count_finished_between(self, user_id: str, since: str, until: str) -> tuple[int, int]:
+        ...
+
+    @abstractmethod
+    def page_for_list(self, user_id: str, search: str, *, statuses: list[str] | None, provider: str,
+                      destination: str, sort: str, descending: bool, limit: int, offset: int) -> list[dict]: ...
 
     @abstractmethod
     def get_existing_by_source(

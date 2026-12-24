@@ -16,7 +16,7 @@ It is designed for self-hosted use on a trusted network. Validation on your own 
 
 - **Providers:** RealDebrid and AllDebrid, configured as per-user profiles
 - **Destinations:** links-only, local storage, Synology NAS — per-user profiles
-- **Jobs:** create, start, refresh, file selection, unrestrict, send, resend, cancel, restart, delete
+- **Jobs:** create, start, refresh, file selection, unrestrict, send, resend, cancel, restart, delete; paginated list with server-side search, filters and sorting
 - **Multi-file torrents:** browse and select individual files before sending
 - **Batch upload:** submit multiple `.torrent` files in one operation
 - **qBittorrent / Prowlarr compatibility:** API endpoint for remote add via `qbittorrent:write` scope

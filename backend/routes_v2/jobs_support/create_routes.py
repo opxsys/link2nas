@@ -30,6 +30,7 @@ from backend.routes_v2.jobs_support.helpers import (
 )
 
 from backend.routes_v2.jobs_support.serialization import serialize_job
+from backend.routes_v2.jobs_support.serialization_context import build_serialization_context
 
 from backend.routes_v2.jobs_support.request_validation import (
     ALLOWED_SOURCE_TYPES,
@@ -89,7 +90,7 @@ def register_create_job_routes(jobs_v2_bp):
                 destination_config_id=destination_config_id,
             )
 
-            return jsonify(serialize_job(job)), 201
+            return jsonify(serialize_job(job, build_serialization_context(ctx))), 201
 
         except Exception as exc:
             if isinstance(exc, (
@@ -140,6 +141,7 @@ def register_create_job_routes(jobs_v2_bp):
             )
 
             final_results = []
+            context = build_serialization_context(ctx)
 
             for job, reused in results:
                 item_error = None
@@ -170,7 +172,7 @@ def register_create_job_routes(jobs_v2_bp):
                     service.job_repository.update_status_state(job)
 
                 final_results.append({
-                    "job": serialize_job(job),
+                    "job": serialize_job(job, context),
                     "reused": reused,
                     "error": item_error,
                 })
@@ -256,7 +258,7 @@ def register_create_job_routes(jobs_v2_bp):
                     service.job_repository.update_status_state(job)
 
             return jsonify({
-                "job": serialize_job(job),
+                "job": serialize_job(job, build_serialization_context(ctx)),
                 "reused": reused,
                 "error": item_error,
             }), 200 if reused else 201

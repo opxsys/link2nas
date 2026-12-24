@@ -7,6 +7,7 @@ from flask import Blueprint, jsonify, request, current_app
 from werkzeug.security import check_password_hash
 
 from backend.models.api_token import ApiToken
+from backend.routes_v2._context import get_user_context
 from backend.services_v2.rate_limit_service import rate_limit_response
 
 
@@ -129,3 +130,10 @@ def logout_v2():
             token_repo.deactivate(token.user_id, token.id)
 
     return jsonify({"ok": True}), 200
+
+
+@auth_v2_bp.post("/activity")
+def activity():
+    """The web interface reports a user gesture: the session's delay starts again."""
+    get_user_context(user_activity=True)
+    return "", 204

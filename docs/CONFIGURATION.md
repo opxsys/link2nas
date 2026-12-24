@@ -40,6 +40,23 @@ See [SECURITY.md](SECURITY.md) for the full security model.
 
 ---
 
+## Session inactivity
+
+Admin > Security > **Session inactivity** ends a session left unused for that long: 5 to 1440 minutes,
+default 30, or `0` to disable the expiry. It applies to every way of signing in (password, magic link, OIDC, Cloudflare Access); the next
+request gets `401 session_expired` and the user signs in again.
+
+- In the web interface, only the user's gestures count: clicks, keys, wheel, touch. The automatic refresh of
+  an open tab does not.
+- Any other client using a session token is active whenever it calls. A script idle for longer than the delay
+  has to sign in again.
+- User API keys (Prowlarr, qBittorrent clients) are not sessions and do not expire this way.
+- A shorter delay applies at once. A longer one, or `0`, never brings back a session that had already expired.
+- After a rollback to beta.9, a stored `0` must be replaced before the security settings can be saved again.
+- With OIDC or Cloudflare Access, signing in again is one click as long as the provider keeps its own session.
+
+---
+
 ## Single-user mode
 
 | Variable | Default | Description |
@@ -59,7 +76,7 @@ When `LINK2NAS_SINGLE_USER_MODE=true`:
 - Normal password login is not required — the account may have no password hash (`password_hash=None`).
 - The Next UI hides sections irrelevant to a solo installation: Admin Users, Admin Announcements, multi-user email templates (invitation, password reset, email verification, magic login, announcement), most auth rate-limit counters, the Password Policy section, and multi-user TTL security fields.
 - Settings > API Keys remains accessible for Prowlarr and qBittorrent integration.
-- The session inactivity timeout still applies if configured in Admin > Security.
+- There is no session to sign in to, so the session inactivity setting of Admin > Security does not apply.
 
 ### What single-user mode does not do
 
@@ -277,6 +294,32 @@ The database schema is applied automatically on startup.
 
 ---
 
+### Upgrading a large database (job list columns)
+
+From 3.7.0-beta.10, the first start fills columns used by the paginated job list.
+It runs while the application loads, in batches of 500 jobs, each committed on
+its own.
+
+- **Duration.** 16 100 jobs took 0.6 s on SQLite and 5.9 s on PostgreSQL on the
+  test machine. At that PostgreSQL rate, 100 000 jobs would take about 40 s and
+  1 000 000 about 6 minutes. These two figures are extrapolations, not tests.
+- **Availability.** The web service answers no request until the fill ends; a
+  reverse proxy returns an error meanwhile.
+- **Gunicorn timeout.** With the pinned Gunicorn 26.0.0, `--timeout` does not
+  apply while the application loads (checked with `-t 2` and an 8 s load), so a
+  long fill is not killed. Other versions or process managers may differ.
+- **Interruption.** A stop, crash or restart loses at most the batch in progress.
+  The next start of any service (web, worker, scheduler, local download worker)
+  continues with the rows left. Nothing has to be run by hand. A supervisor that
+  restarts the container before it answers only delays completion, as long as
+  each run lasts long enough to commit at least one batch.
+- **Progress.** `SELECT COUNT(*) FROM jobs WHERE derived_version IS NULL;` gives
+  the number of rows left.
+
+Back up the database before upgrading, as for any release.
+
+---
+
 ## Redis and queues
 
 | Variable | Default | Description |
@@ -327,6 +370,31 @@ Increasing `WEB_CONCURRENCY` beyond `1` is an advanced configuration that must b
 - Monitoring and log aggregation in place to detect issues across workers
 
 ---
+
+### Compression and caching
+
+The build writes a Brotli (`.br`) and a gzip (`.gz`) copy of each text file of
+the interface, and Link2NAS sends the one the browser accepts. Nothing is
+compressed at run time. API responses are not compressed by the application.
+
+| Files | `Cache-Control` |
+|---|---|
+| `/assets/*` (content hash in the name) | `public, max-age=31536000, immutable` |
+| `index.html`, other files, SPA routes | `no-cache` (revalidated by content) |
+| `/api/...` | `private, no-store` |
+
+A missing file under `/assets/` returns 404. A tab left open across an update
+reloads once when it needs a page it does not have; if the server cannot be
+reached, it says so and waits.
+
+- **Direct install:** browsers offer Brotli only over HTTPS (or on localhost);
+  over plain HTTP they get gzip.
+- **Nginx:** compressed files pass through `proxy_pass` unchanged, and `gzip on`
+  does not encode them again. To compress API responses too, add for example
+  `gzip on; gzip_proxied any; gzip_types application/json;`.
+- **Cloudflare:** passes origin Brotli/gzip through, unless a feature that
+  rewrites content is enabled (it then recompresses), and compresses JSON
+  itself. Do not add a cache rule that stores `/api/` or `index.html`.
 
 ## Providers
 

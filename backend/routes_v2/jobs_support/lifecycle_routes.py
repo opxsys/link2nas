@@ -9,6 +9,7 @@ from backend.routes_v2.jobs_support.errors import (
 )
 
 from backend.routes_v2.jobs_support.serialization import serialize_job
+from backend.routes_v2.jobs_support.serialization_context import build_serialization_context
 
 
 def register_lifecycle_job_routes(jobs_v2_bp):
@@ -26,7 +27,7 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/refresh")
     def refresh_job_v2(job_id):
@@ -41,7 +42,7 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/select-files")
     def select_files_v2(job_id):
@@ -62,7 +63,7 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/unrestrict")
     def unrestrict_job_v2(job_id):
@@ -77,7 +78,7 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/files/<int:file_id>/unrestrict")
     def unrestrict_job_file_v2(job_id, file_id):
@@ -92,7 +93,7 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/restart")
     def restart_job_v2(job_id):
@@ -109,7 +110,7 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))
 
     @jobs_v2_bp.post("/<job_id>/cancel")
     def cancel_job_v2(job_id):
@@ -126,4 +127,4 @@ def register_lifecycle_job_routes(jobs_v2_bp):
         if not job:
             return _error("Not found", 404)
 
-        return jsonify(serialize_job(job))
+        return jsonify(serialize_job(job, build_serialization_context(ctx)))

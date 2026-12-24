@@ -40,6 +40,9 @@ from backend.services_v2.app_settings_support.storage import (
     save_json_setting,
     save_string_setting,
 )
+from backend.services_v2.app_settings_support.session_policy import (
+    DELAY_KEY, next_value, read_policy, validate_delay,
+)
 
 
 class AppSettingsService:
@@ -146,7 +149,6 @@ class AppSettingsService:
             "password_reset_ttl_hours": (1, 24),
             "magic_login_ttl_minutes": (5, 120),
             "email_verification_ttl_hours": (1, 24 * 7),
-            "session_inactivity_minutes": (5, 24 * 60),
         }
 
         for key, (min_value, max_value) in constraints.items():
@@ -157,7 +159,13 @@ class AppSettingsService:
                 max_value=max_value,
             )
 
-        self._save_json_setting(SECURITY_TOKEN_TTL_KEY, merged)
+        merged[DELAY_KEY] = validate_delay(merged.get(DELAY_KEY))
+
+        self.repository.update(
+            SECURITY_TOKEN_TTL_KEY,
+            lambda stored: next_value(stored, merged, DEFAULT_SECURITY_TOKEN_TTL[DELAY_KEY]),
+            self.now(),
+        )
         return merged
 
     def get_password_policy(self) -> dict:
@@ -249,6 +257,11 @@ class AppSettingsService:
 
     def get_session_inactivity_minutes(self) -> int:
         return int(self.get_security_token_ttl()["session_inactivity_minutes"])
+
+    def get_session_policy(self):
+        """(delay in minutes, sessions last active before this are expired), read together."""
+        stored = self.repository.get(SECURITY_TOKEN_TTL_KEY)
+        return read_policy(stored.value_json if stored else None, DEFAULT_SECURITY_TOKEN_TTL[DELAY_KEY])
 
     def get_restart_cooldowns(self) -> dict:
         return self._get_json_setting(

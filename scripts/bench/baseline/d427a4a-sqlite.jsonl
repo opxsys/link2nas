@@ -1,0 +1,63 @@
+{"phase": "meta", "backend": "sqlite", "revision": "d427a4a", "python": "3.13.5", "cpus": 4, "date": "2026-12-23"}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "list", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 16, "bytes": 973842, "gzip_bytes": 115950}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 5, "bytes": 23222}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 4, "bytes": 2993}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 6, "bytes": 822}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "page", "queries": 4, "connections": 4, "db_ms": 2, "total_ms": 4, "bytes": 23334}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 3, "total_ms": 4, "bytes": 13272}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 3, "total_ms": 6, "bytes": 46099}
+{"phase": "internal", "backend": "sqlite", "size": 100, "call": "page-last", "queries": 3, "connections": 3, "db_ms": 2, "total_ms": 3, "bytes": 483}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "list", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 92, "bytes": 7006846, "gzip_bytes": 729003}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 11, "bytes": 467259}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 4, "bytes": 4011}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 6, "bytes": 831}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "page", "queries": 4, "connections": 4, "db_ms": 4, "total_ms": 6, "bytes": 23264}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 5, "total_ms": 7, "bytes": 23335}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 7, "total_ms": 13, "bytes": 91787}
+{"phase": "internal", "backend": "sqlite", "size": 1000, "call": "page-last", "queries": 3, "connections": 3, "db_ms": 4, "total_ms": 5, "bytes": 496}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "list", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 438, "bytes": 35421168, "gzip_bytes": 3702726}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 42, "bytes": 2137246}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 4, "bytes": 4014}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 3, "total_ms": 7, "bytes": 836}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "page", "queries": 4, "connections": 4, "db_ms": 11, "total_ms": 13, "bytes": 23289}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 16, "total_ms": 18, "bytes": 23343}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 23, "total_ms": 34, "bytes": 92149}
+{"phase": "internal", "backend": "sqlite", "size": 5000, "call": "page-last", "queries": 3, "connections": 3, "db_ms": 10, "total_ms": 12, "bytes": 506}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "list", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 911, "bytes": 71502391, "gzip_bytes": 7503591}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "status", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 72, "bytes": 3954168}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "detail", "queries": 5, "connections": 5, "db_ms": 3, "total_ms": 5, "bytes": 4011}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "control-center", "queries": 6, "connections": 6, "db_ms": 4, "total_ms": 9, "bytes": 838}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "page", "queries": 4, "connections": 4, "db_ms": 20, "total_ms": 23, "bytes": 23319}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "page-search-filter-sort", "queries": 4, "connections": 4, "db_ms": 31, "total_ms": 33, "bytes": 23350}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "page-200-by-size", "queries": 4, "connections": 4, "db_ms": 43, "total_ms": 54, "bytes": 92189}
+{"phase": "internal", "backend": "sqlite", "size": 10000, "call": "page-last", "queries": 4, "connections": 4, "db_ms": 22, "total_ms": 24, "bytes": 23288}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 100, "status": 200, "seconds": 0.02}
+{"phase": "http-page", "backend": "sqlite", "size": 100, "call": "page", "runs": 20, "median_ms": 5.1, "max_ms": 6.5, "bytes": 23334, "cpu_ms": 5.0, "rss_idle_mb": 74, "rss_peak_mb": 92}
+{"phase": "http-page", "backend": "sqlite", "size": 100, "call": "page-search-filter-sort", "runs": 20, "median_ms": 5.2, "max_ms": 16.1, "bytes": 13272, "cpu_ms": 5.0, "rss_idle_mb": 74, "rss_peak_mb": 116}
+{"phase": "http-page", "backend": "sqlite", "size": 100, "call": "page-200-by-size", "runs": 20, "median_ms": 5.7, "max_ms": 7.4, "bytes": 46099, "cpu_ms": 6.0, "rss_idle_mb": 74, "rss_peak_mb": 116}
+{"phase": "http-page", "backend": "sqlite", "size": 100, "call": "page-last", "runs": 20, "median_ms": 3.6, "max_ms": 15.2, "bytes": 483, "cpu_ms": 3.5, "rss_idle_mb": 74, "rss_peak_mb": 122}
+{"phase": "http", "backend": "sqlite", "size": 100, "gunicorn_timeout_s": 900, "runs": 7, "list_median_ms": 15, "list_max_ms": 18, "bytes": 973842, "content_encoding": null, "cpu_s": 0.016, "rss_idle_mb": 74, "rss_peak_mb": 80, "detail_while_busy_ms": 15, "control_center_ms": 7}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 1000, "status": 200, "seconds": 0.1}
+{"phase": "http-page", "backend": "sqlite", "size": 1000, "call": "page", "runs": 20, "median_ms": 7.0, "max_ms": 9.0, "bytes": 23264, "cpu_ms": 6.5, "rss_idle_mb": 74, "rss_peak_mb": 117}
+{"phase": "http-page", "backend": "sqlite", "size": 1000, "call": "page-search-filter-sort", "runs": 20, "median_ms": 9.0, "max_ms": 22.0, "bytes": 23335, "cpu_ms": 9.5, "rss_idle_mb": 74, "rss_peak_mb": 187}
+{"phase": "http-page", "backend": "sqlite", "size": 1000, "call": "page-200-by-size", "runs": 20, "median_ms": 13.3, "max_ms": 14.2, "bytes": 91787, "cpu_ms": 13.0, "rss_idle_mb": 74, "rss_peak_mb": 193}
+{"phase": "http-page", "backend": "sqlite", "size": 1000, "call": "page-last", "runs": 20, "median_ms": 5.3, "max_ms": 20.3, "bytes": 496, "cpu_ms": 5.5, "rss_idle_mb": 74, "rss_peak_mb": 217}
+{"phase": "http", "backend": "sqlite", "size": 1000, "gunicorn_timeout_s": 900, "runs": 5, "list_median_ms": 95, "list_max_ms": 105, "bytes": 7006846, "content_encoding": null, "cpu_s": 0.092, "rss_idle_mb": 74, "rss_peak_mb": 99, "detail_while_busy_ms": 78, "control_center_ms": 7}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 5000, "status": 200, "seconds": 0.47}
+{"phase": "http-page", "backend": "sqlite", "size": 5000, "call": "page", "runs": 20, "median_ms": 15.1, "max_ms": 17.9, "bytes": 23289, "cpu_ms": 15.0, "rss_idle_mb": 74, "rss_peak_mb": 118}
+{"phase": "http-page", "backend": "sqlite", "size": 5000, "call": "page-search-filter-sort", "runs": 20, "median_ms": 20.1, "max_ms": 33.7, "bytes": 23343, "cpu_ms": 20.5, "rss_idle_mb": 74, "rss_peak_mb": 189}
+{"phase": "http-page", "backend": "sqlite", "size": 5000, "call": "page-200-by-size", "runs": 20, "median_ms": 36.0, "max_ms": 40.1, "bytes": 92149, "cpu_ms": 36.0, "rss_idle_mb": 74, "rss_peak_mb": 194}
+{"phase": "http-page", "backend": "sqlite", "size": 5000, "call": "page-last", "runs": 20, "median_ms": 13.6, "max_ms": 29.3, "bytes": 506, "cpu_ms": 13.5, "rss_idle_mb": 74, "rss_peak_mb": 217}
+{"phase": "http", "backend": "sqlite", "size": 5000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 484, "list_max_ms": 528, "bytes": 35421168, "content_encoding": null, "cpu_s": 0.47, "rss_idle_mb": 74, "rss_peak_mb": 198, "detail_while_busy_ms": 367, "control_center_ms": 8}
+{"phase": "http-default-timeout", "backend": "sqlite", "size": 10000, "status": 200, "seconds": 1.02}
+{"phase": "http-page", "backend": "sqlite", "size": 10000, "call": "page", "runs": 20, "median_ms": 25.3, "max_ms": 32.6, "bytes": 23319, "cpu_ms": 26.5, "rss_idle_mb": 74, "rss_peak_mb": 118}
+{"phase": "http-page", "backend": "sqlite", "size": 10000, "call": "page-search-filter-sort", "runs": 20, "median_ms": 35.1, "max_ms": 48.9, "bytes": 23350, "cpu_ms": 35.5, "rss_idle_mb": 74, "rss_peak_mb": 189}
+{"phase": "http-page", "backend": "sqlite", "size": 10000, "call": "page-200-by-size", "runs": 20, "median_ms": 57.4, "max_ms": 62.3, "bytes": 92189, "cpu_ms": 57.0, "rss_idle_mb": 74, "rss_peak_mb": 195}
+{"phase": "http-page", "backend": "sqlite", "size": 10000, "call": "page-last", "runs": 20, "median_ms": 26.0, "max_ms": 40.7, "bytes": 23288, "cpu_ms": 26.5, "rss_idle_mb": 74, "rss_peak_mb": 219}
+{"phase": "http", "backend": "sqlite", "size": 10000, "gunicorn_timeout_s": 900, "runs": 3, "list_median_ms": 938, "list_max_ms": 1036, "bytes": 71502391, "content_encoding": null, "cpu_s": 0.923, "rss_idle_mb": 74, "rss_peak_mb": 328, "detail_while_busy_ms": 919, "control_center_ms": 13}
+{"phase": "writes", "backend": "sqlite", "size": 10000, "call": "refresh", "rounds": 300, "median_ms": 0.71, "p95_ms": 0.92}
+{"phase": "writes", "backend": "sqlite", "size": 10000, "call": "refresh-unchanged", "rounds": 300, "median_ms": 0.63, "p95_ms": 0.76}
+{"phase": "writes", "backend": "sqlite", "size": 10000, "call": "destination-progress", "rounds": 300, "median_ms": 0.59, "p95_ms": 0.72}
+{"phase": "writes", "backend": "sqlite", "size": 10000, "call": "create", "rounds": 300, "median_ms": 0.74, "p95_ms": 0.91}
+{"phase": "startup", "backend": "sqlite", "size": 16100, "call": "first-start-fill", "median_ms": 614.0}
+{"phase": "startup", "backend": "sqlite", "size": 16100, "call": "start", "median_ms": 12.4}

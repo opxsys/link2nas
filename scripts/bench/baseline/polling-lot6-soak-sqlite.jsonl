@@ -1,0 +1,9 @@
+{"phase":"soak","step":"10 visits","heap_mb":5.2,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"50 visits","heap_mb":5.4,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"100 visits","heap_mb":5.5,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"150 visits","heap_mb":5.6,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"200 visits","heap_mb":5.8,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"2 min polling","heap_mb":6.1,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"4 min polling","heap_mb":6.1,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"6 min polling","heap_mb":6.1,"dom_nodes":2641,"listeners":396}
+{"phase":"soak","step":"total","polls_per_min":12}

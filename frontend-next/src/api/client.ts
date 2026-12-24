@@ -21,6 +21,8 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
     headers: {
       ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { 'X-Api-Key': token } : {}),
+      // Requests from the interface do not keep a session alive by themselves.
+      'X-Link2NAS-Client': 'web',
       ...((options.headers as Record<string, string> | undefined) ?? {}),
     },
   })
@@ -48,7 +50,8 @@ export async function request<T = unknown>(path: string, options: RequestInit = 
     if (response.status === 401) {
       try {
         const stored = localStorage.getItem(TOKEN_KEY)
-        if (stored) {
+        // Only the token that was refused: another tab may have signed in since.
+        if (stored && stored === token) {
           localStorage.removeItem(TOKEN_KEY)
           window.dispatchEvent(new CustomEvent('auth-expired'))
         }

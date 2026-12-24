@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from flask import request, current_app
 from werkzeug.exceptions import Unauthorized
 
+from backend.services_v2 import session_activity
 from backend.services_v2.user_context import UserContext
 
 
@@ -28,7 +29,8 @@ def _is_account_expired(user) -> bool:
     return expires_at <= datetime.now(UTC)
 
 
-def get_user_context() -> UserContext:
+def get_user_context(*, user_activity: bool = False) -> UserContext:
+    """user_activity: the request reports something the user did."""
     settings = current_app.config["SETTINGS"]
 
     if getattr(settings, "LINK2NAS_SINGLE_USER_MODE", False):
@@ -54,6 +56,12 @@ def get_user_context() -> UserContext:
     if token is None:
         raise ApiAuthError("Invalid API key")
 
+    now = datetime.now(UTC)
+    idle = session_activity.idle_for(token, now)
+    if session_activity.is_expired(idle, now, current_app.config.get("APP_SETTINGS_SERVICE_V2")):
+        token_repo.deactivate(token.user_id, token.id)
+        raise ApiAuthError("session_expired")
+
     user_repo = current_app.config["USER_REPO_V2"]
     user = user_repo.get_by_id(token.user_id)
 
@@ -69,11 +77,15 @@ def get_user_context() -> UserContext:
     allowed_when_password_change_required = {
         "/api/v2/me",
         "/api/v2/me/password",
+        "/api/v2/auth/activity",
     }
 
     if getattr(user, "force_password_change", False):
         if request.path not in allowed_when_password_change_required:
             raise ApiAuthError("Password change required")
+
+    if user_activity or request.headers.get(session_activity.WEB_CLIENT_HEADER) != "web":
+        session_activity.record(token_repo, token, idle, now)
 
     return UserContext(
         user_id=user.id,

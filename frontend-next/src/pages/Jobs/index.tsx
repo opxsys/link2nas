@@ -9,11 +9,24 @@ import JobsToolbar from './JobsToolbar'
 import JobsTable from './JobsTable'
 import JobDetailsSheet from './JobDetailsSheet'
 import JobDeleteModal from './JobDeleteModal'
+import JobDetailsPlaceholder from './JobDetailsPlaceholder'
+import JobsPagination from './JobsPagination'
+import { hasFilters } from './jobsQuery'
+import { usePanelFocus } from './usePanelFocus'
+import { useStableCallback } from '@/lib/useStableCallback'
 
 export default function Jobs() {
   const { t } = useI18n()
   const state = useJobsState()
   useMagnetSelection(state)
+  const panel = usePanelFocus(state.selectedJobId, state.clearSelection)
+  const select = useStableCallback((id: string, fromKeyboard: boolean) => {
+    panel.opening(fromKeyboard)
+    void state.selectJob(id)
+  })
+  const act = useStableCallback(state.performAction)
+  const askDelete = useStableCallback(state.setDeletePendingId)
+  const dismissError = useStableCallback(state.clearActionError)
   const location = useLocation()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<string | null>(null)
@@ -23,13 +36,12 @@ export default function Jobs() {
     const n = ls?.notice ?? null
     const sid = ls?.selectedJobId ?? null
     if (n) setNotice(n)
-    if (n || sid) navigate(location.pathname, { replace: true, state: null })
+    if (n || sid) navigate(location.pathname + location.search, { replace: true, state: null })
     if (sid) void state.selectJob(sid)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const deletePendingJob = state.deletePendingId
-    ? state.jobs.find(j => j.id === state.deletePendingId) ?? null
-    : null
+  const deletePendingJob = state.deletePendingId === state.selectedJob?.id ? state.selectedJob : null
+  const { data, query, setQuery } = state
 
   return (
     <>
@@ -65,38 +77,63 @@ export default function Jobs() {
 
       <div className="flex flex-col gap-4">
         <JobsToolbar
-          filters={state.filters}
-          providers={state.providers}
-          destinations={state.destinations}
+          query={query}
+          facets={data?.facets ?? null}
           hasActiveProvider={state.hasActiveProvider}
-          onFilter={state.setFilter}
-          onRefresh={state.refresh}
+          onChange={setQuery}
+          onRefresh={() => void state.refresh()}
         />
 
         <div className="flex flex-col rounded-lg border border-border bg-card shadow-sm lg:flex-row">
-          <div className="min-w-0 flex-1 overflow-x-auto">
-            <JobsTable
-              jobs={state.filteredJobs}
-              totalJobs={state.jobs.length}
-              hasActiveProvider={state.hasActiveProvider}
-              selectedJobId={state.selectedJobId}
-              onSelect={state.selectJob}
-              onClearFilters={state.clearAllFilters}
-              loading={state.loading}
-            />
+          <div className="min-w-0 flex-1">
+            {/* Dimmed only if the answer is slow, to avoid flicker. */}
+            <div
+              className={`overflow-x-auto transition-opacity ${data && !state.upToDate ? 'opacity-60 delay-300' : ''}`}
+              aria-busy={!state.upToDate && !state.error}
+            >
+              <JobsTable
+                items={data?.items ?? null}
+                total={data?.total ?? 0}
+                failed={state.error !== null}
+                filtered={hasFilters(query)}
+                hasActiveProvider={state.hasActiveProvider}
+                selectedJobId={state.selectedJobId}
+                sort={query.sort}
+                order={query.order}
+                onSort={(sort, order) => setQuery({ sort, order })}
+                onSelect={select}
+                onClearFilters={state.clearAllFilters}
+              />
+            </div>
+            {data && data.total > 0 && (
+              <JobsPagination
+                data={data}
+                onPage={(page) => setQuery({ page })}
+                onPageSize={(perPage) => setQuery({ perPage })}
+              />
+            )}
           </div>
 
-          {state.selectedJob && (
-            <div className="border-t border-border lg:w-[clamp(480px,34vw,620px)] lg:shrink-0 lg:border-l lg:border-t-0">
-              <JobDetailsSheet
-                job={state.selectedJob}
-                actionPending={state.actionPending}
-                actionError={state.actionError}
-                onClose={state.clearSelection}
-                onAction={state.performAction}
-                onDeleteRequest={(id) => state.setDeletePendingId(id)}
-                onDismissError={state.clearActionError}
-              />
+          {state.selectedJobId && (
+            <div
+              {...panel.props}
+              tabIndex={-1}
+              className="border-t border-border focus:outline-none lg:w-[clamp(480px,34vw,620px)] lg:shrink-0 lg:border-l lg:border-t-0"
+            >
+              {state.selectedJob ? (
+                <JobDetailsSheet
+                  key={state.selectedJob.id}
+                  job={state.selectedJob}
+                  actionPending={state.actionPending}
+                  actionError={state.actionError}
+                  onClose={state.clearSelection}
+                  onAction={act}
+                  onDeleteRequest={askDelete}
+                  onDismissError={dismissError}
+                />
+              ) : (
+                <JobDetailsPlaceholder error={state.detailError} onClose={state.clearSelection} />
+              )}
             </div>
           )}
         </div>

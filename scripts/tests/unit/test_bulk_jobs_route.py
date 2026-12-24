@@ -70,13 +70,12 @@ def _repo(configs):
 class BulkRouteTests(unittest.TestCase):
     def setUp(self):
         context = UserContext(user_id="user-1", role="user")
-        for module in ("create_routes", "serialization"):
-            patcher = patch(
-                f"backend.routes_v2.jobs_support.{module}.get_user_context",
-                return_value=context,
-            )
-            patcher.start()
-            self.addCleanup(patcher.stop)
+        patcher = patch(
+            "backend.routes_v2.jobs_support.create_routes.get_user_context",
+            return_value=context,
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def _client(self, *, providers=None, destinations=None, local_space=False):
         providers = [_config("realdebrid", "prov-1")] if providers is None else providers

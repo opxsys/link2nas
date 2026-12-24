@@ -3,13 +3,6 @@ import type { RealJob } from '@/api/jobs'
 // Re-export for component convenience
 export type { RealJob, RealJobFile } from '@/api/jobs'
 
-export interface JobsFilters {
-  search: string
-  status: string
-  provider: string
-  destination: string
-}
-
 /** Display name for a job: prefer filename, then safe fallbacks by source type. */
 export function jobName(job: RealJob): string {
   if (job.filename) return job.filename
