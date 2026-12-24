@@ -145,4 +145,3 @@ class JobListMixin:
                   *PICKED_UP, off, off, *TO_SEND, *SENDING_OVER)
         with self.db.connect() as conn:
             return bool(conn.execute(sql, values).fetchone()["active"])
-
