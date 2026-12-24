@@ -2,7 +2,16 @@ import type { Translations } from './en'
 
 export const fr: Translations = {
   // Navigation labels
-  navDashboard:     'Tableau de bord',
+  navDashboard:     'Accueil',
+  navMenu: 'Menu',
+  navSections: 'Autres rubriques',
+  navMain: 'Navigation principale',
+  navUnread: 'annonces non lues',
+  skipToContent: 'Aller au contenu',
+  accountShort: 'Compte',
+  notFoundTitle: 'Page introuvable',
+  notFoundDesc: 'Cette adresse ne correspond à aucune page.',
+  backHome: 'Retour à l’accueil',
   navJobs:          'Jobs',
   navAnnouncements: 'Annonces',
   navProwlarr:      'Prowlarr',
@@ -40,11 +49,8 @@ export const fr: Translations = {
   themeColorblind:   'Daltonien',
   // Accessible labels — app shell
   ariaGoHome:          "Aller à l'accueil",
-  ariaAccountSettings: 'Aller aux paramètres du compte',
   ariaExpandSidebar:   'Développer la barre latérale',
   ariaCollapseSidebar: 'Réduire la barre latérale',
-  ariaOpenNav:         'Ouvrir la navigation',
-  ariaMobileNav:       'Navigation',
   ariaCloseNav:        'Fermer la navigation',
   ariaSelectTheme:        'Sélectionner le thème',
   ariaAnnouncementBanner: "Bannière d'annonce",
@@ -239,7 +245,7 @@ export const fr: Translations = {
 
   // Dashboard
   dashboardDesc:          "Vue d'ensemble de l'activité et des jobs récents.",
-  dashboardLoadFailed:    "Impossible de charger le tableau de bord. Veuillez réessayer.",
+  dashboardLoadFailed:    "Impossible de charger l’accueil. Veuillez réessayer.",
   serverUnreachable:      "Le serveur est injoignable. Nouvelle tentative…",
   pageUnavailable:        "Cette page n'a pas pu être chargée. Vérifiez la connexion, puis rechargez.",
   pageReload:             "Recharger",
@@ -499,7 +505,7 @@ export const fr: Translations = {
   sectionNavigation:    'Navigation',
   homePageOnLogin:      "Page d'accueil à la connexion",
   homePageDescPre:      "Page affichée à l'ouverture de",
-  prowlarrFallbackNote: "Prowlarr est désactivé — retour au Tableau de bord.",
+  prowlarrFallbackNote: "Prowlarr est désactivé — retour à l’accueil.",
   save:                 'Enregistrer',
   saved:                'Enregistré.',
   // Accessibility / theme
@@ -669,7 +675,7 @@ export const fr: Translations = {
   // Prowlarr settings
   sectionProwlarrIntegration: 'Intégration Prowlarr',
   prowlarrEnableLabel:        'Activer Prowlarr',
-  prowlarrEnableDesc:         'Afficher Prowlarr dans la barre latérale quand une URL est configurée.',
+  prowlarrEnableDesc:         'Afficher Prowlarr dans le menu quand une URL est configurée.',
   prowlarrUrlLabel:           'URL Prowlarr',
   prowlarrOpenModeLabel:      "Mode d'ouverture",
   prowlarrOpenModeIframe:     'Iframe (intégré)',

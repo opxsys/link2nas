@@ -22,7 +22,7 @@ export default function SectionCard({
     <div className={cn('rounded-lg border border-border bg-card shadow-sm', className)}>
       <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
           {description && (
             <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
           )}

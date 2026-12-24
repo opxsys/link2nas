@@ -50,5 +50,7 @@ export default {
   plugins: [
     // Touch screens get 44 px targets; a mouse keeps the compact sizes.
     plugin(({ addVariant }) => addVariant('pointer-coarse', '@media (pointer: coarse)')),
+    // Phones held sideways: too short to keep the menu fixed around the content.
+    plugin(({ addVariant }) => addVariant('short', '@media (max-height: 400px)')),
   ],
 }

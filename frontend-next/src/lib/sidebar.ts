@@ -1,16 +1,23 @@
-const STORAGE_KEY = 'link2nas-sidebar-collapsed'
+/** Manual choice of an open or folded side menu, remembered per width band. */
+export type Band = 'wide' | 'medium'
 
-export function getStoredSidebarState(): boolean {
+const KEY = 'link2nas-sidebar'
+/** Written by beta.10 and earlier: "true" meant folded on a desktop screen. */
+const LEGACY_KEY = 'link2nas-sidebar-collapsed'
+
+export function getStoredRailChoices(): Partial<Record<Band, boolean>> {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'true'
+    const stored = localStorage.getItem(KEY)
+    if (stored) return JSON.parse(stored) as Partial<Record<Band, boolean>>
+    return localStorage.getItem(LEGACY_KEY) === 'true' ? { wide: false } : {}
   } catch {
-    return false
+    return {}
   }
 }
 
-export function storeSidebarState(collapsed: boolean): void {
+export function storeRailChoices(choices: Partial<Record<Band, boolean>>): void {
   try {
-    localStorage.setItem(STORAGE_KEY, String(collapsed))
+    localStorage.setItem(KEY, JSON.stringify(choices))
   } catch {
     // localStorage unavailable
   }

@@ -74,7 +74,7 @@ for title, level, kind in (("Maintenance du NAS samedi 8 h", "warning", "mainten
     call("POST", "/api/v2/admin/announcements", {
         "title": title, "body": "Contenu fictif : le partage sera indisponible environ une heure.",
         "severity": level, "type": kind, "is_active": True, "enabled": True,
-        "show_banner": True, "audience": "all"})
+        "show_as_banner": True, "audience": "all"})
 call("POST", "/api/v2/me/api-keys", {"name": "Script de sauvegarde", "scopes": ["jobs:read"]})
 channel = call("POST", "/api/v2/notifications/configs", {
     "name": "Gotify maison", "channel": "gotify", "is_enabled": True,

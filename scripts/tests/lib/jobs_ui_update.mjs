@@ -75,7 +75,12 @@ export function updateScenarios({ state, open, browser, base }) {
     opened.page.on('load', () => opened.loads++)
     return opened
   }
-  const goTo = (page, path) => page.locator(`a[href="${path}"]`).first().click()
+  const goTo = async (page, path) => {
+    const link = page.locator(`a[href="${path}"]`)
+    // The less used pages are behind "Menu".
+    if (!(await link.count())) await page.click('button[data-menu]')
+    await link.first().click()
+  }
 
   list.push(['update: a lost network says so and never reloads by itself', async () => {
     const one = await tab('/dashboard')

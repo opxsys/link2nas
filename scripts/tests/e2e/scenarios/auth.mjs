@@ -27,9 +27,17 @@ export function authScenarios({ page, at, goto, stored, signIn, signOut }) {
       const seen = []
       for (const name of ['jobs', 'announcements', 'prowlarr', 'notifications', 'settings', 'admin',
         'maintenance', 'dashboard']) {
-        const link = page.locator(`aside a[href="/${name}"]`)
-        if (!(await link.count())) continue
-        await link.first().click()
+        // Three entries are always in view; the others are behind "Menu".
+        let link = page.locator(`nav[aria-label="Main navigation"] a[href="/${name}"]`)
+        if (!(await link.count())) {
+          await page.click('button[data-menu]')
+          link = page.getByRole('dialog').locator(`a[href="/${name}"]`)
+          if (!(await link.count())) {
+            await page.keyboard.press('Escape')
+            continue
+          }
+        }
+        await link.click()
         await at('/' + name)
         seen.push(name)
       }
@@ -56,7 +64,7 @@ export function authScenarios({ page, at, goto, stored, signIn, signOut }) {
     }],
     ['account menu opens /settings', async () => {
       await goto('/dashboard')
-      await page.click('header button[aria-haspopup=menu]')
+      await page.click('button[data-account]')
       await page.getByText('My Account', { exact: true }).click()
       await at('/settings')
     }],

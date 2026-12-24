@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Loader2, AlertCircle, RefreshCw, CheckCircle2, XCircle, Copy, Plus, X } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { useSmtpStatus } from '@/lib/useSmtpStatus'
 import { useI18n } from '@/i18n'
 import {
@@ -128,7 +129,7 @@ export default function AdminUsers() {
   if (view === 'edit' && editingUser) return <AdminUserEdit user={editingUser} onSave={handleEditSave} onCancel={() => { setView('list'); setEditingUser(null) }} />
 
   return (
-    <>
+    <TooltipProvider delayDuration={400}>
     <SectionCard
       title={t('adminUsersTitle')}
       description={t('adminUsersDesc')}
@@ -230,6 +231,6 @@ export default function AdminUsers() {
         onClose={() => setDeletePendingUser(null)}
       />
     )}
-    </>
+    </TooltipProvider>
   )
 }

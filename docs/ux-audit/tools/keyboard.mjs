@@ -2,19 +2,16 @@
 // Escape closes, and the focus returns to the button that opened it.
 //   node keyboard.mjs <env file> [chromium|firefox|webkit]
 import { WINDOWS } from './pages.mjs'
-import { launch, openSession, readEnv, signIn, t } from './session.mjs'
+import { launch, openSession, readEnv, signIn } from './session.mjs'
 
 const [envFile, engine = 'chromium'] = process.argv.slice(2)
 const env = readEnv(envFile)
 const browser = await launch(engine)
 const token = await signIn(env)
 
-const MENU = {
-  name: 'mobile-menu',
-  path: '/dashboard',
-  size: { width: 390, height: 844 },
-  opener: (page) => page.getByRole('button', { name: t('ariaOpenNav') }),
-}
+// The same two windows, opened from the phone bars.
+const PHONE = WINDOWS.filter((w) => w.name === 'menu' || w.name === 'account')
+  .map((w) => ({ ...w, name: `${w.name}-phone`, size: { width: 390, height: 844 } }))
 
 /** Where the focus is: in the window, lost to the browser's own bars, or on the page behind. */
 const where = (page) => page.evaluate(() => {
@@ -61,11 +58,11 @@ async function check(item) {
 }
 
 let failed = 0
-for (const item of [...WINDOWS, MENU]) {
+for (const item of [...WINDOWS, ...PHONE]) {
   const problems = await check(item)
   if (problems.length) failed += 1
   console.log(problems.length ? 'KO' : 'OK', item.name, problems.join('; '))
 }
 await browser.close()
-console.log(`${engine}: ${WINDOWS.length + 1 - failed}/${WINDOWS.length + 1} windows pass`)
+console.log(`${engine}: ${WINDOWS.length + PHONE.length - failed}/${WINDOWS.length + PHONE.length} windows pass`)
 process.exit(failed ? 1 : 0)

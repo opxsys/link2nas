@@ -37,6 +37,7 @@ export const PRIVATE = [
   { name: 'announcements', path: '/announcements' },
   { name: 'notifications', path: '/notifications' },
   { name: 'maintenance', path: '/maintenance' },
+  { name: 'not-found', path: '/adresse-inconnue' },
   ...SETTINGS.map((id) => ({ name: `settings-${id}`, path: `/settings?section=${id}` })),
   ...ADMIN.map((id) => ({ name: `admin-${id}`, path: `/admin?section=${id}` })),
 ]
@@ -45,6 +46,8 @@ const button = (key) => (page) => page.getByRole('button', { name: t(key), exact
 const deleteRow = (index) => (page) => page.locator(`button[aria-label^="${t('delete')} "]`).nth(index)
 
 export const WINDOWS = [
+  { name: 'menu', path: '/dashboard', opener: (page) => page.locator('button[data-menu]') },
+  { name: 'account', path: '/dashboard', opener: (page) => page.locator('button[data-account]') },
   { name: 'job-delete', path: '/jobs', prepare: selectFailedJob, opener: button('delete') },
   { name: 'provider-add', path: '/settings?section=providers', opener: button('addProvider') },
   { name: 'provider-delete', path: '/settings?section=providers', opener: deleteRow(0) },

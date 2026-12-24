@@ -1,6 +1,15 @@
 export const en = {
   // Navigation labels
-  navDashboard:     'Dashboard',
+  navDashboard:     'Home',
+  navMenu: 'Menu',
+  navSections: 'Other sections',
+  navMain: 'Main navigation',
+  navUnread: 'unread announcements',
+  skipToContent: 'Skip to content',
+  accountShort: 'Account',
+  notFoundTitle: 'Page not found',
+  notFoundDesc: 'This address does not match any page.',
+  backHome: 'Back to home',
   navJobs:          'Jobs',
   navAnnouncements: 'Announcements',
   navProwlarr:      'Prowlarr',
@@ -38,11 +47,8 @@ export const en = {
   themeColorblind:   'Colorblind',
   // Accessible labels — app shell
   ariaGoHome:          'Go to home page',
-  ariaAccountSettings: 'Go to account settings',
   ariaExpandSidebar:   'Expand sidebar',
   ariaCollapseSidebar: 'Collapse sidebar',
-  ariaOpenNav:         'Open navigation',
-  ariaMobileNav:       'Navigation',
   ariaCloseNav:        'Close navigation',
   ariaSelectTheme:        'Select theme',
   ariaAnnouncementBanner: 'Announcement banner',
@@ -237,7 +243,7 @@ export const en = {
 
   // Dashboard
   dashboardDesc:          'Activity overview and recent jobs.',
-  dashboardLoadFailed:    'Failed to load dashboard. Please try again.',
+  dashboardLoadFailed:    'Failed to load the home page. Please try again.',
   serverUnreachable:      'The server cannot be reached. Retrying…',
   pageUnavailable:        'This page could not be loaded. Check the connection, then reload.',
   pageReload:             'Reload',
@@ -497,7 +503,7 @@ export const en = {
   sectionNavigation:    'Navigation',
   homePageOnLogin:      'Home page on login',
   homePageDescPre:      'Page shown when you open',
-  prowlarrFallbackNote: 'Prowlarr is disabled — will fall back to Dashboard.',
+  prowlarrFallbackNote: 'Prowlarr is disabled — will fall back to Home.',
   save:                 'Save',
   saved:                'Saved.',
   // Accessibility / theme
@@ -667,7 +673,7 @@ export const en = {
   // Prowlarr settings
   sectionProwlarrIntegration: 'Prowlarr Integration',
   prowlarrEnableLabel:        'Enable Prowlarr',
-  prowlarrEnableDesc:         'Show Prowlarr in the sidebar when a URL is configured.',
+  prowlarrEnableDesc:         'Show Prowlarr in the menu when a URL is configured.',
   prowlarrUrlLabel:           'Prowlarr URL',
   prowlarrOpenModeLabel:      'Open mode',
   prowlarrOpenModeIframe:     'Iframe (embedded)',
