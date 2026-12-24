@@ -1,0 +1,17 @@
+install exit=0 seconds=6
+audit exit=0 seconds=2
+typecheck exit=0 seconds=12
+unit-front exit=0 seconds=19
+build exit=0 seconds=8
+quality exit=0 seconds=62
+suite-sqlite exit=0 seconds=28
+suite-postgres exit=0 seconds=56
+e2e exit=0 seconds=20
+jobsui-sqlite exit=0 seconds=567
+jobsui-postgres exit=0 seconds=622
+load-sqlite exit=0 seconds=50
+poll-sqlite exit=0 seconds=380
+upgrade-sqlite exit=0 seconds=29
+upgrade-postgres exit=0 seconds=268
+docker-update exit=0 seconds=79
+DONE
