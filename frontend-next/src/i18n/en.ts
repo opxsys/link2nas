@@ -264,7 +264,6 @@ export const en = {
   linksOnlyNoDestination: 'Links only — no destination',
 
   // Jobs page
-  jobsDesc:               'Manage and monitor your download jobs.',
   jobsNoActiveProvider:   'No active provider configured.',
   addEnableProvider:      'Add and enable a provider',
   beforeCreatingJobs:     'before creating jobs.',
@@ -381,15 +380,34 @@ export const en = {
   labelCompleted:       'Completed',
   labelCancelled:       'Cancelled',
 
-  // JobProgressCard
-  progress:       'Progress',
-  overall:        'Overall',
-  unknown:        'Unknown',
-  noProgressData: 'No progress data available.',
-  downloaded:     'Downloaded',
-  speed:          'Speed',
-  eta:            'ETA',
-  connections:    'Connections',
+  // JobRoute and the job detail
+  jobDetails:     'Job details',
+  selectJob:      'Choose a job to see its details.',
+  jobRoute:       'Job itinerary',
+  routeSource:    'Source',
+  routeDebrid:    'Debrid',
+  routeDestination: 'Destination',
+  stepDone:       'done',
+  stepNow:        'in progress',
+  stepWait:       'not yet',
+  stepFail:       'failed',
+  stepStop:       'cancelled',
+  errProvider:    'The job failed.',
+  errProviderDo:  'Check the provider in Settings, then restart the job.',
+  errDest:        'The transfer to the destination failed.',
+  errDestDo:      'Test the destination in Settings, then resend the job.',
+  techDetail:     'Technical detail',
+  sourceMagnet:   'Magnet link',
+  sourceTorrent:  'Torrent file',
+  sourceDirect:   'Direct link',
+
+  // Jobs list
+  filters:        'Filters',
+  sortBy:         'Sort by',
+  sortAsc:        'ascending',
+  sortDesc:       'descending',
+  sendingShort:   'Sending',
+  sendFailedShort: 'Sending failed',
 
   // JobFilesTable
   noFilesAvailable: 'No files available',

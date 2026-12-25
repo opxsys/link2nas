@@ -10,12 +10,16 @@ const token = await signIn(env)
 
 /** Runs in the page: each control and text that share painted pixels. */
 function overlaps() {
-  const controls = [...document.querySelectorAll('button, a[href], input, select, textarea')]
+  // An open modal window covers the page: only what it holds can be painted over.
+  const root = document.querySelector('dialog:modal') ?? document.body
+  const controls = [...root.querySelectorAll('button, a[href], input, select, textarea')]
     .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
   const texts = []
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (node.textContent.trim() && !node.parentElement.closest('.sr-only, option, select')) texts.push(node)
+    // Folded-away text is not painted.
+    const hidden = node.parentElement.closest('.sr-only, option, select, details:not([open]) > :not(summary)')
+    if (node.textContent.trim() && !hidden) texts.push(node)
   }
   /** The part of a text rectangle its scrolling or truncating ancestors leave visible. */
   const visible = (node, rect) => {
@@ -33,9 +37,18 @@ function overlaps() {
   const found = new Set()
   for (const control of controls) {
     control.scrollIntoView({ block: 'center', inline: 'nearest' })
-    const a = control.getBoundingClientRect()
+    const box = control.getBoundingClientRect()
+    const row = control.closest('tr')
     for (const node of texts) {
       if (control.contains(node)) continue
+      // In its own row, a button may be taller than its label to be easy to touch:
+      // there the label is what must stay clear.
+      let a = box
+      if (row?.contains(node) && control.textContent.trim()) {
+        const label = document.createRange()
+        label.selectNodeContents(control)
+        a = label.getBoundingClientRect()
+      }
       const range = document.createRange()
       range.selectNodeContents(node)
       for (const rect of range.getClientRects()) {

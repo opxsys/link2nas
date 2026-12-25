@@ -20,8 +20,10 @@ export function usePanelFocus(selectedJobId: string | null, close: () => void) {
       wanted.current = false
       panel.current?.focus()
     } else if (!selectedJobId && opener.current) {
-      // Only if the focus went away with the panel.
-      if (document.activeElement === document.body) opener.current.focus()
+      // Only if the focus is still with the detail that closed: the column
+      // beside the list stays on screen, the rest of it is gone.
+      const at = document.activeElement
+      if (at === document.body || panel.current?.contains(at)) opener.current.focus()
       opener.current = null
     }
   }, [selectedJobId])

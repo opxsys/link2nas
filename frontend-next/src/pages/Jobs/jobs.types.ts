@@ -33,16 +33,6 @@ export function jobDestination(job: RealJob): string | null {
   return job.destination_profile_name || job.destination_name || null
 }
 
-/** Progress shape used by JobProgressCard. */
-export interface JobProgress {
-  percent: number | null
-  downloadedSize: string | null
-  speed: string | null
-  eta: string | null
-  connections: number | null
-  provider: string | null
-}
-
 /** Format bytes to human-readable string. */
 export function formatBytes(bytes: number | null | undefined): string {
   if (!bytes) return '—'

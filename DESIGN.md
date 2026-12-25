@@ -183,7 +183,7 @@ Surface, filet, 44 px. Libellé visible au-dessus. Erreur sous le champ concern�
 Menu encre ; entrée active sur fond `menu actif` et en gras. « Menu » ouvre les autres rubriques selon le rôle, le mode mono-utilisateur et les intégrations, et s'affiche actif quand on s'y trouve. Le compteur d'annonces non lues reste visible sur « Menu ». Le nom de l'application vient de la configuration.
 
 ### Table des jobs
-En-tête collant sur fond retrait, lignes séparées par un filet, ligne choisie en lien doux, nom sur deux lignes au plus en étroit. Tri, filtres et page dans l'adresse.
+En-tête collant sur fond retrait, lignes séparées par un filet, ligne choisie en lien doux, nom entier sur téléphone (deux niveaux par ligne), deux lignes au plus dans un tableau étroit. Tri, filtres et page dans l'adresse.
 
 ### Inspecteur et itinéraire
 Ordre fixe : nom, statut, itinéraire Source → Débrideur → Destination, erreur expliquée, actions, onglets. L'itinéraire n'apparaît jamais sur les lignes de la liste.

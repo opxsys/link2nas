@@ -1,9 +1,8 @@
 import { useI18n } from '@/i18n'
 import type { JobFacet } from '@/api/jobs'
 import { FIELD } from '@/components/ui/field'
-import { cn } from '@/lib/utils'
 
-const SELECT = cn(FIELD, 'w-auto')
+const SELECT = FIELD
 
 export interface FacetOption { value: string; label: string }
 

@@ -266,7 +266,6 @@ export const fr: Translations = {
   linksOnlyNoDestination: 'Liens uniquement — sans destination',
 
   // Jobs page
-  jobsDesc:               'Gérez et suivez vos jobs de téléchargement.',
   jobsNoActiveProvider:   'Aucun fournisseur actif configuré.',
   addEnableProvider:      'Ajouter et activer un fournisseur',
   beforeCreatingJobs:     'avant de créer des jobs.',
@@ -383,15 +382,34 @@ export const fr: Translations = {
   labelCompleted:       'Terminé le',
   labelCancelled:       'Annulé le',
 
-  // JobProgressCard
-  progress:       'Progression',
-  overall:        'Global',
-  unknown:        'Inconnu',
-  noProgressData: 'Aucune donnée de progression disponible.',
-  downloaded:     'Téléchargé',
-  speed:          'Vitesse',
-  eta:            'ETA',
-  connections:    'Connexions',
+  // JobRoute and the job detail
+  jobDetails:     'Détail du job',
+  selectJob:      'Choisissez un job pour voir son détail.',
+  jobRoute:       'Itinéraire du job',
+  routeSource:    'Source',
+  routeDebrid:    'Débrideur',
+  routeDestination: 'Destination',
+  stepDone:       'fait',
+  stepNow:        'en cours',
+  stepWait:       'à venir',
+  stepFail:       'en échec',
+  stepStop:       'annulé',
+  errProvider:    'Le job a échoué.',
+  errProviderDo:  'Vérifiez le fournisseur dans Paramètres, puis relancez le job.',
+  errDest:        'Le transfert vers la destination a échoué.',
+  errDestDo:      'Testez la destination dans Paramètres, puis renvoyez le job.',
+  techDetail:     'Détail technique',
+  sourceMagnet:   'Lien magnet',
+  sourceTorrent:  'Fichier torrent',
+  sourceDirect:   'Lien direct',
+
+  // Jobs list
+  filters:        'Filtres',
+  sortBy:         'Trier par',
+  sortAsc:        'croissant',
+  sortDesc:       'décroissant',
+  sendingShort:   'Envoi',
+  sendFailedShort: 'Envoi échoué',
 
   // JobFilesTable
   noFilesAvailable: 'Aucun fichier disponible',

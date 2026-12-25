@@ -111,7 +111,7 @@ for n in range(64):
     row = {f.name: None for f in fields(Job)}
     row.update(
         id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"demo-job-{n}")), user_id=admin.id,
-        source_type=rnd.choice(["magnet", "magnet", "torrent", "direct_link"]),
+        source_type=rnd.choice(["magnet", "magnet", "torrent_file", "direct_link"]),
         source_value=f"magnet:?xt=urn:btih:{rnd.getrandbits(160):040x}&dn={title}", status=status,
         provider_config_id=provider["id"], provider_name=provider["provider_type"],
         provider_profile_name=provider["name"], provider_resource_id=payload["id"], provider_status=status,
@@ -123,6 +123,29 @@ for n in range(64):
         destination_progress=100 if send and done else 0,
         error_message="Provider error. Please retry or check the provider configuration." if status == "failed" else None)
     rows.append(row)
+# Rows that cover what the random ones may not: a transfer under way, a failed
+# one and a job not started yet, near the top; a very long name further down.
+nas = destinations[0]
+to_nas = {"destination_config_id": nas["id"], "destination_name": "local",
+          "destination_profile_name": nas["name"], "send_to_destination": 1}
+cases = {
+    59: {**to_nas, "status": "ready", "destination_status": "downloading", "destination_progress": 37,
+         "sent_to_destination": 0},
+    58: {**to_nas, "status": "completed", "destination_status": "failed", "sent_to_destination": 0,
+         "destination_progress": 0, "destination_message": "Local write failed: no space left on device"},
+    57: {"status": "created", "sent_to_destination": 0, "destination_status": None},
+    40: {"filename": "Une.compilation.au.nom.vraiment.tres.long.pour.verifier.que.rien.ne.se.coupe."
+         "2160p.WEB-DL.DDP5.1.Atmos.DV.HDR.H265.MULTI.VFF.VOSTFR-EQUIPE.au.nom.interminable"},
+}
+for index, change in cases.items():
+    name = change.pop("filename", None)
+    if name:
+        payload = json.loads(rows[index]["provider_payload_json"])
+        rows[index]["provider_payload_json"] = json.dumps({**payload, "filename": name})
+        rows[index]["source_value"] = f"magnet:?xt=urn:btih:{'0' * 40}&dn={name}"
+    if "status" in change:
+        rows[index]["provider_status"] = change["status"]
+    rows[index].update(change)
 for row in rows:
     repos.job_repository.create(Job(**row))
 print("seeded", len(rows), "jobs,", len(providers), "providers,", len(destinations), "destinations")

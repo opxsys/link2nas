@@ -29,7 +29,7 @@ export default function SearchInput({ value, onSearch }: { value: string; onSear
   }, [draft])
 
   return (
-    <div className="relative min-w-[180px] flex-1">
+    <div className="relative min-w-[140px] flex-1">
       <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <input
         type="search"
