@@ -130,6 +130,11 @@ const STATUS_CONFIG: Partial<Record<JobStatus | string, StatusConfig>> = {
   },
 }
 
+/** The translation key of a status the interface knows. */
+export function statusLabelKey(status: string): TranslationKey | undefined {
+  return STATUS_CONFIG[status]?.labelKey
+}
+
 function toReadableLabel(value: string): string {
   return value
     .replace(/[_-]+/g, ' ')

@@ -10,7 +10,10 @@ INDEXERS = [{"id": i, "name": name, "enable": True, "protocol": "torrent"}
 NAMES = ["debian-13.2.0-amd64-netinst.iso", "ubuntu-26.04-desktop-amd64.iso", "Big.Buck.Bunny.2008.2160p.WEB-DL.x265",
          "Sintel.2010.1080p.BluRay.x264", "Tears.of.Steel.2012.2160p", "archlinux-2026.12.01-x86_64.iso",
          "Fedora-Workstation-43-x86_64",
-         "Cosmos.Laundromat.2015.First.Cycle.Open.Movie.Project.Extended.Restored.Edition.2160p.HDR"]
+         "Cosmos.Laundromat.2015.First.Cycle.Open.Movie.Project.Extended.Restored.Edition.2160p.HDR",
+         # A release name without a space, longer than any screen.
+         "Une.compilation.de.films.du.domaine.public.restaurée.image.par.image.avec.commentaires."
+         "sous-titres.multilingues.et.bonus.de.tournage.Volume.3.2160p.UHD.BluRay.REMUX.HDR10.DTS-HD.MA.7.1-ARCHIVE"]
 
 
 def results(query: str) -> list[dict]:

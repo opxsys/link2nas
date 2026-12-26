@@ -28,11 +28,14 @@ export async function launch(engine = 'chromium') {
 }
 
 async function api(env, method, path, token, body) {
-  const response = await fetch(env.BASE_URL + path, {
+  const send = () => fetch(env.BASE_URL + path, {
     method,
     headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Api-Key': token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   })
+  // Sent again once: the server may close an idle connection just as it is reused.
+  // Only a sign-in and a theme pass here, both safe to repeat.
+  const response = await send().catch(send)
   if (!response.ok) throw new Error(`${method} ${path}: ${response.status}`)
   return response.json()
 }
@@ -49,7 +52,8 @@ export async function openSession(browser, env, { token, theme = 'light', width 
     colorScheme: theme === 'auto' ? 'dark' : 'light',
     reducedMotion: 'reduce',
     locale: 'fr-FR',
-    ...(mobile ? { hasTouch: true, isMobile: true } : {}),
+    // hasTouch gives a coarse pointer in the three engines; Firefox has no mobile viewport.
+    ...(mobile ? { hasTouch: true, ...(browser.browserType().name() === 'firefox' ? {} : { isMobile: true }) } : {}),
   })
   await context.addInitScript(([value, chosen]) => {
     localStorage.setItem('link2nas-theme', chosen)

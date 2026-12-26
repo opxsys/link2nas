@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Bell, Pencil, Trash2, Loader2, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Bell, Pencil, Trash2, Loader2 } from 'lucide-react'
+import RowAction, { ROW_ACTIONS } from './RowAction'
 import { updateNotificationRule } from '@/api/notifications'
 import { ApiError } from '@/api/client'
 import type { NotificationConfig, NotificationRule } from '@/pages/Notifications/notifications.types'
-import { useI18n } from '@/i18n'
+import { useI18n, type TranslationKey } from '@/i18n'
+import DismissButton from '@/components/common/DismissButton'
 
 const SEV_CLASS: Record<string, string> = {
   info:     'border-border bg-muted text-muted-foreground',
@@ -12,7 +13,8 @@ const SEV_CLASS: Record<string, string> = {
   error:    'border-destructive/30 bg-destructive-soft text-destructive',
   critical: 'border-destructive/30 bg-destructive-soft text-destructive',
 }
-const BADGE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize'
+const SEV_LABEL: Record<string, TranslationKey> = { info: 'sevInfo', warning: 'sevWarning', error: 'sevError', critical: 'sevCritical' }
+const BADGE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium'
 
 interface Props {
   rule: NotificationRule
@@ -54,12 +56,12 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{rule.name}</span>
           <span className={`${BADGE} ${SEV_CLASS[rule.severity_min] ?? SEV_CLASS.info}`}>
-            {rule.severity_min}+
+            {t('sevFrom')} {SEV_LABEL[rule.severity_min] ? t(SEV_LABEL[rule.severity_min]) : rule.severity_min}
           </span>
           {cfg && <span className="text-xs text-muted-foreground">{cfg.name}</span>}
         </div>
         {rule.event_types.length > 0 ? (
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <p className="mt-0.5 break-words text-xs text-muted-foreground">
             {t('labelEventsPrefix')} {rule.event_types.join(', ')}
           </p>
         ) : (
@@ -68,15 +70,12 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
         {toggleError && (
           <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
             <span>{toggleError}</span>
-            <button onClick={() => setToggleError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={11} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setToggleError(null)} />
           </div>
         )}
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        <label className={`flex items-center gap-1.5 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-          <span className="text-xs text-muted-foreground">{rule.is_enabled ? t('toggleOn') : t('toggleOff')}</span>
+      <div className={ROW_ACTIONS}>
+        <label className={`flex items-center gap-2 px-2.5 pointer-coarse:min-h-11 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
           {toggling
             ? <Loader2 size={13} className="animate-spin text-muted-foreground" aria-hidden="true" />
             : (
@@ -86,17 +85,16 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
                 disabled={blocked}
                 onChange={handleToggle}
                 className="h-4 w-4 rounded border-input accent-primary disabled:opacity-50"
-                aria-label={`${rule.is_enabled ? t('titleDisable') : t('titleEnable')} ${rule.name}`}
+                aria-label={`${rule.is_enabled ? t('toggleOn') : t('toggleOff')}, ${rule.name}`}
               />
             )
           }
+          <span className="text-xs text-foreground">{rule.is_enabled ? t('toggleOn') : t('toggleOff')}</span>
         </label>
-        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`${t('titleEdit')} ${rule.name}`} onClick={onEdit}>
-          <Pencil size={13} aria-hidden="true" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`${t('delete')} ${rule.name}`} onClick={onDelete}>
-          <Trash2 size={13} aria-hidden="true" />
-        </Button>
+        <RowAction icon={Pencil} label={t('titleEdit')}
+          aria-label={`${t('titleEdit')} ${rule.name}`} onClick={onEdit} />
+        <RowAction icon={Trash2} label={t('delete')} danger className="ml-auto"
+          aria-label={`${t('delete')} ${rule.name}`} onClick={onDelete} />
       </div>
     </div>
   )

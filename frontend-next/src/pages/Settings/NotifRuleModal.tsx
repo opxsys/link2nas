@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { createNotificationRule, updateNotificationRule } from '@/api/notifications'
 import { ApiError } from '@/api/client'
 import type { NotificationConfig, NotificationRule } from '@/pages/Notifications/notifications.types'
-import { useI18n } from '@/i18n'
+import { useI18n, type TranslationKey } from '@/i18n'
 import Modal from '@/components/common/Modal'
 import { FIELD } from '@/components/ui/field'
 
@@ -17,7 +17,9 @@ const KNOWN_EVENT_TYPES = [
   'provider.failed', 'destination.failed',
 ]
 
-const SEVERITIES = ['info', 'warning', 'error', 'critical']
+const SEVERITIES: [string, TranslationKey][] = [
+  ['info', 'sevInfo'], ['warning', 'sevWarning'], ['error', 'sevError'], ['critical', 'sevCritical'],
+]
 
 interface Props {
   editing: NotificationRule | null
@@ -99,7 +101,7 @@ export default function NotifRuleModal({ editing, configs, onClose, onSaved }: P
           <label htmlFor={`${uid}-sev`} className={LABEL}>{t('labelMinSeverity')}</label>
           <select id={`${uid}-sev`} className={INPUT} value={severityMin}
             onChange={e => setSeverityMin(e.target.value)} disabled={saving}>
-            {SEVERITIES.map(s => <option key={s} value={s}>{s}</option>)}
+            {SEVERITIES.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select>
         </div>
 
@@ -108,9 +110,9 @@ export default function NotifRuleModal({ editing, configs, onClose, onSaved }: P
             {t('labelEventTypes')}
             <span className="ml-1 font-normal text-muted-foreground">{t('eventTypesHint')}</span>
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+          <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
             {KNOWN_EVENT_TYPES.map(evType => (
-              <label key={evType} className="flex items-center gap-1.5 text-xs text-foreground">
+              <label key={evType} className="flex items-center gap-1.5 text-sm text-foreground pointer-coarse:min-h-11">
                 <input type="checkbox" checked={selectedTypes.includes(evType)}
                   onChange={() => toggleType(evType)} disabled={saving}
                   className="h-3.5 w-3.5 rounded border-input accent-primary" />
@@ -128,7 +130,7 @@ export default function NotifRuleModal({ editing, configs, onClose, onSaved }: P
             value={rateLimit} onChange={e => setRateLimit(e.target.value)} disabled={saving} />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-foreground">
+        <label className="flex items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
           <input type="checkbox" checked={isEnabled} onChange={e => setIsEnabled(e.target.checked)}
             disabled={saving} className="h-4 w-4 rounded border-input accent-primary" />
           {t('labelEnabled')}

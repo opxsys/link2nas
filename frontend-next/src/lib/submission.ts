@@ -38,7 +38,7 @@ export interface Target {
 // Answers given before anything is written.
 const REFUSED = new Set([400, 401, 403, 404, 409, 413, 415, 422, 429])
 
-function refusal(err: unknown): { state: ItemState; error?: string } {
+export function refusal(err: unknown): { state: ItemState; error?: string } {
   if (!(err instanceof ApiError)) return { state: 'unknown' }
   const refused = REFUSED.has(err.status) ||
     (err.status === 503 && /permissions could not be checked/i.test(err.message))

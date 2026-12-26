@@ -21,6 +21,7 @@ export default function UserSpaceSettings() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [showCleanup, setShowCleanup] = useState(false)
 
   const load = useCallback(async () => {
@@ -39,9 +40,15 @@ export default function UserSpaceSettings() {
 
   async function copyUrl() {
     if (!space?.url) return
-    await navigator.clipboard.writeText(space.url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    // There is no clipboard on a plain HTTP address: the address stays selectable.
+    try {
+      await navigator.clipboard.writeText(space.url)
+      setCopyFailed(false)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopyFailed(true)
+    }
   }
 
   if (loading) {
@@ -82,8 +89,8 @@ export default function UserSpaceSettings() {
         <div className="flex flex-col gap-4">
           <div>
             <p className="mb-1.5 text-xs font-medium text-foreground">{t('publicUrl')}</p>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 truncate rounded bg-muted px-3 py-2 font-mono text-xs text-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="min-w-0 grow basis-48 break-all rounded bg-muted px-3 py-2 font-mono text-xs text-foreground">
                 {space.url}
               </code>
               <Button variant="outline" size="icon" className="h-8 w-8 shrink-0"
@@ -99,9 +106,10 @@ export default function UserSpaceSettings() {
                 <ExternalLink size={13} aria-hidden="true" />
               </Button>
             </div>
+            {copyFailed && <p role="alert" className="mt-1.5 text-xs text-destructive">{t('copyFailed')}</p>}
           </div>
 
-          <div className="flex gap-6 text-sm">
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <p>
               <span className="text-muted-foreground">{t('labelFiles')} </span>
               <span className="font-medium text-foreground">{space.file_count}</span>
@@ -120,7 +128,7 @@ export default function UserSpaceSettings() {
             {space.files.map((file) => (
               <li key={file.relative_path} className="flex items-center gap-3 py-2.5">
                 <File size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">
+                <span className="min-w-0 flex-1 break-all font-mono text-xs text-foreground">
                   {file.relative_path}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">

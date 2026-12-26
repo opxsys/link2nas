@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, X } from 'lucide-react'
+import { CheckCircle2, XCircle, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { updateIntegrationSettings } from '@/api/integration-settings'
@@ -12,6 +12,7 @@ import { useAppInfo } from '@/lib/useAppInfo'
 import { useI18n } from '@/i18n'
 import { FIELD } from '@/components/ui/field'
 import { cn } from '@/lib/utils'
+import DismissButton from '@/components/common/DismissButton'
 
 const SELECT = cn(FIELD, 'w-auto disabled:cursor-not-allowed')
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
@@ -97,17 +98,13 @@ export default function AccountHomePageCard() {
           {saveStatus === 'saved' && (
             <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
               <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {saveMessage}</span>
-              <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-                <X size={14} aria-hidden="true" />
-              </button>
+              <DismissButton onClick={() => setSaveStatus('idle')} />
             </div>
           )}
           {saveStatus === 'error' && (
             <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
               <span className="flex items-center gap-2"><XCircle size={14} aria-hidden="true" /> {saveMessage}</span>
-              <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-                <X size={14} aria-hidden="true" />
-              </button>
+              <DismissButton onClick={() => setSaveStatus('idle')} />
             </div>
           )}
         </div>

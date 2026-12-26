@@ -1,14 +1,14 @@
-import { CheckCircle2, XCircle, X } from 'lucide-react'
-import { useI18n } from '@/i18n'
+import type { ReactNode } from 'react'
+import { CheckCircle2, XCircle } from 'lucide-react'
+import DismissButton from './DismissButton'
 
 export interface StatusBannerProps {
   color: 'green' | 'red'
-  message: string
+  message: ReactNode
   onDismiss: () => void
 }
 
 export default function StatusBanner({ color, message, onDismiss }: StatusBannerProps) {
-  const { t } = useI18n()
   const Icon = color === 'green' ? CheckCircle2 : XCircle
   const cls =
     color === 'green'
@@ -17,15 +17,8 @@ export default function StatusBanner({ color, message, onDismiss }: StatusBanner
   return (
     <div className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm ${cls}`}>
       <Icon size={15} className="shrink-0" aria-hidden="true" />
-      <span className="flex-1">{message}</span>
-      <button
-        type="button"
-        onClick={onDismiss}
-        className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        aria-label={t('dismiss')}
-      >
-        <X size={13} aria-hidden="true" />
-      </button>
+      <div className="min-w-0 flex-1">{message}</div>
+      <DismissButton onClick={onDismiss} />
     </div>
   )
 }

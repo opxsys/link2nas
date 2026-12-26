@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FolderOutput, Pencil, Trash2, FlaskConical, Loader2, CheckCircle2, XCircle, Lock } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import RowAction, { ROW_ACTIONS } from './RowAction'
+import TestFailure from './TestFailure'
 import { testDestinationConfig } from '@/api/destination-configs'
 import { ApiError } from '@/api/client'
 import type { DestinationConfig } from '@/api/destination-configs'
@@ -79,31 +80,23 @@ export default function DestinationRow({ config, onEdit, onDelete }: Props) {
         )}
 
         {testStatus === 'error' && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
-            <XCircle size={11} aria-hidden="true" />
-            <span>{testMessage}</span>
+          <div className="mt-2 flex items-start gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
+            <XCircle size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <TestFailure message={testMessage} />
           </div>
         )}
       </div>
 
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        <Button variant="ghost" size="icon" className="h-7 w-7"
-          aria-label={`${t('titleEdit')} ${config.name}`} title={t('titleEdit')} onClick={onEdit}>
-          <Pencil size={13} aria-hidden="true" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7"
+      <div className={ROW_ACTIONS}>
+        <RowAction icon={Pencil} label={t('titleEdit')}
+          aria-label={`${t('titleEdit')} ${config.name}`} onClick={onEdit} />
+        <RowAction icon={FlaskConical} label={t('btnTest')} busy={testStatus === 'testing'}
           disabled={!config.is_enabled || testStatus === 'testing'}
           aria-label={`${t('testConnection')} ${config.name}`}
           title={!config.is_enabled ? t('destEnableFirst') : t('testConnection')}
-          onClick={handleTest}>
-          {testStatus === 'testing'
-            ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-            : <FlaskConical size={13} aria-hidden="true" />}
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive"
-          aria-label={`${t('delete')} ${config.name}`} onClick={onDelete}>
-          <Trash2 size={13} aria-hidden="true" />
-        </Button>
+          onClick={handleTest} />
+        <RowAction icon={Trash2} label={t('delete')} danger className="ml-auto"
+          aria-label={`${t('delete')} ${config.name}`} onClick={onDelete} />
       </div>
     </div>
   )

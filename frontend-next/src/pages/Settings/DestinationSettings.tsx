@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Plus, Loader2, X } from 'lucide-react'
+import { Plus, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { listDestinationConfigs } from '@/api/destination-configs'
@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n'
 import DestinationRow from './DestinationRow'
 import DestinationModal from './DestinationModal'
 import DestinationDeleteModal from './DestinationDeleteModal'
+import DismissButton from '@/components/common/DismissButton'
 
 export default function DestinationSettings() {
   const { t } = useI18n()
@@ -93,15 +94,14 @@ export default function DestinationSettings() {
       {successMessage && (
         <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
           <span>{successMessage}</span>
-          <button onClick={() => setSuccessMessage(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={13} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setSuccessMessage(null)} />
         </div>
       )}
 
       {modalTarget !== false && (
         <DestinationModal
           initial={modalTarget}
+          noDefault={!loading && !configs.some(c => c.is_default)}
           onClose={() => setModalTarget(false)}
           onSaved={handleSaved}
         />

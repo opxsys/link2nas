@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Mail, Zap, Webhook, Pencil, Trash2, FlaskConical, Loader2, CheckCircle2, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import RowAction, { ROW_ACTIONS } from './RowAction'
 import { testNotificationConfig } from '@/api/notifications'
 import { ApiError } from '@/api/client'
 import type { NotificationConfig } from '@/pages/Notifications/notifications.types'
@@ -45,16 +45,16 @@ export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete 
       <div className="min-w-0 grow basis-40">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-medium text-foreground">{config.name}</span>
-          <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] text-muted-foreground capitalize">
+          <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground capitalize">
             {CHANNEL_LABEL[config.channel as keyof typeof CHANNEL_LABEL] ?? config.channel}
           </span>
           {!config.is_enabled && (
-            <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+            <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground">
               {t('badgeDisabled')}
             </span>
           )}
           {emailBlocked && (
-            <span className="inline-flex items-center rounded-full border border-warning/30 bg-warning-soft px-2 py-0.5 text-[10px] text-warning">
+            <span className="inline-flex items-center rounded-full border border-warning/30 bg-warning-soft px-2 py-0.5 text-xs text-warning">
               {t('badgeSmtpUnavailable')}
             </span>
           )}
@@ -78,24 +78,14 @@ export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete 
           </div>
         )}
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        <Button
-          variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1"
+      <div className={ROW_ACTIONS}>
+        <RowAction icon={Pencil} label={t('titleEdit')}
+          aria-label={`${t('titleEdit')} ${config.name}`} onClick={onEdit} />
+        <RowAction icon={FlaskConical} label={t('btnTest')} busy={testStatus === 'testing'}
           disabled={testStatus === 'testing' || emailBlocked || !config.is_enabled}
-          onClick={handleTest}
-          aria-label={`${t('btnTest')} ${config.name}`}
-        >
-          {testStatus === 'testing'
-            ? <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-            : <FlaskConical size={11} aria-hidden="true" />}
-          <span className="hidden sm:inline">{t('btnTest')}</span>
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`${t('titleEdit')} ${config.name}`} onClick={onEdit}>
-          <Pencil size={13} aria-hidden="true" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`${t('delete')} ${config.name}`} onClick={onDelete}>
-          <Trash2 size={13} aria-hidden="true" />
-        </Button>
+          aria-label={`${t('btnTest')} ${config.name}`} onClick={handleTest} />
+        <RowAction icon={Trash2} label={t('delete')} danger className="ml-auto"
+          aria-label={`${t('delete')} ${config.name}`} onClick={onDelete} />
       </div>
     </div>
   )

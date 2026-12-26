@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Plus, Loader2, X } from 'lucide-react'
+import { Plus, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { listProviderConfigs, updateProviderConfig } from '@/api/provider-configs'
@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n'
 import ProviderRow from './ProviderRow'
 import ProviderModal from './ProviderModal'
 import ProviderDeleteModal from './ProviderDeleteModal'
+import DismissButton from '@/components/common/DismissButton'
 
 export default function ProviderSettings() {
   const { t } = useI18n()
@@ -56,7 +57,7 @@ export default function ProviderSettings() {
     setActionError(null)
     setConfigs(prev => prev.map(c => c.id === config.id ? { ...c, is_enabled: !c.is_enabled } : c))
     try {
-      const updated = await updateProviderConfig(config.id, config.provider_type, { is_enabled: !config.is_enabled })
+      const updated = await updateProviderConfig(config, { is_enabled: !config.is_enabled })
       setConfigs(prev => prev.map(c => c.id === config.id ? updated : c))
     } catch (err) {
       setConfigs(prev => prev.map(c => c.id === config.id ? config : c))
@@ -70,7 +71,7 @@ export default function ProviderSettings() {
     setActing(config.id, 'default')
     setActionError(null)
     try {
-      await updateProviderConfig(config.id, config.provider_type, { is_default: true })
+      await updateProviderConfig(config, { is_default: true })
       await load()
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : t('providerDefaultFailed'))
@@ -144,24 +145,21 @@ export default function ProviderSettings() {
       {successMessage && (
         <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
           <span>{successMessage}</span>
-          <button onClick={() => setSuccessMessage(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={13} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setSuccessMessage(null)} />
         </div>
       )}
 
       {actionError && (
         <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
           <span>{actionError}</span>
-          <button onClick={() => setActionError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={13} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setActionError(null)} />
         </div>
       )}
 
       {modalTarget !== false && (
         <ProviderModal
           initial={modalTarget}
+          noDefault={!loading && !configs.some(c => c.is_default)}
           onClose={() => setModalTarget(false)}
           onSaved={handleSaved}
         />

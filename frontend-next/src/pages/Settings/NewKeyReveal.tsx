@@ -39,7 +39,7 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
           type="button"
           onClick={onDismiss}
           aria-label={t('dismiss')}
-          className="rounded p-0.5 text-warning hover:bg-warning/20"
+          className="inline-flex shrink-0 items-center justify-center rounded p-0.5 text-warning hover:bg-warning/20 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -49,8 +49,8 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
         {t('newKeyNotePre')} <strong>{keyName}</strong> {t('newKeyNotePost')}
       </p>
 
-      <div className="flex items-center gap-2">
-        <code className="flex-1 overflow-x-auto rounded border border-warning/30 bg-card px-3 py-2 text-xs font-mono text-foreground">
+      <div className="flex flex-wrap items-center gap-2">
+        <code className="min-w-0 grow basis-48 break-all rounded border border-warning/30 bg-card px-3 py-2 text-xs font-mono text-foreground">
           {rawKey}
         </code>
         <Button

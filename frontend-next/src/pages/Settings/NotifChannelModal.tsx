@@ -184,7 +184,7 @@ export default function NotifChannelModal({ editing, smtpEnabled, onClose, onSav
         )}
 
         <div className="flex gap-4">
-          <label className="flex items-center gap-2 text-sm text-foreground">
+          <label className="flex items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={isEnabled} onChange={e => setIsEnabled(e.target.checked)}
               disabled={saving} className="h-4 w-4 rounded border-input accent-primary" />
             {t('labelEnabled')}

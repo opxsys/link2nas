@@ -58,7 +58,7 @@ export default function CreateApiKeyModal({ onClose, onCreated }: Props) {
             type="text"
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="e.g. Prowlarr integration"
+            placeholder={t('phKeyName')}
             maxLength={120}
             disabled={saving}
             className={INPUT}
@@ -70,7 +70,7 @@ export default function CreateApiKeyModal({ onClose, onCreated }: Props) {
           <p className="mb-2 text-xs font-medium text-foreground">{t('labelScopes')}</p>
           <div className="flex flex-col gap-2.5">
             {SCOPES.map(s => (
-              <label key={s.value} className="flex cursor-pointer items-start gap-3">
+              <label key={s.value} className="flex cursor-pointer items-start gap-3 pointer-coarse:min-h-11">
                 <input
                   type="checkbox"
                   checked={scopes.includes(s.value)}

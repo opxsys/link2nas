@@ -24,7 +24,7 @@ const expect = (ok, what) => { if (!ok) { failures.push(what); console.log('KO',
 const browser = await launch(engine)
 const token = await signIn(env)
 const open = (width, height, theme = 'light') =>
-  openSession(browser, env, { token, theme, width, height, mobile: width <= 1024 && engine !== 'firefox' })
+  openSession(browser, env, { token, theme, width, height, mobile: width <= 1024 })
 
 const api = async (method, path, body) => {
   const response = await fetch(env.BASE_URL + path, {
@@ -45,7 +45,7 @@ const facts = (page) => page.evaluate(([long, create]) => {
   return {
     overflow: [document.documentElement, main].map((el) => el.scrollWidth - el.clientWidth).reduce((a, b) => Math.max(a, b), 0),
     fieldFirst: !!send && send.getBoundingClientRect().bottom <= bottom,
-    counts: counts.length / 2,
+    counts: new Set(counts.map((p) => p.closest('a'))).size,
     clipped: counts.filter((p) => p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1).length,
     nameCut: name ? name.scrollHeight > name.clientHeight + 1 || name.scrollWidth > name.clientWidth + 1 : null,
     codes: /\b(realdebrid|alldebrid)\b/.test(main.innerText),
@@ -80,7 +80,7 @@ async function firstRun() {
     expect(await field(page).count() === 0, `${width}: a field nothing can be sent from`)
     expect(found.counts === 0, `${width}: counts shown on a new installation`)
     expect(found.overflow <= 0, `${width}: ${found.overflow}px of horizontal scroll`)
-    if (width <= 1024 && engine !== 'firefox') expect(!found.small.length, `${width}: small targets ${found.small.join(', ')}`)
+    if (width <= 1024) expect(!found.small.length, `${width}: small targets ${found.small.join(', ')}`)
     expect(await page.getByRole('link', { name: new RegExp(t('configure')) }).count() === 2, `${width}: not two steps left`)
     await checkAxe(page, `first run ${width}`)
     await page.screenshot({ path: join(out, `${engine}-premier-${width}.png`) })
@@ -111,7 +111,7 @@ async function widths() {
       const found = await facts(page)
       const label = `${path} ${width}×${height}`
       expect(found.overflow <= 0, `${label}: ${found.overflow}px of horizontal scroll`)
-      if (width <= 1024 && engine !== 'firefox') expect(!found.small.length, `${label}: small targets ${found.small.join(', ')}`)
+      if (width <= 1024) expect(!found.small.length, `${label}: small targets ${found.small.join(', ')}`)
       // A very short screen scrolls; elsewhere the button shows at once, on a phone for both pages.
       if (height >= 700 && (path === '/dashboard' || width < 768)) expect(found.fieldFirst, `${label}: the send button is not on the first screen`)
       if (path === '/dashboard') {
@@ -122,7 +122,7 @@ async function widths() {
       }
       await page.screenshot({ path: join(out, `${engine}-${path === '/dashboard' ? 'accueil' : 'nouveau'}-${width}.png`) })
     }
-    if (engine !== 'firefox') console.log(`${width}×${height} checked`)
+    console.log(`${width}×${height} checked`)
     await session.close()
   }
 }

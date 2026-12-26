@@ -3,11 +3,13 @@ import {
   Cloud, Loader2, Star, PowerOff, Power, Trash2, KeyRound, Pencil,
   FlaskConical, CheckCircle2, XCircle, AlertTriangle,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import RowAction, { ROW_ACTIONS } from './RowAction'
+import TestFailure from './TestFailure'
 import { testProviderConfig } from '@/api/provider-configs'
 import { ApiError } from '@/api/client'
 import type { ProviderConfig } from '@/api/provider-configs'
 import { useI18n } from '@/i18n'
+import { formatDate } from '@/lib/formatDate'
 import { PROVIDER_ICON as TYPE_ICON, PROVIDER_LABEL as TYPE_LABEL } from '@/lib/provider-types'
 
 type TestStatus = 'idle' | 'testing' | 'ok' | 'error'
@@ -24,12 +26,6 @@ function parseExpiry(value: string | null): Date | null {
     if (!isNaN(d.getTime())) return d
   }
   return null
-}
-
-function formatProviderExpiry(value: string | null): string | null {
-  const d = parseExpiry(value)
-  if (!d) return null
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: '2-digit' })
 }
 
 type ExpiryStatus = 'unknown' | 'expired' | 'critical' | 'warning' | 'ok'
@@ -76,14 +72,14 @@ export default function ProviderRow({
   config, actingAction, isLastActiveDefault,
   onEdit, onToggleEnabled, onSetDefault, onDelete, onReload,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const acting = actingAction !== null
   const [testStatus, setTestStatus] = useState<TestStatus>('idle')
   const [testMessage, setTestMessage] = useState('')
 
   const Icon = TYPE_ICON[config.provider_type] ?? Cloud
   const typeLabel = TYPE_LABEL[config.provider_type] ?? config.provider_type
-  const expiryLabel = formatProviderExpiry(config.account_expires_at)
+  const expiryLabel = formatDate(parseExpiry(config.account_expires_at), lang)
   const expiryStatus = getExpiryStatus(config.account_expires_at)
   const isExpired = expiryStatus === 'expired'
 
@@ -157,56 +153,44 @@ export default function ProviderRow({
         )}
 
         {testStatus === 'error' && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
-            <XCircle size={11} aria-hidden="true" />
-            <span>{testMessage}</span>
+          <div className="mt-2 flex items-start gap-1.5 rounded-md border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive">
+            <XCircle size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <TestFailure message={testMessage} />
           </div>
         )}
       </div>
 
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        <Button variant="ghost" size="icon" className="h-7 w-7" disabled={acting}
-          aria-label={`${t('titleEdit')} ${config.name}`} title={t('titleEdit')} onClick={onEdit}>
-          <Pencil size={13} aria-hidden="true" />
-        </Button>
+      <div className={ROW_ACTIONS}>
+        <RowAction icon={Pencil} label={t('titleEdit')} disabled={acting}
+          aria-label={`${t('titleEdit')} ${config.name}`} onClick={onEdit} />
 
-        <Button variant="ghost" size="icon" className="h-7 w-7"
+        <RowAction icon={FlaskConical} label={t('btnTest')} busy={testStatus === 'testing'}
           disabled={acting || testStatus === 'testing' || !config.is_enabled}
           aria-label={`${t('testConnection')} ${config.name}`}
           title={!config.is_enabled ? t('provEnableFirst') : t('testConnection')}
-          onClick={handleTest}>
-          {testStatus === 'testing'
-            ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-            : <FlaskConical size={13} aria-hidden="true" />}
-        </Button>
+          onClick={handleTest} />
 
-        <Button variant="ghost" size="icon" className="h-7 w-7"
+        <RowAction icon={config.is_enabled ? PowerOff : Power}
+          label={config.is_enabled ? t('titleDisable') : t('titleEnable')}
+          busy={acting && actingAction === 'toggle'}
           disabled={acting || (config.is_default && !isLastActiveDefault)}
           title={
             config.is_default && !isLastActiveDefault ? t('provSetAnotherDefault')
               : isLastActiveDefault ? t('provDisableLastWarning')
-              : config.is_enabled ? t('titleDisable') : t('titleEnable')
+              : undefined
           }
-          aria-label={config.is_enabled ? `${t('titleDisable')} ${config.name}` : `${t('titleEnable')} ${config.name}`}
-          onClick={onToggleEnabled}>
-          {acting && actingAction === 'toggle'
-            ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-            : config.is_enabled ? <PowerOff size={13} aria-hidden="true" /> : <Power size={13} aria-hidden="true" />}
-        </Button>
+          aria-label={`${config.is_enabled ? t('titleDisable') : t('titleEnable')} ${config.name}`}
+          onClick={onToggleEnabled} />
 
-        <Button variant="ghost" size="icon" className="h-7 w-7"
-          disabled={acting || config.is_default || !config.is_enabled}
-          title={!config.is_enabled ? t('provEnableFirst') : config.is_default ? t('alreadyDefault') : t('setAsDefault')}
-          aria-label={`${t('setAsDefault')} ${config.name}`} onClick={onSetDefault}>
-          {acting && actingAction === 'default'
-            ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-            : <Star size={13} className={config.is_default ? 'fill-primary text-primary' : ''} aria-hidden="true" />}
-        </Button>
+        {!config.is_default && (
+          <RowAction icon={Star} label={t('setAsDefault')} busy={acting && actingAction === 'default'}
+            disabled={acting || !config.is_enabled}
+            title={!config.is_enabled ? t('provEnableFirst') : undefined}
+            aria-label={`${t('setAsDefault')} ${config.name}`} onClick={onSetDefault} />
+        )}
 
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive"
-          disabled={acting} aria-label={`${t('delete')} ${config.name}`} onClick={onDelete}>
-          <Trash2 size={13} aria-hidden="true" />
-        </Button>
+        <RowAction icon={Trash2} label={t('delete')} danger className="ml-auto" disabled={acting}
+          aria-label={`${t('delete')} ${config.name}`} onClick={onDelete} />
       </div>
     </div>
   )

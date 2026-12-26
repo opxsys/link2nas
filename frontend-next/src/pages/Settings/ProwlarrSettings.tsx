@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, Loader2, AlertCircle, Info, Plug } from 'lucide-react'
+import { Loader2, AlertCircle, Plug } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import StatusBanner from '@/components/common/StatusBanner'
 import ApiKeyBadge from '@/components/common/ApiKeyBadge'
@@ -11,6 +11,9 @@ import {
 } from '@/api/prowlarr'
 import type { ProwlarrConfigSafe, ProwlarrMeState } from '@/api/prowlarr'
 import { useI18n } from '@/i18n'
+import EffectiveSourceBadge from './EffectiveSourceBadge'
+import { indexerCause } from '@/pages/Prowlarr/indexerCause'
+import TestFailure from './TestFailure'
 import { invalidateProwlarrSearchAvailable } from '@/lib/useProwlarrSearchAvailable'
 import ProwlarrQbittorrentGuide from '@/pages/Prowlarr/ProwlarrQbittorrentGuide'
 import { FIELD } from '@/components/ui/field'
@@ -117,16 +120,16 @@ export default function ProwlarrSettings() {
         setTestStatus('ok')
         setTestMessage(
           result.version
-            ? `${t('prowlarrApiTestOk')} — v${result.version} — ${result.active_indexers ?? 0} indexers`
+            ? `${t('prowlarrApiTestOk')} — v${result.version} — ${result.active_indexers ?? 0} ${t('prowlarrIndexerCount')}`
             : t('prowlarrApiTestOk'),
         )
       } else {
         setTestStatus('failed')
-        setTestMessage(result.message ?? t('prowlarrApiTestFailed'))
+        setTestMessage(result.message ?? '')
       }
     } catch (err) {
       setTestStatus('failed')
-      setTestMessage(err instanceof Error ? err.message : t('prowlarrApiTestFailed'))
+      setTestMessage(err instanceof Error ? err.message : '')
     }
   }
 
@@ -166,7 +169,7 @@ export default function ProwlarrSettings() {
             aria-selected={activeTab === tab}
             onClick={() => setActiveTab(tab)}
             className={[
-              'px-4 py-2.5 text-sm font-medium -mb-px border-b-2 transition-colors',
+              'px-4 py-2.5 text-sm font-medium -mb-px border-b-2 transition-colors pointer-coarse:min-h-11',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm',
               activeTab === tab
                 ? 'border-primary text-primary'
@@ -185,7 +188,7 @@ export default function ProwlarrSettings() {
           <SectionCard title={t('prowlarrApiTitle')} description={t('prowlarrApiDesc')}>
             <form onSubmit={handleSave} className="flex flex-col gap-5">
 
-              <label className={`flex items-start gap-3 ${busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+              <label className={`flex items-start gap-3 pointer-coarse:min-h-11 ${busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                 <input
                   type="checkbox"
                   checked={fields.enabled}
@@ -264,7 +267,9 @@ export default function ProwlarrSettings() {
                 <StatusBanner color="green" message={testMessage} onDismiss={() => setTestStatus('idle')} />
               )}
               {testStatus === 'failed' && (
-                <StatusBanner color="red" message={testMessage} onDismiss={() => setTestStatus('idle')} />
+                <StatusBanner color="red" message={testMessage
+                  ? <TestFailure message={testMessage} explain={indexerCause} />
+                  : t('prowlarrApiTestFailed')} onDismiss={() => setTestStatus('idle')} />
               )}
             </form>
           </SectionCard>
@@ -272,39 +277,6 @@ export default function ProwlarrSettings() {
       )}
 
       {activeTab === 'send' && <ProwlarrQbittorrentGuide />}
-    </div>
-  )
-}
-
-function EffectiveSourceBadge({ meState }: { meState: ProwlarrMeState | null }) {
-  const { t } = useI18n()
-  if (!meState) return null
-
-  const source = meState.effective_config_source
-  const available = meState.search_available
-
-  if (source === 'none' || !available) {
-    return (
-      <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-3 text-xs text-warning">
-        <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{t('prowlarrApiSourceNone')}</span>
-      </div>
-    )
-  }
-
-  if (source === 'global') {
-    return (
-      <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary-soft p-3 text-xs text-primary">
-        <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{t('prowlarrApiSourceGlobal')}</span>
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success-soft p-3 text-xs text-success">
-      <CheckCircle2 size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-      <span>{t('prowlarrApiSourceUser')}</span>
     </div>
   )
 }

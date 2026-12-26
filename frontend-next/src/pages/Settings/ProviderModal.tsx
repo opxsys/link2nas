@@ -17,9 +17,11 @@ interface Props {
   initial: ProviderConfig | null  // null = create, set = edit
   onClose: () => void
   onSaved: () => void
+  /** No profile is the default yet: say what the box does. */
+  noDefault?: boolean
 }
 
-export default function ProviderModal({ initial, onClose, onSaved }: Props) {
+export default function ProviderModal({ initial, onClose, onSaved, noDefault }: Props) {
   const { t } = useI18n()
   const isEdit = initial !== null
 
@@ -55,6 +57,8 @@ export default function ProviderModal({ initial, onClose, onSaved }: Props) {
         api_key: apiKey.trim() || undefined,
         is_enabled: isEnabled,
         is_default: isDefault,
+        // A new key may belong to another account: its date is then unknown.
+        account_expires_at: apiKey.trim() ? undefined : initial?.account_expires_at,
       })
       onSaved()
       onClose()
@@ -76,7 +80,7 @@ export default function ProviderModal({ initial, onClose, onSaved }: Props) {
           <label htmlFor="prov-name" className={LABEL}>{t('colName')}</label>
           <input id="prov-name" type="text" value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Real-Debrid personal" className={INPUT} />
+            placeholder={t('phProviderName')} className={INPUT} />
         </div>
 
         <div>
@@ -104,18 +108,18 @@ export default function ProviderModal({ initial, onClose, onSaved }: Props) {
           )}
           <input id="prov-apikey" type="password" value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder={isEdit ? '••••••••  (unchanged)' : 'Paste your API key'}
+            placeholder={isEdit ? t('phUnchanged') : t('phApiKey')}
             className={INPUT} autoComplete="new-password" />
         </div>
 
-        <div className="flex gap-6">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+        <div className="flex flex-wrap gap-x-6">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={isEnabled}
               onChange={(e) => setIsEnabled(e.target.checked)}
               className="h-4 w-4 rounded border-input accent-primary" />
             {t('labelEnabled')}
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={isDefault}
               onChange={(e) => setIsDefault(e.target.checked)}
               className="h-4 w-4 rounded border-input accent-primary" />
@@ -123,7 +127,9 @@ export default function ProviderModal({ initial, onClose, onSaved }: Props) {
           </label>
         </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {noDefault && !isDefault && <p className="text-xs text-muted-foreground">{t('noDefaultProviderNote')}</p>}
+
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
         <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
           <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={saving}>

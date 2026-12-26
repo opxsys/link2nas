@@ -19,9 +19,11 @@ interface Props {
   initial: DestinationConfig | null  // null = create, set = edit
   onClose: () => void
   onSaved: () => void
+  /** No destination is the default yet: say what the box does. */
+  noDefault?: boolean
 }
 
-export default function DestinationModal({ initial, onClose, onSaved }: Props) {
+export default function DestinationModal({ initial, onClose, onSaved, noDefault }: Props) {
   const { t } = useI18n()
   const isEdit = initial !== null
   const { appInfo } = useAppInfo()
@@ -39,15 +41,16 @@ export default function DestinationModal({ initial, onClose, onSaved }: Props) {
   const [isDefault,       setIsDefault]       = useState(initial?.is_default                    ?? false)
   const [saving,          setSaving]          = useState(false)
   const [error,           setError]           = useState<string | null>(null)
-  const [canUseLocal,     setCanUseLocal]     = useState(false)
+  // null until the account has answered: nothing is said about the local space before.
+  const [canUseLocal,     setCanUseLocal]     = useState<boolean | null>(null)
 
   useEffect(() => {
-    getMe().then(me => setCanUseLocal(me.can_use_local_space)).catch(() => {/* keep false */})
+    getMe().then(me => setCanUseLocal(me.can_use_local_space)).catch(() => {/* stays unknown */})
   }, [])
 
   const availableTypes = ALL_DEST_TYPES.filter(dt => {
     if (dt.value !== 'local') return true
-    return canUseLocal || (isEdit && initial?.destination_type === 'local')
+    return canUseLocal === true || (isEdit && initial?.destination_type === 'local')
   })
 
   useEffect(() => {
@@ -116,7 +119,7 @@ export default function DestinationModal({ initial, onClose, onSaved }: Props) {
         <div>
           <label htmlFor="dest-name" className={LABEL}>{t('colName')}</label>
           <input id="dest-name" type="text" value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. NAS Maison" className={INPUT} />
+            placeholder={t('phDestName')} className={INPUT} />
         </div>
 
         <div>
@@ -127,6 +130,9 @@ export default function DestinationModal({ initial, onClose, onSaved }: Props) {
           </select>
           {isEdit && (
             <p className="mt-1 text-xs text-muted-foreground">{t('destTypeLocked')}</p>
+          )}
+          {!isEdit && canUseLocal === false && (
+            <p className="mt-1 text-xs text-muted-foreground">{t('destLocalNotGranted')}</p>
           )}
         </div>
 
@@ -150,7 +156,7 @@ export default function DestinationModal({ initial, onClose, onSaved }: Props) {
                 </label>
                 <input id="dest-pw" type="password" value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isEdit ? '••••••••  (unchanged)' : ''}
+                  placeholder={isEdit ? t('phUnchanged') : ''}
                   autoComplete="new-password" className={INPUT} />
               </div>
             </div>
@@ -169,7 +175,7 @@ export default function DestinationModal({ initial, onClose, onSaved }: Props) {
                 {t('destFolderHintPre')} {appName} {t('destFolderHintPost')}
               </p>
             </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="checkbox" checked={verifySSL} onChange={(e) => setVerifySSL(e.target.checked)}
                 className="h-4 w-4 rounded border-input accent-primary" />
               {t('verifySSL')}
@@ -186,20 +192,22 @@ export default function DestinationModal({ initial, onClose, onSaved }: Props) {
           </div>
         )}
 
-        <div className="flex gap-6">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+        <div className="flex flex-wrap gap-x-6">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={isEnabled} onChange={(e) => setIsEnabled(e.target.checked)}
               className="h-4 w-4 rounded border-input accent-primary" />
             {t('labelEnabled')}
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)}
               className="h-4 w-4 rounded border-input accent-primary" />
             {t('badgeDefault')}
           </label>
         </div>
 
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {noDefault && !isDefault && <p className="text-xs text-muted-foreground">{t('noDefaultDestinationNote')}</p>}
+
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
         <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
           <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={saving}>{t('cancel')}</Button>

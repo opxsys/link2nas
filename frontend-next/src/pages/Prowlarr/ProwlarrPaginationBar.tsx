@@ -27,7 +27,7 @@ export default function ProwlarrPaginationBar({
   const canGoNext = totalPages != null ? currentPage < totalPages : hasNext
 
   return (
-    <div className="flex items-center justify-between border-t border-border bg-muted/20 px-3 py-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted px-3 py-2">
       <div className="flex items-center gap-1.5">
         <span className="text-xs text-muted-foreground">{t('prowlarrPageSize')}</span>
         <select

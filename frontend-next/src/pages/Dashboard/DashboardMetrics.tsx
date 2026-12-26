@@ -5,6 +5,7 @@ import { Activity, Clock, CircleCheck, CircleX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/i18n'
 import type { ControlCenter } from '@/api/system'
+import { statusLabelKey } from '@/components/status/StatusBadge'
 
 interface Props {
   controlCenter: ControlCenter | null
@@ -32,18 +33,25 @@ function DashboardMetrics({ controlCenter, dayCounts, loading }: Props) {
   const counts = controlCenter?.status_counts ?? {}
   const sum = (statuses: string[]) => statuses.reduce((total, status) => total + (counts[status] ?? 0), 0)
 
+  // What a tile opens is written on it: the list knows neither dates nor several statuses.
+  const opens = (statuses: string[]) => {
+    const present = statuses.filter((status) => counts[status])
+    const key = present.length === 1 ? statusLabelKey(present[0]) : undefined
+    return key ? `${t('dashOpens')} ${t(key)}` : t('dashOpensAll')
+  }
+
   // Completed and failed are counted by the server over the browser's day.
   const metrics = [
-    { label: t('dashActiveJobs'), value: sum(ACTIVE_STATUSES), to: countLink(ACTIVE_STATUSES, counts), icon: Activity, tone: 'text-primary' },
+    { label: t('dashActiveJobs'), value: sum(ACTIVE_STATUSES), to: countLink(ACTIVE_STATUSES, counts), scope: opens(ACTIVE_STATUSES), icon: Activity, tone: 'text-primary' },
     // queued + waiting only: created is already among the active ones.
-    { label: t('dashWaiting'), value: sum(WAITING_STATUSES), to: countLink(WAITING_STATUSES, counts), icon: Clock, tone: 'text-warning' },
-    { label: t('dashCompletedToday'), value: dayCounts?.completed ?? 0, to: '/jobs?status=completed&sort=updated_at', icon: CircleCheck, tone: 'text-success' },
-    { label: t('dashFailedToday'), value: dayCounts?.failed ?? 0, to: '/jobs?status=failed&sort=updated_at', icon: CircleX, tone: 'text-destructive' },
+    { label: t('dashWaiting'), value: sum(WAITING_STATUSES), to: countLink(WAITING_STATUSES, counts), scope: opens(WAITING_STATUSES), icon: Clock, tone: 'text-warning' },
+    { label: t('dashCompletedToday'), value: dayCounts?.completed ?? 0, to: '/jobs?status=completed&sort=updated_at', scope: t('dashOpensAllDates'), icon: CircleCheck, tone: 'text-success' },
+    { label: t('dashFailedToday'), value: dayCounts?.failed ?? 0, to: '/jobs?status=failed&sort=updated_at', scope: t('dashOpensAllDates'), icon: CircleX, tone: 'text-destructive' },
   ]
 
   return (
     <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
-      {metrics.map(({ label, value, to, icon: Icon, tone }) => (
+      {metrics.map(({ label, value, to, scope, icon: Icon, tone }) => (
         <li key={label}>
           <Link
             to={to}
@@ -54,6 +62,7 @@ function DashboardMetrics({ controlCenter, dayCounts, loading }: Props) {
             <div className="flex min-w-0 flex-col-reverse">
               <p className="text-xs text-muted-foreground">{label}</p>
               <p className="text-xl font-semibold leading-6 tabular-nums text-foreground">{loading ? '—' : value}</p>
+              {!loading && <p className="order-first text-xs text-muted-foreground">{scope}</p>}
             </div>
           </Link>
         </li>

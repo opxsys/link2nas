@@ -16,9 +16,9 @@ const WIDTHS = [320, 360, 390, 767, 768, 820, 1024, 1279, 1280, 1440, 1920, 2560
 const problems = []
 const expect = (ok, message) => { if (!ok) problems.push(message) }
 
-/** Phones and tablets are touch screens; Firefox cannot emulate a mobile one. */
+/** Phones and tablets are touch screens. */
 const open = (width, height = 900) => openSession(browser, env, {
-  token, width, height, mobile: width <= 1024 && engine !== 'firefox',
+  token, width, height, mobile: width <= 1024,
 })
 
 const shell = (page) => page.evaluate(() => {
@@ -55,7 +55,7 @@ for (const width of WIDTHS) {
   expect(found.pageScroll <= 0, `${label}: the whole page scrolls by ${found.pageScroll}px`)
   expect(found.mainWidth <= 1360, `${label}: content ${found.mainWidth}px wide`)
   expect(!found.clipped.length, `${label}: menu labels cut: ${found.clipped.join(', ')}`)
-  if (width <= 1024 && engine !== 'firefox') expect(!found.small.length, `${label}: small targets: ${found.small.join(' | ')}`)
+  if (width <= 1024) expect(!found.small.length, `${label}: small targets: ${found.small.join(' | ')}`)
   console.log(label, found.menu, found.width, 'content', found.mainWidth)
   await session.page.screenshot({ path: join(out, `${engine}-jobs-${width}.png`) })
   expect(!session.errors.length, `${label}: script error ${session.errors[0]}`)
@@ -99,7 +99,7 @@ for (const width of [390, 1440]) {
 // The windows of the shell, the banner and the unknown address, to look at.
 for (const [width, mobile] of [[1440, 'desktop'], [1024, 'tablet'], [390, 'phone']]) {
   for (const theme of ['light', 'dark']) {
-    const session = await openSession(browser, env, { token, theme, width, height: width === 390 ? 844 : 900, mobile: width <= 1024 && engine !== 'firefox' })
+    const session = await openSession(browser, env, { token, theme, width, height: width === 390 ? 844 : 900, mobile: width <= 1024 })
     const { page } = session
     const shot = (name) => page.screenshot({ path: join(out, `${engine}-${theme}-${mobile}-${name}.png`) })
     await session.goto('/dashboard')

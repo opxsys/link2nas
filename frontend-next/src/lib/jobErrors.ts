@@ -34,6 +34,8 @@ const KNOWN: [RegExp, ErrorHelp][] = [
     { title: 'errDestSetup', advice: 'errDestDoSettings', ...destination }],
   [/torrent file content is no longer available|fichier \.torrent manquant|nom de fichier vide/i,
     { title: 'errTorrentFile', advice: 'errTorrentFileDo' }],
+  [/result not found or has expired/i, { title: 'errResultGone', advice: 'errResultGoneDo' }],
+  [/no downloadable url/i, { title: 'errResultNoLink', advice: 'errResultNoLinkDo' }],
   [/source_value is required/i, { title: 'errEmpty', advice: 'errEmptyDo' }],
 ]
 

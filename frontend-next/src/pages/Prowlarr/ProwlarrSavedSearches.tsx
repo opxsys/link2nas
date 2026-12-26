@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Bookmark, X, Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { FIELD } from '@/components/ui/field'
 import { useI18n } from '@/i18n'
+import { cn } from '@/lib/utils'
 import type { SavedSearch } from './prowlarr.types'
 
 interface Props {
@@ -10,6 +13,8 @@ interface Props {
   onDelete: (id: string) => void
   onSave: (name: string) => void
 }
+
+const CHIP = 'inline-flex min-h-8 items-center justify-center hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11'
 
 export default function ProwlarrSavedSearches({ saved, onLoad, onDelete, onSave }: Props) {
   const { t } = useI18n()
@@ -34,68 +39,45 @@ export default function ProwlarrSavedSearches({ saved, onLoad, onDelete, onSave 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-        <Bookmark size={11} aria-hidden="true" />
+        <Bookmark size={12} aria-hidden="true" />
         {t('prowlarrSavedLabel')}
       </span>
 
       {saved.map((s) => (
-        <div
-          key={s.id}
-          className="group inline-flex h-6 items-center gap-0.5 rounded-full border border-border bg-muted/40 pl-2.5 pr-1 text-xs"
-        >
-          <button
-            type="button"
-            onClick={() => onLoad(s)}
-            className="text-foreground hover:underline"
-            title={s.name}
-          >
+        <div key={s.id} className="inline-flex max-w-full items-stretch overflow-hidden rounded-md border border-border text-xs">
+          <button type="button" onClick={() => onLoad(s)} className={cn(CHIP, 'min-w-0 px-2.5 text-foreground [overflow-wrap:anywhere]')}>
             {s.name}
           </button>
           <button
             type="button"
             onClick={() => onDelete(s.id)}
-            title={t('prowlarrDeleteSaved')}
-            className="ml-1 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+            aria-label={`${t('prowlarrDeleteSaved')} : ${s.name}`}
+            className={cn(CHIP, 'min-w-8 shrink-0 border-l border-border text-muted-foreground hover:text-destructive')}
           >
-            <X size={10} aria-hidden="true" />
+            <X size={12} aria-hidden="true" />
           </button>
         </div>
       ))}
 
       {adding ? (
-        <form onSubmit={handleSave} className="inline-flex items-center gap-1">
+        <form onSubmit={handleSave} className="flex flex-wrap items-center gap-1">
           <input
             autoFocus
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t('prowlarrSaveSearchName')}
-            className="h-6 rounded-md border border-input bg-card px-2 text-xs focus:outline-none focus:ring-1 focus:ring-ring pointer-coarse:min-h-11"
+            aria-label={t('prowlarrSaveSearchName')}
+            className={cn(FIELD, 'w-48 max-w-full')}
           />
-          <button
-            type="submit"
-            disabled={!name.trim()}
-            className="h-6 rounded-md border border-primary bg-primary/10 px-2 text-xs text-primary disabled:opacity-50 hover:bg-primary/20"
-          >
-            {t('prowlarrSaveSearchConfirm')}
-          </button>
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="h-6 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {t('cancel')}
-          </button>
+          <Button type="submit" size="sm" variant="outline" disabled={!name.trim()}>{t('prowlarrSaveSearchConfirm')}</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={handleCancel}>{t('cancel')}</Button>
         </form>
       ) : (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-border px-2 text-xs text-muted-foreground hover:border-primary hover:text-primary"
-        >
-          <Plus size={10} aria-hidden="true" />
+        <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}>
+          <Plus size={12} aria-hidden="true" />
           {t('prowlarrSaveSearchBtn')}
-        </button>
+        </Button>
       )}
     </div>
   )

@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
-import { CheckCircle2, AlertCircle, Loader2, X } from 'lucide-react'
+import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { updateMe, requestEmailVerification } from '@/api/me'
 import { ApiError } from '@/api/client'
 import type { MeProfile } from '@/api/me'
 import { useI18n } from '@/i18n'
+import { formatDateTime } from '@/lib/formatDate'
 import { FIELD } from '@/components/ui/field'
+import DismissButton from '@/components/common/DismissButton'
 
 const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
@@ -17,7 +19,7 @@ interface Props {
 }
 
 export default function AccountProfileCard({ me, onUpdate }: Props) {
-  const { t } = useI18n()
+  const { t, lang: uiLang } = useI18n()
   const [displayName, setDisplayName] = useState(me.display_name ?? '')
   const [email, setEmail] = useState(me.email)
   const [lang, setLang] = useState(me.preferred_language ?? '')
@@ -139,7 +141,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
 
         {!me.single_user_mode && me.announcements_enabled && me.email_sending_available && (
           <div className="sm:col-span-1">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="checkbox" checked={receiveEmails} disabled={saving}
                 onChange={(e) => setReceiveEmails(e.target.checked)}
                 className="h-4 w-4 shrink-0 rounded border-input accent-primary disabled:opacity-50" />
@@ -152,7 +154,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
         <p className="text-xs text-muted-foreground sm:col-span-2">
           {t('roleAdminNote')}
           {me.last_login_at && (
-            <> · {t('lastLogin')} {new Date(me.last_login_at).toLocaleString()}</>
+            <span className="block">{t('lastLogin')} {formatDateTime(me.last_login_at, uiLang)}</span>
           )}
         </p>
       </div>
@@ -190,9 +192,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
               : <AlertCircle size={12} aria-hidden="true" />}
             {verifyMsg.text}
           </span>
-          <button onClick={() => setVerifyMsg(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={13} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setVerifyMsg(null)} />
         </div>
       )}
 
@@ -207,17 +207,13 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
         {saved && (
           <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
             <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {t('profileSaved')}</span>
-            <button onClick={() => setSaved(false)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={14} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setSaved(false)} />
           </div>
         )}
         {error && (
           <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={14} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setError(null)} />
           </div>
         )}
       </div>

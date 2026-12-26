@@ -40,18 +40,18 @@ Relevé dans le code de `frontend-next/` au commit 3669f8b. Chaque ligne est à 
 - [x] Page `/magnet` (liens magnet du navigateur), envoi unique même depuis deux onglets : envoi inchangé (4.4)
 
 ## Prowlarr (4.5)
-- [ ] État, indexeurs, recherche avec ses filtres, résultats, « Ajouter » (démarrage et échec)
-- [ ] Recherches enregistrées P
+- [x] État, indexeurs, recherche avec ses filtres, résultats, « Ajouter » (démarrage et échec) (4.5)
+- [x] Recherches enregistrées P (4.5)
 
 ## Paramètres (4.5)
-- [ ] Compte : profil, e-mail à vérifier, mot de passe, page d'accueil P
-- [ ] Accessibilité : cinq réglages de thème, langue, aperçu
-- [ ] Fournisseurs et destinations : ajouter, modifier, tester, activer, par défaut, supprimer
-- [ ] Clés API : créer, afficher une seule fois, révoquer, supprimer P
-- [ ] Notifications : canaux et règles (créer, modifier, tester, supprimer) P
-- [ ] Prowlarr personnel : enregistrer, tester P
-- [ ] Liens magnet P
-- [ ] Espace utilisateur : consultation et nettoyage P
+- [x] Compte : profil, e-mail à vérifier, mot de passe, page d'accueil P (4.5) ; la vérification de l'e-mail demande un serveur d'envoi et n'a pas été rejouée
+- [x] Accessibilité : cinq réglages de thème, langue, aperçu (4.5) ; la langue se règle dans « Compte » et dans le menu
+- [x] Fournisseurs et destinations : ajouter, modifier, tester, activer, par défaut, supprimer (4.5)
+- [x] Clés API : créer, afficher une seule fois, révoquer, supprimer P (4.5)
+- [x] Notifications : canaux et règles (créer, modifier, tester, supprimer) P (4.5) ; rejoué avec un canal Gotify, pas avec e-mail ni webhook
+- [x] Prowlarr personnel : enregistrer, tester P (4.5)
+- [x] Liens magnet P (4.5)
+- [x] Espace utilisateur : consultation et nettoyage P (4.5)
 
 ## Administration (4.6)
 - [ ] Vue d'ensemble P

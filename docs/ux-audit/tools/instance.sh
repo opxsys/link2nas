@@ -45,7 +45,8 @@ export PYTHONPATH="$APP" ADMIN_EMAIL=admin@exemple.test ADMIN_PASSWORD="$(random
 cd "$APP"
 "$PYTHON" "$TOOLS/fake_prowlarr.py" "$PROWLARR_PORT" >"$WORK/prowlarr.log" 2>&1 &
 PIDS+=($!)
-"$(dirname "$PYTHON")/gunicorn" -w 2 --threads 4 -t 120 "${BIND[@]}" "app:create_app()" >"$WORK/web.log" 2>&1 &
+# One worker, as docker-compose does by default: the Prowlarr result cache is per process.
+"$(dirname "$PYTHON")/gunicorn" -w 1 --threads 4 -t 120 "${BIND[@]}" "app:create_app()" >"$WORK/web.log" 2>&1 &
 PIDS+=($!)
 for _ in $(seq 1 120); do curl -sf -o /dev/null "$BASE_URL/health" && break; sleep 0.5; done
 "$PYTHON" "$TOOLS/seed_demo.py" >"$WORK/seed.log" 2>&1 || { tail -20 "$WORK/seed.log" >&2; exit 1; }

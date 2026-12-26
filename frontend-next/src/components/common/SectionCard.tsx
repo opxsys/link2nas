@@ -20,8 +20,9 @@ export default function SectionCard({
 }: SectionCardProps) {
   return (
     <div className={cn('rounded-lg border border-border bg-card shadow-sm', className)}>
-      <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
-        <div>
+      {/* When the title and the button do not fit side by side, the button goes under. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3">
+        <div className="min-w-0 grow basis-64">
           <h2 className="text-sm font-semibold text-foreground">{title}</h2>
           {description && (
             <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>

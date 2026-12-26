@@ -11,7 +11,6 @@ import MagnetLinksForm from './MagnetLinksForm'
 import TorrentUploadPanel from './TorrentUploadPanel'
 import TargetSelectors from '@/components/submission/TargetSelectors'
 import SubmissionOutcome from '@/components/submission/SubmissionOutcome'
-import AdvancedOptions from './AdvancedOptions'
 
 export default function NewJob() {
   const { t } = useI18n()
@@ -91,13 +90,6 @@ export default function NewJob() {
                 onLinksOnlyChange={state.targets.setLinksOnly}
               />
             )}
-          </div>
-
-          <div className="border-t border-border p-5">
-            <AdvancedOptions
-              open={state.advancedOpen}
-              onToggle={() => state.setAdvancedOpen(p => !p)}
-            />
           </div>
 
           {/* On a phone the button stays in reach whatever the length of the form. */}

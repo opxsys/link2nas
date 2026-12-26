@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { AlertTriangle, CheckCircle2, Loader2, Plus, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Loader2, Plus } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,6 +15,7 @@ import NotifChannelModal from './NotifChannelModal'
 import NotifRuleModal from './NotifRuleModal'
 import NotifDeleteModal from './NotifDeleteModal'
 import { useMe } from '@/lib/useMe'
+import DismissButton from '@/components/common/DismissButton'
 
 type ChannelModal = { open: false } | { open: true; editing: NotificationConfig | null }
 type RuleModal    = { open: false } | { open: true; editing: NotificationRule | null }
@@ -114,9 +115,7 @@ export default function NotificationSettings() {
             <CheckCircle2 size={14} aria-hidden="true" />
             {successMessage}
           </span>
-          <button onClick={() => setSuccessMessage(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={14} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setSuccessMessage(null)} />
         </div>
       )}
 

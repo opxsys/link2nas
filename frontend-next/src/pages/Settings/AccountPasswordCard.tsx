@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Loader2, Info, CheckCircle2, X } from 'lucide-react'
+import { Loader2, Info, CheckCircle2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { changePassword } from '@/api/me'
@@ -7,6 +7,7 @@ import { ApiError } from '@/api/client'
 import { useI18n } from '@/i18n'
 import { invalidateMe } from '@/lib/useMe'
 import { FIELD } from '@/components/ui/field'
+import DismissButton from '@/components/common/DismissButton'
 
 const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
@@ -91,17 +92,13 @@ export default function AccountPasswordCard({ singleUserMode }: Props) {
             {saved && (
               <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
                 <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {t('passwordChanged')}</span>
-                <button onClick={() => setSaved(false)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-                  <X size={14} aria-hidden="true" />
-                </button>
+                <DismissButton onClick={() => setSaved(false)} />
               </div>
             )}
             {error && (
               <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
                 <span>{error}</span>
-                <button onClick={() => setError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-                  <X size={14} aria-hidden="true" />
-                </button>
+                <DismissButton onClick={() => setError(null)} />
               </div>
             )}
           </div>

@@ -18,7 +18,7 @@ const expect = (ok, message) => { if (!ok) problems.push(message) }
 const LONG = 'Une.compilation'
 
 const open = (width, height, theme = 'light') => openSession(browser, env, {
-  token, width, height, theme, mobile: width <= 1024 && engine !== 'firefox',
+  token, width, height, theme, mobile: width <= 1024,
 })
 
 /** What the list shows, measured on the page. */
@@ -131,7 +131,7 @@ for (const [width, height] of WIDTHS) {
   }
   if (found.aside) expect(found.name > 220 || found.room < 700, `${label}: name column ${found.name}px`)
   await page.screenshot({ path: join(out, `${engine}-liste-${width}.png`) })
-  if (width <= 1024 && engine !== 'firefox') {
+  if (width <= 1024) {
     const targets = await small(page)
     expect(!targets.length, `${label}: ${targets.length} small targets: ${[...new Set(targets)].slice(0, 6).join(' | ')}`)
   }
@@ -159,7 +159,7 @@ for (const [width, height] of WIDTHS) {
   expect(opened.ordered, `${label}: detail order is wrong`)
   expect(opened.overflow <= 0, `${label}: detail scrolls sideways by ${opened.overflow}px`)
   await page.screenshot({ path: join(out, `${engine}-detail-${width}.png`) })
-  if (width <= 1024 && engine !== 'firefox') {
+  if (width <= 1024) {
     for (const tab of ['tabSummary', 'tabFiles', 'tabLinks']) {
       await page.getByRole('tab', { name: t(tab), exact: true }).click()
       const targets = await small(page)

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Monitor, Sun, Moon, SunMoon, Eye, CheckCircle2, XCircle, X } from 'lucide-react'
+import { Monitor, Sun, Moon, SunMoon, Eye, CheckCircle2, XCircle } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { cn } from '@/lib/utils'
 import { type ThemePreference, THEME_PREFERENCES } from '@/lib/themes'
@@ -7,6 +7,7 @@ import { useTheme, setThemePreferenceAsync } from '@/lib/useTheme'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
 import AccessibilityPreview from './AccessibilityPreview'
+import DismissButton from '@/components/common/DismissButton'
 
 const THEME_ICONS: Record<ThemePreference, typeof Sun> = {
   auto:            Monitor,
@@ -103,17 +104,13 @@ export default function AccessibilitySettings() {
         {saveStatus === 'saved' && (
           <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-xs text-success">
             <span className="flex items-center gap-1.5"><CheckCircle2 size={12} aria-hidden="true" />{saveMessage}</span>
-            <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={12} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setSaveStatus('idle')} />
           </div>
         )}
         {saveStatus === 'error' && (
           <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-xs text-destructive">
             <span className="flex items-center gap-1.5"><XCircle size={12} aria-hidden="true" />{saveMessage}</span>
-            <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={12} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setSaveStatus('idle')} />
           </div>
         )}
         <p className="mt-3 text-xs text-muted-foreground">

@@ -18,7 +18,6 @@ export function useNewJobState() {
 
   const [providers, setProviders] = useState<ProviderConfig[] | null>(null)
   const [destinations, setDestinations] = useState<DestinationConfig[] | null>(null)
-  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [configsError, setConfigsError] = useState(false)
   const targets = useTargets(providers, destinations)
 
@@ -66,7 +65,6 @@ export function useNewJobState() {
     magnetLinks, setMagnetLinks,
     torrentFiles, setTorrentFiles,
     targets,
-    advancedOpen, setAdvancedOpen,
     configsLoading,
     configsError: configsError ? t('configsLoadFailed') : null,
     submitting, canSubmit,

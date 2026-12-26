@@ -18,7 +18,7 @@ export default function AccessibilityPreview() {
     <div className="flex flex-col gap-5">
       {/* Status badges */}
       <div>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="mb-2 text-xs font-semibold text-muted-foreground">
           {t('previewStatusBadges')}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -33,7 +33,7 @@ export default function AccessibilityPreview() {
 
       {/* Buttons */}
       <div>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="mb-2 text-xs font-semibold text-muted-foreground">
           {t('previewButtons')}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -46,7 +46,7 @@ export default function AccessibilityPreview() {
 
       {/* Sample table */}
       <div>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="mb-2 text-xs font-semibold text-muted-foreground">
           {t('previewSampleRows')}
         </p>
         <div className="overflow-hidden rounded-md border border-border">
