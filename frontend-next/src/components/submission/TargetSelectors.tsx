@@ -4,7 +4,7 @@ import type { ProviderConfig } from '@/api/provider-configs'
 import type { DestinationConfig } from '@/api/destination-configs'
 import { FIELD } from '@/components/ui/field'
 
-interface ProviderDestinationSelectorsProps {
+interface TargetSelectorsProps {
   providers: ProviderConfig[]
   destinations: DestinationConfig[]
   providerId: string
@@ -25,7 +25,7 @@ function destinationLabel(destination: DestinationConfig): string {
   return destination.name || destination.destination_type || destination.id
 }
 
-export default function ProviderDestinationSelectors({
+export default function TargetSelectors({
   providers,
   destinations,
   providerId,
@@ -34,7 +34,7 @@ export default function ProviderDestinationSelectors({
   onProviderChange,
   onDestinationChange,
   onLinksOnlyChange,
-}: ProviderDestinationSelectorsProps) {
+}: TargetSelectorsProps) {
   const { t } = useI18n()
   const noDestination = destinations.length === 0
 
@@ -87,7 +87,7 @@ export default function ProviderDestinationSelectors({
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
         <input
           type="checkbox"
           checked={linksOnly}

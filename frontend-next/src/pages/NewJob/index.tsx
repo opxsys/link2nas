@@ -9,16 +9,16 @@ import { useNewJobState } from './useNewJobState'
 import NewJobTabs from './NewJobTabs'
 import MagnetLinksForm from './MagnetLinksForm'
 import TorrentUploadPanel from './TorrentUploadPanel'
-import ProviderDestinationSelectors from './ProviderDestinationSelectors'
+import TargetSelectors from '@/components/submission/TargetSelectors'
+import SubmissionOutcome from '@/components/submission/SubmissionOutcome'
 import AdvancedOptions from './AdvancedOptions'
-import CreationResultPanel from './CreationResultPanel'
 
 export default function NewJob() {
   const { t } = useI18n()
   const state = useNewJobState()
   const navigate = useNavigate()
 
-  const noActiveProvider = !state.configsLoading && !state.configsError && state.providers.length === 0
+  const noActiveProvider = !state.configsLoading && !state.configsError && state.targets.providers.length === 0
 
   useEffect(() => {
     if (noActiveProvider) {
@@ -26,19 +26,22 @@ export default function NewJob() {
     }
   }, [noActiveProvider, navigate])
 
+  const header = (
+    <PageHeader
+      title={t('navNewJob')}
+      actions={
+        <Button variant="outline" size="sm" asChild>
+          <Link to="/jobs"><ArrowLeft size={13} className="mr-1.5" />{t('backToJobs')}</Link>
+        </Button>
+      }
+    />
+  )
+
   // Show a neutral loader while: configs are loading, or redirect is pending (prevents form flash)
   if (state.configsLoading || noActiveProvider) {
     return (
       <>
-        <PageHeader
-          title={t('navNewJob')}
-          description={t('newJobDesc')}
-          actions={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/jobs"><ArrowLeft size={13} className="mr-1.5" />{t('backToJobs')}</Link>
-            </Button>
-          }
-        />
+        {header}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 size={16} className="animate-spin" aria-hidden="true" />
           {t('loading')}
@@ -49,15 +52,7 @@ export default function NewJob() {
 
   return (
     <>
-      <PageHeader
-        title={t('navNewJob')}
-        description={t('newJobDesc')}
-        actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/jobs"><ArrowLeft size={13} className="mr-1.5" />{t('backToJobs')}</Link>
-          </Button>
-        }
-      />
+      {header}
 
       <div className={state.result
         ? 'flex flex-col gap-3 xl:flex-row xl:items-start'
@@ -74,34 +69,26 @@ export default function NewJob() {
             {state.activeTab === 'torrent' && (
               <TorrentUploadPanel
                 files={state.torrentFiles}
-                onFiles={state.handleTorrentFiles}
+                onFiles={state.setTorrentFiles}
               />
             )}
           </div>
 
           <div className="border-t border-border p-5">
-            {state.configsLoading ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 size={14} className="animate-spin" /> {t('loadingProviders')}
-              </div>
-            ) : state.configsError ? (
-              <div className="flex items-start gap-2 text-sm text-destructive">
-                <AlertCircle size={14} className="mt-0.5 shrink-0" />{state.configsError}
-              </div>
-            ) : state.providers.length === 0 ? (
-              <div className="rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
-                {t('newJobNoProviderPre')} <Link to="/settings" className="underline">{t('settingsProviders')}</Link> {t('newJobNoProviderPost')}
+            {state.configsError ? (
+              <div role="alert" className="flex items-start gap-2 text-sm text-destructive">
+                <AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />{state.configsError}
               </div>
             ) : (
-              <ProviderDestinationSelectors
-                providers={state.providers}
-                destinations={state.destinations}
-                providerId={state.providerId}
-                destinationId={state.destinationId}
-                linksOnly={state.linksOnly}
-                onProviderChange={state.setProviderId}
-                onDestinationChange={state.setDestinationId}
-                onLinksOnlyChange={state.setLinksOnly}
+              <TargetSelectors
+                providers={state.targets.providers}
+                destinations={state.targets.destinations}
+                providerId={state.targets.providerId}
+                destinationId={state.targets.destinationId}
+                linksOnly={state.targets.linksOnly}
+                onProviderChange={state.targets.setProviderId}
+                onDestinationChange={state.targets.setDestinationId}
+                onLinksOnlyChange={state.targets.setLinksOnly}
               />
             )}
           </div>
@@ -113,7 +100,8 @@ export default function NewJob() {
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-border px-5 py-4">
+          {/* On a phone the button stays in reach whatever the length of the form. */}
+          <div className="flex items-center justify-between border-t border-border px-5 py-4 max-md:sticky max-md:-bottom-4 max-md:z-10 max-md:rounded-b-lg max-md:bg-card max-md:py-3">
             {state.submitting && (
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 size={14} className="animate-spin" />
@@ -123,7 +111,7 @@ export default function NewJob() {
               </span>
             )}
             {!state.submitting && <span />}
-            <Button onClick={state.handleSubmit} disabled={!state.canSubmit}>
+            <Button onClick={() => void state.handleSubmit()} disabled={!state.canSubmit}>
               {state.activeTab === 'torrent' && state.torrentFiles.length > 1
                 ? `${t('create')} ${state.torrentFiles.length} ${t('jobsPlural')}`
                 : t('createJob')}
@@ -133,8 +121,8 @@ export default function NewJob() {
         </div>
 
         {state.result && (
-          <div className="w-full xl:w-[480px] xl:shrink-0 xl:sticky xl:top-20">
-            <CreationResultPanel result={state.result} onDismiss={state.dismissResult} />
+          <div className="w-full xl:sticky xl:top-0 xl:w-[420px] xl:shrink-0">
+            <SubmissionOutcome items={state.result} onDismiss={state.dismissResult} />
           </div>
         )}
       </div>

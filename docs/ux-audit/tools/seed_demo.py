@@ -48,6 +48,9 @@ def items(payload):
 call("POST", "/api/v2/setup/first-admin", {"email": EMAIL, "password": PASSWORD, "display_name": "Camille Martin"})
 headers["X-Api-Key"] = call("POST", "/api/v2/auth/login", {"email": EMAIL, "password": PASSWORD})["token"]
 call("PATCH", "/api/v2/me", {"preferred_language": "fr"})
+if os.environ.get("L2N_EMPTY"):
+    print("seeded nothing: a new installation")
+    raise SystemExit(0)
 repos = build_repositories(Settings())
 admin = repos.user_repository.get_by_email(EMAIL)
 with repos.job_repository.db.connect() as conn:
@@ -124,7 +127,8 @@ for n in range(64):
         error_message="Provider error. Please retry or check the provider configuration." if status == "failed" else None)
     rows.append(row)
 # Rows that cover what the random ones may not: a transfer under way, a failed
-# one and a job not started yet, near the top; a very long name further down.
+# one and a job not started yet, near the top; a very long name on the newest
+# job, so that it is the first row everywhere.
 nas = destinations[0]
 to_nas = {"destination_config_id": nas["id"], "destination_name": "local",
           "destination_profile_name": nas["name"], "send_to_destination": 1}
@@ -134,7 +138,7 @@ cases = {
     58: {**to_nas, "status": "completed", "destination_status": "failed", "sent_to_destination": 0,
          "destination_progress": 0, "destination_message": "Local write failed: no space left on device"},
     57: {"status": "created", "sent_to_destination": 0, "destination_status": None},
-    40: {"filename": "Une.compilation.au.nom.vraiment.tres.long.pour.verifier.que.rien.ne.se.coupe."
+    63: {"filename": "Une.compilation.au.nom.vraiment.tres.long.pour.verifier.que.rien.ne.se.coupe."
          "2160p.WEB-DL.DDP5.1.Atmos.DV.HDR.H265.MULTI.VFF.VOSTFR-EQUIPE.au.nom.interminable"},
 }
 for index, change in cases.items():

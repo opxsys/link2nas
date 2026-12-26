@@ -22,9 +22,7 @@ export default function MagnetLinksForm({ value, onChange }: MagnetLinksFormProp
           id="magnet-links-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={
-            'magnet:?xt=urn:btih:…\nhttps://example.com/file.torrent\n\nOne link per line'
-          }
+          placeholder={t('linksPlaceholder')}
           rows={7}
           spellCheck={false}
           className="w-full resize-y rounded-md border border-input bg-card px-3 py-2 font-mono text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"

@@ -1,0 +1,16 @@
+/* The home lists what just changed: it keeps the creation date, which its column
+   would be too narrow to show by the rules of the Jobs list, and drops the size. */
+.recent-jobs .jobs-table .col-size { display: none; }
+.recent-jobs .jobs-table .col-date { display: table-cell; width: 148px; }
+
+/* Two levels: the date takes the place of the size, and the status may wrap. */
+@container jobs (max-width: 519.98px) {
+  .recent-jobs .jobs-table .col-date { display: block; grid-column: 2; grid-row: 2; width: auto; align-self: end; text-align: right; pointer-events: none; }
+  .recent-jobs .jobs-table .col-status > span { flex-wrap: wrap; }
+}
+
+/* The narrowest phones: date over time, so that the longest status still fits. */
+@container jobs (max-width: 319.98px) {
+  .recent-jobs .jobs-table .col-date { width: 5.5rem; }
+  .recent-jobs .jobs-table .col-name button { padding-bottom: 3rem; }
+}

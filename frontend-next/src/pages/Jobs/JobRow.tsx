@@ -12,7 +12,8 @@ import type { TranslationKey } from '@/i18n'
 
 interface JobRowProps {
   job: JobListItem
-  selected: boolean
+  /** Absent: the row leads elsewhere instead of opening a panel. */
+  selected?: boolean
   onSelect: (id: string, fromKeyboard: boolean) => void
   t: (key: TranslationKey) => string
   lang: string

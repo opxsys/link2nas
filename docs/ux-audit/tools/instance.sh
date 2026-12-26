@@ -8,6 +8,8 @@
 # It only answers this machine. To try it from the local network, give the
 # address of that network and, if wanted, a port (never 5000):
 #   L2N_LAN=192.168.1.10 L2N_PORT=4180 docs/ux-audit/tools/instance.sh …
+#
+# L2N_EMPTY=1 leaves a new installation: the administrator account and nothing else.
 set -euo pipefail
 
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,7 +19,7 @@ BACKEND=sqlite
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
   [[ $# -eq 3 && -f "$2/index.html" ]] || { echo "usage: $0 <git-ref|worktree> <built dist> <env file>" >&2; exit 2; }
   source "$REPO/scripts/bench/supervise.sh"
-  supervise HOME="$HOME" PATH="$PATH" L2N_LAN="${L2N_LAN:-}" L2N_PORT="${L2N_PORT:-}" bash "${BASH_SOURCE[0]}" "$1" "$(realpath "$2")" "$(realpath -m "$3")"
+  supervise HOME="$HOME" PATH="$PATH" L2N_LAN="${L2N_LAN:-}" L2N_PORT="${L2N_PORT:-}" L2N_EMPTY="${L2N_EMPTY:-}" bash "${BASH_SOURCE[0]}" "$1" "$(realpath "$2")" "$(realpath -m "$3")"
 fi
 source "$REPO/scripts/bench/lib.sh"
 

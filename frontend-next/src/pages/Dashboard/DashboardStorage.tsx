@@ -1,7 +1,6 @@
-import { HardDrive } from 'lucide-react'
+// The disk of the server Link2NAS runs on: the bar is the space in use.
+import { HardDrive, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import SectionCard from '@/components/common/SectionCard'
-import UnavailableState from '@/components/common/UnavailableState'
 import { useI18n } from '@/i18n'
 import type { MaintenanceDisk } from '@/pages/Admin/admin.types'
 
@@ -10,65 +9,61 @@ interface Props {
   loading: boolean
 }
 
+/** Disks, unlike job files, reach terabytes and can be empty. */
 function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B'
-  const k = 1024
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), units.length - 1)
-  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${units[i]}`
-}
-
-function barColor(freePercent: number): string {
-  if (freePercent >= 30) return 'bg-success'
-  if (freePercent >= 10) return 'bg-warning'
-  return 'bg-destructive'
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  return `${(bytes / 1024 ** i).toFixed(1)} ${units[i]}`
 }
 
 export default function DashboardStorage({ disk, loading }: Props) {
   const { t } = useI18n()
-  return (
-    <SectionCard title={t('dashStorage')}>
-      {loading ? (
-        <p className="text-sm italic text-muted-foreground">{t('loading')}</p>
-      ) : !disk ? (
-        <UnavailableState
-          message={t('dashStorageUnavailable')}
-          className="py-4"
-        />
-      ) : (
-        <div>
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <HardDrive size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm font-medium text-foreground">{disk.path}</span>
-            </div>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {disk.percent_free.toFixed(0)}% {t('free')}
-            </span>
-          </div>
+  const low = disk !== null && disk.percent_free < 10
+  const used = disk ? Math.max(0, Math.min(100, disk.percent_used)) : 0
 
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+  return (
+    <section aria-labelledby="server-storage" className="rounded-md border border-border bg-card p-4 text-sm">
+      <h2 id="server-storage" className="flex items-center gap-2 font-semibold text-foreground">
+        <HardDrive size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+        {t('serverStorage')}
+      </h2>
+      <p className="text-xs text-muted-foreground">{t('serverStorageNote')}</p>
+      {loading ? (
+        <p className="mt-2 text-muted-foreground">{t('loading')}</p>
+      ) : !disk ? (
+        <p className="mt-2 text-muted-foreground">{t('dashStorageUnavailable')}</p>
+      ) : (
+        <>
+          <div
+            className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-labelledby="server-storage"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(used)}
+          >
             <div
-              className={cn('h-full rounded-full transition-all', barColor(disk.percent_free))}
-              style={{ width: `${Math.max(0, Math.min(100, disk.percent_free))}%` }}
-              role="progressbar"
-              aria-valuenow={disk.percent_free}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`${disk.path}: ${disk.percent_free.toFixed(0)}% ${t('free')}`}
+              className={cn('h-full rounded-full', low ? 'bg-destructive' : disk.percent_free < 30 ? 'bg-warning' : 'bg-primary')}
+              style={{ width: `${used}%` }}
             />
           </div>
-
-          <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-            <span>{formatBytes(disk.used_bytes)} {t('used')}</span>
-            <span>{formatBytes(disk.free_bytes)} {t('free')}</span>
-          </div>
-
-          {!disk.ok && disk.message && (
-            <p className="mt-2 text-xs text-warning">{disk.message}</p>
+          <p className="mt-1 flex flex-wrap justify-between gap-x-4 text-muted-foreground">
+            <span>
+              <strong className="text-foreground">{formatBytes(disk.used_bytes)}</strong> {t('usedOf')}{' '}
+              {formatBytes(disk.total_bytes)} ({Math.round(used)} %)
+            </span>
+            <span><strong className="text-foreground">{formatBytes(disk.free_bytes)}</strong> {t('free')}</span>
+          </p>
+          {low && (
+            <p className="mt-1 flex items-center gap-1.5 text-destructive">
+              <TriangleAlert size={14} aria-hidden="true" />{t('storageLow')}
+            </p>
           )}
-        </div>
+          {!disk.ok && disk.message && <p className="mt-1 text-warning">{disk.message}</p>}
+          <p className="mt-1 truncate text-xs text-muted-foreground" title={disk.path}>{disk.path}</p>
+        </>
       )}
-    </SectionCard>
+    </section>
   )
 }

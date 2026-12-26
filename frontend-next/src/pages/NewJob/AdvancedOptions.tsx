@@ -17,7 +17,7 @@ export default function AdvancedOptions({ open, onToggle }: AdvancedOptionsProps
       <button
         onClick={onToggle}
         aria-expanded={open}
-        className="flex items-center gap-2 rounded text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex items-center gap-2 rounded text-sm font-medium pointer-coarse:min-h-11 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {open
           ? <ChevronDown size={15} aria-hidden="true" />

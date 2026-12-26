@@ -36,6 +36,7 @@ const list = (page) => page.evaluate((long) => {
   return {
     room: box.clientWidth,
     rows: rows.length,
+    longFirst: !!special && names[0] === special,
     fully: rows.filter((row) => {
       const r = row.getBoundingClientRect()
       return r.top >= area.top && r.bottom <= area.bottom
@@ -114,12 +115,19 @@ for (const [width, height] of WIDTHS) {
     expect(found.filters === 0, `${label}: ${found.filters} filters not folded`)
     expect(found.cut === 0, `${label}: ${found.cut} names cut`)
   }
+  expect(found.longFirst, `${label}: the very long name is not the first row`)
   if (width === 390) {
-    // With the announcement on screen, then once it is out of the way.
+    // Once the announcement is out of the way: with the very long name in first
+    // row, then on ordinary names alone (F6).
     await page.getByRole('button', { name: new RegExp(`^${t('ariaAnnDismiss')}`) }).click()
-    const without = await list(page)
-    expect(without.fully >= 8, `${label}: only ${without.fully} whole rows`)
-    console.log(label, 'whole rows: with banner', found.fully, 'without', without.fully)
+    const stressed = await list(page)
+    expect(stressed.fully >= 7, `${label}: only ${stressed.fully} whole rows under the long name`)
+    const hide = (value) => page.evaluate((display) => { document.querySelector('.jobs-table tbody tr').style.display = display }, value)
+    await hide('none')
+    const ordinary = await list(page)
+    await hide('')
+    expect(ordinary.fully >= 8, `${label}: only ${ordinary.fully} whole rows`)
+    console.log(label, 'whole rows: with banner', found.fully, 'without', stressed.fully, 'ordinary names', ordinary.fully)
   }
   if (found.aside) expect(found.name > 220 || found.room < 700, `${label}: name column ${found.name}px`)
   await page.screenshot({ path: join(out, `${engine}-liste-${width}.png`) })

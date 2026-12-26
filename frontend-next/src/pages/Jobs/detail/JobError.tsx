@@ -1,5 +1,6 @@
 import { CircleX } from 'lucide-react'
 import { useI18n } from '@/i18n'
+import { explainError } from '@/lib/jobErrors'
 import type { JobCapabilities } from '../JobCapabilities'
 import type { RealJob } from '@/api/jobs'
 
@@ -29,17 +30,25 @@ export default function JobError({ job, cap }: { job: RealJob; cap: JobCapabilit
   const canRetry = cap.canRestart || cap.canStart
   const canResend = cap.canResend || cap.canSendDirect || cap.canSendOtherDest || cap.canChooseSendDest
 
+  const cause = explainError(job.error_message)
+  const destinationCause = explainError(job.destination_message)
+
   return (
     <>
       {(failed || job.error_message) && (
         <Problem
-          title={t(failed ? 'errProvider' : 'labelLastJobError')}
-          advice={failed && canRetry ? t('errProviderDo') : undefined}
+          title={t(cause?.title ?? (failed ? 'errProvider' : 'labelLastJobError'))}
+          // A known cause says what to check; without one, only a restart can be proposed.
+          advice={cause ? t(cause.advice) : failed && canRetry ? t('errProviderDo') : undefined}
           raw={job.error_message}
         />
       )}
       {destinationFailed && (
-        <Problem title={t('errDest')} advice={canResend ? t('errDestDo') : undefined} raw={job.destination_message} />
+        <Problem
+          title={t(destinationCause?.title ?? 'errDest')}
+          advice={destinationCause ? t(destinationCause.advice) : canResend ? t('errDestDo') : undefined}
+          raw={job.destination_message}
+        />
       )}
     </>
   )

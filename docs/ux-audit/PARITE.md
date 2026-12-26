@@ -20,8 +20,8 @@ Relevé dans le code de `frontend-next/` au commit 3669f8b. Chaque ligne est à 
 - [ ] Rechargement automatique quand une nouvelle version a remplacé les fichiers P
 
 ## Accueil (4.4)
-- [ ] Quatre compteurs P, fournisseur et destination par défaut P, état du système P
-- [ ] Derniers jobs, stockage
+- [x] Quatre compteurs, fournisseur et destination par défaut (4.4). La mention « état du système » était erronée : l’accueil beta.10 n’en affichait pas
+- [x] Derniers jobs, stockage (4.4)
 
 ## Jobs (4.3)
 - [ ] Recherche, filtres (statut, fournisseur, destination), tri, pagination (25 à 200, mémorisée par compte)
@@ -34,10 +34,10 @@ Relevé dans le code de `frontend-next/` au commit 3669f8b. Chaque ligne est à 
 - [ ] Onglets : résumé, destination, fichiers, liens, technique
 
 ## Création (4.4)
-- [ ] Liens magnet et directs, un ou plusieurs
-- [ ] Fichiers .torrent P
-- [ ] Choix du fournisseur et de la destination, liens uniquement
-- [ ] Page `/magnet` (liens magnet du navigateur), envoi unique même depuis deux onglets P
+- [x] Liens magnet et directs, un ou plusieurs (4.4)
+- [x] Fichiers .torrent (4.4)
+- [x] Choix du fournisseur et de la destination, liens uniquement (4.4)
+- [x] Page `/magnet` (liens magnet du navigateur), envoi unique même depuis deux onglets : envoi inchangé (4.4)
 
 ## Prowlarr (4.5)
 - [ ] État, indexeurs, recherche avec ses filtres, résultats, « Ajouter » (démarrage et échec)

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
+import { explainError } from '@/lib/jobErrors'
 import { useI18n, type TranslationKey } from '@/i18n'
 import { useMagnetSubmit } from './useMagnetSubmit'
 
@@ -12,7 +13,7 @@ const REJECTIONS: Array<[RegExp, TranslationKey]> = [
   [/local space/i, 'magnetNoLocalSpace'],
 ]
 
-const LINK = 'text-sm font-medium text-primary underline underline-offset-4 hover:no-underline'
+const LINK = 'text-sm font-medium text-primary underline underline-offset-4 hover:no-underline inline-block pointer-coarse:py-3'
 
 export default function Magnet() {
   const { t } = useI18n()
@@ -21,7 +22,9 @@ export default function Magnet() {
   function errorText(): string {
     if (view.kind === 'rejected') {
       const known = REJECTIONS.find(([pattern]) => pattern.test(view.message))
-      return known ? t(known[1]) : view.message
+      if (known) return t(known[1])
+      const help = explainError(view.message)
+      return help ? `${t(help.title)} ${t(help.advice)}` : t('errRefused')
     }
     if (view.kind === 'invalid') return t('magnetInvalid')
     if (view.kind === 'unknown') return t('magnetUnknown')
@@ -56,6 +59,12 @@ export default function Magnet() {
         ) : (
           <>
             <p role="alert" className="mb-4 text-sm text-foreground">{errorText()}</p>
+            {view.kind === 'rejected' && (
+              <details className="mb-4 text-muted-foreground">
+                <summary className="cursor-pointer py-1.5 text-sm pointer-coarse:py-3">{t('techDetail')}</summary>
+                <p className="text-xs [overflow-wrap:anywhere]">{view.message}</p>
+              </details>
+            )}
             <div className="flex gap-4">
               <Link to="/jobs" className={LINK}>{t('magnetOpenJobs')}</Link>
               <Link to="/settings?section=magnet" className={LINK}>{t('magnetOpenSettings')}</Link>
