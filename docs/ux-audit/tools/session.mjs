@@ -27,7 +27,7 @@ export async function launch(engine = 'chromium') {
   })
 }
 
-async function api(env, method, path, token, body) {
+export async function api(env, method, path, token, body) {
   const send = () => fetch(env.BASE_URL + path, {
     method,
     headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Api-Key': token } : {}) },
