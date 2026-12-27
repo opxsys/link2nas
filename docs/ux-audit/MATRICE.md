@@ -2,12 +2,16 @@
 
 Statuts : à faire → corrigé → vérifié (test) → validé (vous). Aucun constat n'est fermé sans test nommé ou contrôle manuel décrit.
 
+**Qualification 4.7 (2026-12-27).** Les tests et les outils cités ci-dessous ont été rejoués sur la version finale
+(Chromium, Firefox, WebKit) et passent : les 31 constats restent « vérifiés ». Aucun n’est « validé » : cela
+attend votre validation manuelle ([rapport](qualification/LOT4-7.md)).
+
 | ID | Sév. | Constat | Sous-lot | Critère d'acceptation | Vérification | Statut |
 |---|---|---|---|---|---|---|
 | F1 | P0 | Détail ouvert hors écran | 4.3 | Détail visible sans défiler, à toute largeur, depuis la dernière ligne | navigateur, 8 largeurs | **vérifié (4.3)** : depuis la dernière ligne, détail à l’écran sans que la liste bouge, 9 largeurs, Chromium, Firefox et WebKit (`tools/jobs.mjs`) ; `jobsLayout.test.tsx` |
 | F2 | P1 | Premier démarrage sans guide | 4.4 | Étapes restantes avec lien ; disparaissent une fois faites | navigateur, instance neuve | **vérifié (4.4)** : sur une installation neuve, les étapes restantes avec leur lien remplacent le champ et les compteurs ; l’étape fournisseur disparaît une fois faite (`tools/home.mjs --first-run`, 3 moteurs) ; `homePage.test.tsx` |
 | F3 | P1 | Échec de soumission sans cause | 4.4 | Cause lisible et action proposée | unitaire + navigateur | **vérifié (4.4)** : chaque lien ou fichier reçoit un état, une cause et une action ; un refus ou une réponse perdue conserve la saisie (`submission.test.ts`, `home.mjs`) |
-| F4 | P1 | Erreurs en anglais ou brutes | 4.4, 4.6 | Message traduit ; brut replié sous « Détail technique » | unitaire sur chaque message connu | **vérifié (4.6)** : détail des jobs (4.3), envoi et `/magnet` (4.4), Prowlarr et tests de connexion (4.5), puis erreurs de connexion, comptes, administration, paramètres et actions sur les jobs (4.6). Un message inconnu est annoncé par une phrase traduite, le texte du serveur replié (`serverMessages.test.ts`, `submission.test.ts`) |
+| F4 | P1 | Erreurs en anglais ou brutes | 4.4, 4.6 | Message traduit ; brut replié sous « Détail technique » | unitaire sur chaque message connu | **vérifié (4.6)** : détail des jobs (4.3), envoi et `/magnet` (4.4), Prowlarr et tests de connexion (4.5), puis erreurs de connexion, comptes, administration, paramètres et actions sur les jobs (4.6). Un message inconnu est annoncé par une phrase traduite, le texte du serveur replié (`serverMessages.test.ts`, `submission.test.ts`). Au 4.7 : cette règle manquait encore sur les actions et la liste des jobs, corrigé ; états d’envoi, de disque et de diagnostic traduits |
 | F5 | P1 | Fenêtres sans gestion du clavier | 4.1 | Focus entre, reste, revient ; Échap ferme, pour toutes les fenêtres | navigateur clavier | **vérifié (4.1)** : 14/14 fenêtres sur Chromium, Firefox et WebKit (`tools/keyboard.mjs`), 0/14 en beta.10 ; `modal.test.tsx` |
 | F6 | P1 | Jobs illisibles sur mobile | 4.3 | Nom et statut entiers ; filtres repliés ; 8 lignes à 390×844 | navigateur | **vérifié (4.3)** : noms entiers sur téléphone, filtres repliés, 8 lignes entières à 390×844 avec les données de démonstration (7 quand un nom d’environ 200 caractères est à l’écran) ; `jobs.mjs` |
 | F7 | P1 | Contraste insuffisant | 4.1 | Aucune violation axe sur 5 thèmes | axe | **vérifié (4.1)** : 0 violation axe, 5 thèmes ; `themeContrast.test.ts`. À rejouer à chaque sous-lot |
