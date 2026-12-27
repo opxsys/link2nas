@@ -95,6 +95,14 @@ def stale_rows():
 
 def interrupt():
     """Kills a first start of the new code while it fills the columns."""
+    try:
+        stale, total = stale_rows()
+    except Exception:  # an older release: the columns do not exist yet
+        stale = total = 0
+    if total and not stale:
+        # The old release (beta.10 or later) filled them itself: nothing to cut short.
+        print(f"[INFO] nothing to migrate: the old release already filled all {total} rows")
+        return
     code = ("from config import Settings; from backend.repositories.factory import build_repositories; "
             "build_repositories(Settings())")
     process = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
