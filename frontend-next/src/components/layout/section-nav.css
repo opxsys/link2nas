@@ -1,0 +1,11 @@
+/* The list of sections takes its place beside the content only when both fit;
+   otherwise a selector stands above it (DESIGN.md, Layout). */
+.sections { container: sections / inline-size; }
+.sections-layout { display: flex; flex-direction: column; gap: 1rem; }
+.sections-list { display: none; }
+
+@container sections (min-width: 48rem) {
+  .sections-layout { flex-direction: row; align-items: flex-start; gap: 1.5rem; }
+  .sections-select { display: none; }
+  .sections-list { display: block; width: 13rem; flex-shrink: 0; }
+}

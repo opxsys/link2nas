@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, AlertCircle, Play, X } from 'lucide-react'
+import { Loader2, Play } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getCleanupSettings, saveCleanupSettings, runCleanupNow } from '@/api/admin-cleanup'
 import type { CleanupRetention, CleanupRunResult } from './admin.types'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import Notice from '@/components/common/Notice'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
 import { FIELD } from '@/components/ui/field'
@@ -51,7 +54,7 @@ export default function AdminCleanup() {
       const data = await getCleanupSettings()
       setRetention(data.retention)
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadCleanupFailed'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -77,7 +80,7 @@ export default function AdminCleanup() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(err instanceof Error ? err.message : '')
     }
   }
 
@@ -91,7 +94,7 @@ export default function AdminCleanup() {
       setRunStatus('done')
     } catch (err) {
       setRunStatus('failed')
-      setRunError(err instanceof Error ? err.message : t('cleanupFailed'))
+      setRunError(err instanceof Error ? err.message : '')
     }
   }
 
@@ -101,25 +104,13 @@ export default function AdminCleanup() {
     setRunError('')
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('loading')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('loading')} />
 
-  if (fetchError) {
+  if (fetchError !== null) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-        <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-medium">{t('adminLoadCleanupFailed')}</p>
-          <p className="mt-0.5 text-xs">{fetchError}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-        </div>
-      </div>
+      <ServerError raw={fetchError} fallback={t('adminLoadCleanupFailed')}>
+        <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+      </ServerError>
     )
   }
 
@@ -133,7 +124,7 @@ export default function AdminCleanup() {
       >
         <form onSubmit={handleSave} className="flex flex-col gap-5">
           {RETENTION_FIELDS.map(({ key, labelKey, hint, max }) => (
-            <div key={key} className="flex items-center justify-between gap-4">
+            <div key={key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <label htmlFor={`cleanup-${key}`} className="text-sm text-foreground">
                 {t(labelKey)}
                 <span className="ml-1.5 text-xs text-muted-foreground">({hint} {t('unitDays')})</span>
@@ -162,32 +153,12 @@ export default function AdminCleanup() {
               </Button>
             </div>
             {saveStatus === 'saved' && (
-              <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
-                <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-                <span className="flex-1">{saveMessage}</span>
-                <button
-                  type="button"
-                  onClick={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }}
-                  className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  aria-label={t('dismiss')}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </div>
+              <Notice tone="success" text={saveMessage}
+                onDismiss={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }} />
             )}
             {saveStatus === 'error' && (
-              <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-                <XCircle size={15} className="shrink-0" aria-hidden="true" />
-                <span className="flex-1">{saveMessage}</span>
-                <button
-                  type="button"
-                  onClick={() => setSaveStatus('idle')}
-                  className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  aria-label={t('dismiss')}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </div>
+              <ServerError raw={saveMessage} fallback={t('saveFailed')}
+                onDismiss={() => setSaveStatus('idle')} />
             )}
           </div>
         </form>
@@ -206,65 +177,30 @@ export default function AdminCleanup() {
 
           {runStatus === 'done' && runResult && (
             runResult.enabled ? (
-              <div className="rounded-md border border-success/30 bg-success-soft px-4 py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-medium text-success">
-                    <CheckCircle2 size={15} aria-hidden="true" />
-                    {t('adminCleanupDone')}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={dismissRun}
-                    className="shrink-0 rounded text-success hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                    aria-label={t('dismiss')}
-                  >
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                </div>
-                <ul className="mt-2 space-y-0.5 text-xs text-success">
-                  <li>{t('adminCleanupCompletedJobs')}: {runResult.completed_jobs_deleted} {t('adminCleanupRemoved')}</li>
-                  <li>{t('adminCleanupFailedJobs')}: {runResult.failed_jobs_deleted} {t('adminCleanupRemoved')}</li>
-                  <li>{t('adminCleanupCancelledJobs')}: {runResult.cancelled_jobs_deleted} {t('adminCleanupRemoved')}</li>
-                  <li>{t('adminCleanupExpiredTokens')}: {runResult.tokens_deleted} {t('adminCleanupRemoved')}</li>
-                  <li>{t('adminCleanupTempTorrents')}: {runResult.temp_files_deleted} {t('adminCleanupRemoved')}</li>
+              <Notice tone="success" text={t('adminCleanupDone')} onDismiss={dismissRun}>
+                <ul className="w-full space-y-0.5 text-xs">
+                  <li>{t('adminCleanupCompletedJobs')} : {runResult.completed_jobs_deleted} {t('adminCleanupRemoved')}</li>
+                  <li>{t('adminCleanupFailedJobs')} : {runResult.failed_jobs_deleted} {t('adminCleanupRemoved')}</li>
+                  <li>{t('adminCleanupCancelledJobs')} : {runResult.cancelled_jobs_deleted} {t('adminCleanupRemoved')}</li>
+                  <li>{t('adminCleanupExpiredTokens')} : {runResult.tokens_deleted} {t('adminCleanupRemoved')}</li>
+                  <li>{t('adminCleanupTempTorrents')} : {runResult.temp_files_deleted} {t('adminCleanupRemoved')}</li>
                 </ul>
                 {runResult.temp_files_errors.length > 0 && (
-                  <ul className="mt-2 space-y-0.5 text-xs text-warning">
-                    {runResult.temp_files_errors.map((msg, i) => (
-                      <li key={i}>{msg}</li>
-                    ))}
-                  </ul>
+                  <div className="w-full text-xs text-warning">
+                    <p>{t('adminTempFileErrors')}</p>
+                    <ul className="space-y-0.5">
+                      {runResult.temp_files_errors.map((msg, i) => <li key={i}>{msg}</li>)}
+                    </ul>
+                  </div>
                 )}
-              </div>
+              </Notice>
             ) : (
-              <div className="flex items-start gap-3 rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
-                <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span className="flex-1">{t('adminCleanupIsDisabled')}</span>
-                <button
-                  type="button"
-                  onClick={dismissRun}
-                  className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  aria-label={t('dismiss')}
-                >
-                  <X size={13} aria-hidden="true" />
-                </button>
-              </div>
+              <Notice tone="warning" text={t('adminCleanupIsDisabled')} onDismiss={dismissRun} />
             )
           )}
 
           {runStatus === 'failed' && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-              <XCircle size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{runError}</span>
-              <button
-                type="button"
-                onClick={dismissRun}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <ServerError raw={runError} fallback={t('cleanupFailed')} onDismiss={dismissRun} />
           )}
         </div>
       </SectionCard>

@@ -55,14 +55,18 @@ async function waitUntilUp() {
   throw new Error('the instance did not start')
 }
 
-/** Creates the administrator, mail settings, a dummy provider and a local destination. */
+/** Only ever an empty instance: these scenarios create accounts and change settings. */
+export async function emptyInstance() {
+  const status = await waitUntilUp()
+  if (status.setup_required !== true) throw new Error('refusing an instance that is already set up')
+}
+
+/** Mail settings, a dummy provider and a local destination; the administrator if the form failed. */
 export async function seed() {
   const status = await waitUntilUp()
-  // Only ever an empty instance: these scenarios create accounts and change settings.
-  if (status.setup_required !== true) throw new Error('refusing an instance that is already set up')
-
-  await expectOk('/api/v2/setup/first-admin',
-    { ...admin, display_name: 'Admin', preferred_language: 'en' })
+  if (status.setup_required) {
+    await expectOk('/api/v2/setup/first-admin', { ...admin, display_name: 'Admin', preferred_language: 'en' })
+  }
   // No API does this for the first admin: verified address (magic link) and local space.
   await run('docker', ['exec', `${E2E_ID}-web`, 'python', '-c',
     "import sqlite3; c = sqlite3.connect('/app/data/e2e.sqlite3'); " +
@@ -80,13 +84,14 @@ export async function seed() {
   return token
 }
 
-/** Waits for the magic link mail received by the sink, and returns its path. */
-export async function magicLinkPath() {
+/** Waits for a mailed link to this page, and returns the path of the latest one. */
+export async function mailPath(page) {
+  const link = new RegExp(`/${page}\\?token=[A-Za-z0-9._~%-]+`, 'g')
   for (let i = 0; i < 40; i++) {
     const { stdout } = await run('docker', ['logs', `${E2E_ID}-smtp`])
-    const link = stdout.match(/\/magic-login\?token=[A-Za-z0-9._~%-]+/)?.[0]
-    if (link) return link
+    const found = stdout.match(link)
+    if (found) return found.at(-1)
     await new Promise((r) => setTimeout(r, 500))
   }
-  throw new Error('no mail received')
+  throw new Error(`no mail received for /${page}`)
 }

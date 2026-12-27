@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useI18n } from '@/i18n'
 import type {
   NotificationConfig,
   NotificationRule,
@@ -14,7 +13,6 @@ import {
   testNotificationConfig,
 } from '@/api/notifications'
 import { getSmtpSettings } from '@/api/admin-smtp'
-import { ApiError } from '@/api/client'
 import { isUserNotificationEvent } from '@/lib/notification-filters'
 
 export interface NotificationsState {
@@ -25,6 +23,9 @@ export interface NotificationsState {
   loading: boolean
   error: string | null
   testStatus: TestStatus
+  /** What the server said when a test or a change was refused. */
+  testRefusal: string
+  toggleRefusal: string | null
   testConfigId: string
   setTestConfigId: (id: string) => void
   toggleRule: (id: string, enabled: boolean) => Promise<void>
@@ -32,7 +33,6 @@ export interface NotificationsState {
 }
 
 export function useNotificationsState(): NotificationsState {
-  const { t } = useI18n()
   const [configs, setConfigs] = useState<NotificationConfig[]>([])
   const [rules, setRules] = useState<NotificationRule[]>([])
   const [events, setEvents] = useState<NotificationEvent[]>([])
@@ -41,6 +41,8 @@ export function useNotificationsState(): NotificationsState {
   const [error, setError] = useState<string | null>(null)
   const [testStatus, setTestStatus] = useState<TestStatus>('idle')
   const [testConfigId, setTestConfigId] = useState<string>('')
+  const [testRefusal, setTestRefusal] = useState('')
+  const [toggleRefusal, setToggleRefusal] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -63,7 +65,7 @@ export function useNotificationsState(): NotificationsState {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof ApiError ? err.message : t('notificationsLoadFailed'))
+          setError(err instanceof Error ? err.message : '')
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -84,12 +86,14 @@ export function useNotificationsState(): NotificationsState {
   }, [])
 
   const toggleRule = useCallback(async (id: string, enabled: boolean) => {
+    setToggleRefusal(null)
     setRules(prev => prev.map(r => r.id === id ? { ...r, is_enabled: enabled } : r))
     try {
       const updated = await updateNotificationRule(id, { is_enabled: enabled })
       setRules(prev => prev.map(r => r.id === id ? updated : r))
-    } catch {
+    } catch (err) {
       setRules(prev => prev.map(r => r.id === id ? { ...r, is_enabled: !enabled } : r))
+      setToggleRefusal(err instanceof Error ? err.message : '')
     }
   }, [])
 
@@ -99,7 +103,8 @@ export function useNotificationsState(): NotificationsState {
     try {
       await testNotificationConfig(testConfigId)
       setTestStatus('sent')
-    } catch {
+    } catch (err) {
+      setTestRefusal(err instanceof Error ? err.message : '')
       setTestStatus('failed')
     }
   }, [testConfigId])
@@ -112,6 +117,8 @@ export function useNotificationsState(): NotificationsState {
     loading,
     error,
     testStatus,
+    testRefusal,
+    toggleRefusal,
     testConfigId,
     setTestConfigId,
     toggleRule,

@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { createApiKey } from '@/api/user-api-keys'
 import type { CreatedApiKey } from '@/api/user-api-keys'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import Modal from '@/components/common/Modal'
 import { FIELD } from '@/components/ui/field'
@@ -16,6 +17,7 @@ interface Props {
 
 export default function CreateApiKeyModal({ onClose, onCreated }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
 
   const SCOPES = [
     { value: 'qbittorrent:write', label: 'qBittorrent / Prowlarr', description: t('qbtScopeDesc') },
@@ -43,7 +45,7 @@ export default function CreateApiKeyModal({ onClose, onCreated }: Props) {
       const created = await createApiKey({ name: name.trim(), scopes })
       onCreated(created)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('apiKeyCreationFailed'))
+      setError(errorText(err, t('apiKeyCreationFailed')))
       setSaving(false)
     }
   }

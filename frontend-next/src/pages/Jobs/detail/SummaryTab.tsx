@@ -22,7 +22,7 @@ export default function SummaryTab({ job, hasLinks, onOpenLinks }: { job: RealJo
       <DetailRow label={t('colProvider')} value={jobProvider(job)} />
       <DetailRow label={t('colDestination')} value={jobDestination(job) ?? t('linksOnly')} />
       <DetailRow label={t('colFiles')} value={job.files.length || null} />
-      <DetailRow label={t('colSize')} value={formatBytes(job.filesize)} />
+      <DetailRow label={t('colSize')} value={formatBytes(job.filesize, lang)} />
       {/* The provider's own word, when it says more than the status; the technical tab always has it. */}
       <DetailRow label={t('labelProviderStatus')}
         value={jobCycle(job).debrid === 'now' && job.provider_status !== job.status ? job.provider_status : null} />

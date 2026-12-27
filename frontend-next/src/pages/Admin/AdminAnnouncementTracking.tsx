@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Loader2, AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react'
+import { ArrowLeft, RefreshCw } from 'lucide-react'
+import Notice from '@/components/common/Notice'
+import Loading from '@/components/common/Loading'
+import { useSay } from '@/lib/serverMessages/useSay'
+import { formatDateTime } from '@/lib/formatDate'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getAnnouncementTracking } from '@/api/admin-announcements'
 import type { AnnouncementTracking, AnnouncementTrackingRead } from './admin.types'
 import { useI18n } from '@/i18n'
-
-function fmt(iso: string | null | undefined): string {
-  return iso ? new Date(iso).toLocaleString() : '—'
-}
 
 function StatBox({ label, value }: { label: string; value: number }) {
   return (
@@ -20,6 +20,8 @@ function StatBox({ label, value }: { label: string; value: number }) {
 }
 
 function ReadRow({ r, showEmail }: { r: AnnouncementTrackingRead; showEmail: boolean }) {
+  const { lang } = useI18n()
+  const fmt = (iso: string | null | undefined) => formatDateTime(iso, lang) ?? '—'
   return (
     <tr className="hover:bg-muted/30">
       <td className="px-3 py-2 text-xs text-muted-foreground">{r.email || '—'}</td>
@@ -53,6 +55,7 @@ interface Props {
 
 export default function AdminAnnouncementTracking({ id, onBack }: Props) {
   const { t } = useI18n()
+  const say = useSay()
   const [data, setData] = useState<AnnouncementTracking | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -85,7 +88,7 @@ export default function AdminAnnouncementTracking({ id, onBack }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" className="w-fit" onClick={onBack}>
           <ArrowLeft size={13} className="mr-1.5" aria-hidden="true" /> {t('adminBackToList')}
         </Button>
@@ -97,28 +100,18 @@ export default function AdminAnnouncementTracking({ id, onBack }: Props) {
         )}
       </div>
 
-      {loading && !data && (
-        <div className="flex items-center gap-2 py-8 text-muted-foreground">
-          <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-          <span className="text-sm">{t('adminLoadingTracking')}</span>
-        </div>
-      )}
+      {loading && !data && <Loading label={t('adminLoadingTracking')} />}
 
       {error && (
-        <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-          <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-medium">{t('adminTrackLoadFailed')}</p>
-            <p className="mt-0.5 text-xs">{error}</p>
-            <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-          </div>
-        </div>
+        <Notice tone="error" {...say(error, t('adminTrackLoadFailed'))}>
+          <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+        </Notice>
       )}
 
       {data && (
         <>
           <SectionCard title={data.announcement.title} description={t('adminDeliveryStats')}>
-            <div className={`grid gap-3 ${showEmail ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-3'}`}>
+            <div className={`grid gap-3 ${showEmail ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-6' : 'grid-cols-3'}`}>
               <StatBox label={t('adminStatOpened')}       value={data.stats.opened} />
               <StatBox label={t('adminStatRead')}         value={data.stats.read} />
               <StatBox label={t('adminStatAcknowledged')} value={data.stats.acknowledged} />
@@ -136,7 +129,7 @@ export default function AdminAnnouncementTracking({ id, onBack }: Props) {
             {data.reads.length === 0 ? (
               <p className="px-4 py-4 text-sm text-muted-foreground">{t('adminNoActivity')}</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('adminPerUserActivity')}>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border">

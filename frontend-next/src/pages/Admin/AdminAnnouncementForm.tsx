@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Loader2, XCircle, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Notice from '@/components/common/Notice'
+import { useSay } from '@/lib/serverMessages/useSay'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { createAnnouncement, updateAnnouncement } from '@/api/admin-announcements'
@@ -34,6 +36,7 @@ interface Props {
 
 export default function AdminAnnouncementForm({ ann, onSave, onCancel }: Props) {
   const { t } = useI18n()
+  const say = useSay()
   const { smtpAvailable, smtpLoading } = useSmtpStatus()
   const [fields, setFields] = useState<AnnouncementPayload>(EMPTY)
   const [saving, setSaving] = useState(false)
@@ -197,21 +200,7 @@ export default function AdminAnnouncementForm({ ann, onSave, onCancel }: Props) 
             {t('cancel')}
           </Button>
         </div>
-        {error && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{error}</span>
-            <button
-              type="button"
-              onClick={() => setError('')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label={t('dismiss')}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-
+        {error && <Notice tone="error" {...say(error, t('saveFailed'))} onDismiss={() => setError('')} />}
       </form>
     </SectionCard>
   )

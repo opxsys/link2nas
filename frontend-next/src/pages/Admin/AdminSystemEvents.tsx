@@ -1,65 +1,72 @@
 import { useState, useEffect, useCallback } from 'react'
 import { AlertCircle, AlertTriangle, Info, Loader2, RefreshCw, XCircle } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
 import { Button } from '@/components/ui/button'
 import { listNotificationEvents } from '@/api/admin-notifications'
 import type { AdminNotificationEvent, NotificationEventStatus, SystemEventSeverity } from './admin.types'
 import { isSystemNotificationEvent } from '@/lib/notification-filters'
-import { useAppInfo } from '@/lib/useAppInfo'
+import { formatDateTime } from '@/lib/formatDate'
+import { useEventWords } from '@/lib/serverMessages/useEventWords'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const SEV: Record<SystemEventSeverity, { icon: React.ReactNode; color: string }> = {
-  critical: { icon: <XCircle size={13} aria-hidden="true" />,      color: 'text-destructive'   },
-  error:    { icon: <AlertCircle size={13} aria-hidden="true" />,  color: 'text-destructive'   },
-  warning:  { icon: <AlertTriangle size={13} aria-hidden="true" />,color: 'text-warning'},
-  info:     { icon: <Info size={13} aria-hidden="true" />,          color: 'text-primary' },
+const SEV: Record<SystemEventSeverity, { Icon: LucideIcon; color: string; labelKey: TranslationKey }> = {
+  critical: { Icon: XCircle, color: 'text-destructive', labelKey: 'sevCritical' },
+  error: { Icon: AlertCircle, color: 'text-destructive', labelKey: 'sevError' },
+  warning: { Icon: AlertTriangle, color: 'text-warning', labelKey: 'sevWarning' },
+  info: { Icon: Info, color: 'text-primary', labelKey: 'sevInfo' },
 }
 
 const STATUS_BADGE: Record<NotificationEventStatus, string> = {
-  sent:     'border-success/30 bg-success-soft text-success',
-  failed:   'border-destructive/30 bg-destructive-soft text-destructive',
+  sent: 'border-success/30 bg-success-soft text-success',
+  failed: 'border-destructive/30 bg-destructive-soft text-destructive',
   retrying: 'border-warning/30 bg-warning-soft text-warning',
-  pending:  'border-border bg-muted text-muted-foreground',
+  pending: 'border-border bg-muted text-muted-foreground',
   processing: 'border-primary/30 bg-primary-soft text-primary',
-  expired:  'border-border bg-muted text-muted-foreground',
-  ignored:  'border-border bg-muted text-muted-foreground',
+  expired: 'border-border bg-muted text-muted-foreground',
+  ignored: 'border-border bg-muted text-muted-foreground',
 }
 
-const PILL = 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium'
+const FILTERS = ['all', 'pending', 'sent', 'failed', 'retrying', 'ignored', 'processing', 'expired'] as const
 const LIMITS = [25, 50, 100, 200]
 
-function fmt(iso: string | null | undefined): string {
-  return iso ? new Date(iso).toLocaleString() : '—'
-}
-
 function EventItem({ ev }: { ev: AdminNotificationEvent }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const { words, type, status } = useEventWords()
   const sev = SEV[ev.severity] ?? SEV.info
+  const date = (iso: string | null | undefined) => formatDateTime(iso, lang) ?? '—'
+  const title = words(ev.title)
+  const message = ev.message && ev.message !== ev.title ? words(ev.message) : null
   return (
     <li className="flex items-start gap-3 py-3">
-      <span className={`mt-0.5 shrink-0 ${sev.color}`}>{sev.icon}</span>
-      <div className="min-w-0 flex-1">
+      <span className={cn('mt-0.5 shrink-0', sev.color)}>
+        <sev.Icon size={13} aria-hidden="true" />
+        <span className="sr-only">{t(sev.labelKey)}</span>
+      </span>
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-mono text-xs text-foreground">{ev.type}</span>
-          <span className={`${PILL} ${STATUS_BADGE[ev.status]}`}>{ev.status}</span>
+          <span className="text-xs text-muted-foreground">{type(ev.type)}</span>
+          <span className={cn('inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_BADGE[ev.status])}>
+            {status(ev.status)}
+          </span>
           {ev.attempts > 1 && (
             <span className="text-xs text-muted-foreground">{ev.attempts}/{ev.max_attempts} {t('adminEvAttempts')}</span>
           )}
         </div>
-        <p className="mt-0.5 text-sm font-medium text-foreground">{ev.title}</p>
-        {ev.message && ev.message !== ev.title && (
-          <p className="mt-0.5 text-xs text-muted-foreground">{ev.message}</p>
-        )}
+        <p className="mt-0.5 text-sm font-medium text-foreground">{title}</p>
+        {message && message !== title && <p className="mt-0.5 text-xs text-muted-foreground">{message}</p>}
         {ev.last_error && (
-          <p className="mt-1 break-words rounded bg-destructive-soft px-2 py-1 text-xs text-destructive">
-            {ev.last_error}
-          </p>
+          <p className="mt-1 rounded bg-destructive-soft px-2 py-1 text-xs text-destructive">{ev.last_error}</p>
         )}
         <p className="mt-1 text-xs text-muted-foreground">
-          {fmt(ev.created_at)}
-          {ev.sent_at && ` · sent ${fmt(ev.sent_at)}`}
-          {ev.next_retry_at && ` · retry ${fmt(ev.next_retry_at)}`}
+          {date(ev.created_at)}
+          {ev.sent_at && ` · ${t('adminEventSent')} ${date(ev.sent_at)}`}
+          {ev.next_retry_at && ` · ${t('adminEventRetry')} ${date(ev.next_retry_at)}`}
         </p>
       </div>
     </li>
@@ -68,37 +75,21 @@ function EventItem({ ev }: { ev: AdminNotificationEvent }) {
 
 export default function AdminSystemEvents() {
   const { t } = useI18n()
-
-  const STATUS_CHIPS: { key: NotificationEventStatus | 'all'; labelKey: TranslationKey }[] = [
-    { key: 'all',      labelKey: 'adminEvAll'      },
-    { key: 'pending',  labelKey: 'adminEvPending'  },
-    { key: 'sent',     labelKey: 'adminEvSent'     },
-    { key: 'failed',   labelKey: 'adminEvFailed'   },
-    { key: 'retrying', labelKey: 'adminEvRetrying' },
-    { key: 'ignored',  labelKey: 'adminEvIgnored'  },
-    { key: 'processing', labelKey: 'adminEvProcessing' },
-    { key: 'expired', labelKey: 'adminEvExpired' },
-  ]
-
+  const { status } = useEventWords()
   const [events, setEvents] = useState<AdminNotificationEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<NotificationEventStatus | 'all'>('all')
   const [limit, setLimit] = useState(50)
-  const { appInfo } = useAppInfo()
-  const appName = appInfo.app_name || 'Link2NAS'
 
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const all = await listNotificationEvents({
-        limit,
-        status: statusFilter === 'all' ? undefined : statusFilter,
-      })
+      const all = await listNotificationEvents({ limit, status: statusFilter === 'all' ? undefined : statusFilter })
       setEvents(all.filter(isSystemNotificationEvent))
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('adminLoadEventsFailed'))
+      setError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -106,70 +97,56 @@ export default function AdminSystemEvents() {
 
   useEffect(() => { load() }, [load])
 
+  const filterLabel = (key: (typeof FILTERS)[number]) => (key === 'all' ? t('adminEvAll') : status(key))
+
   return (
     <SectionCard
       title={t('adminEventsTitle')}
-      description={`Notification events generated by ${appName}, including system-level alerts.`}
+      description={t('adminEventsDesc')}
       actions={
-        <Button size="sm" variant="outline" onClick={load} disabled={loading}>
+        <Button size="sm" variant="outline" className="gap-1.5" onClick={load} disabled={loading}>
           {loading
-            ? <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />
-            : <RefreshCw size={13} className="mr-1.5" aria-hidden="true" />}
+            ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+            : <RefreshCw size={13} aria-hidden="true" />}
           {t('refresh')}
         </Button>
       }
     >
-      {/* Filter bar */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {STATUS_CHIPS.map(({ key, labelKey }) => (
+          {FILTERS.map((key) => (
             <Button key={key} size="sm"
               variant={statusFilter === key ? 'selected' : 'outline'}
               aria-pressed={statusFilter === key}
-              className="h-7 text-xs"
               onClick={() => setStatusFilter(key)}>
-              {t(labelKey)}
+              {filterLabel(key)}
             </Button>
           ))}
         </div>
-        <div className="flex items-center gap-1.5 ml-auto">
-          <span className="text-xs text-muted-foreground">{t('adminEventsLimit')}</span>
-          <select
-            aria-label={t('adminEventsLimit')}
-            value={limit}
-            onChange={(e) => setLimit(Number(e.target.value))}
-            className="h-7 rounded-md border border-input bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring pointer-coarse:min-h-11"
-          >
+        <label className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+          {t('adminEventsLimit')}
+          <select value={limit} onChange={(e) => setLimit(Number(e.target.value))} className={cn(FIELD, 'w-auto')}>
             {LIMITS.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
-        </div>
+        </label>
       </div>
 
-      {loading && (
-        <div className="flex items-center gap-2 py-8 text-muted-foreground">
-          <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-          <span className="text-sm">{t('adminLoadingEvents')}</span>
-        </div>
+      {loading && <Loading label={t('adminLoadingEvents')} />}
+
+      {error !== null && !loading && (
+        <ServerError raw={error} fallback={t('adminLoadEventsFailed')}>
+          <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+        </ServerError>
       )}
 
-      {error && !loading && (
-        <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-          <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="font-medium">{t('adminLoadEventsFailed')}</p>
-            <p className="mt-0.5 text-xs">{error}</p>
-            <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-          </div>
-        </div>
-      )}
-
-      {!loading && !error && events.length === 0 && (
+      {!loading && error === null && events.length === 0 && (
         <p className="py-6 text-sm text-muted-foreground">
-          {t('adminNoEvents')}{statusFilter !== 'all' ? ` with status "${statusFilter}"` : ''}.
+          {t('adminNoEvents')}
+          {statusFilter !== 'all' && ` ${t('adminEventsWithStatus')} « ${status(statusFilter)} »`}.
         </p>
       )}
 
-      {!loading && !error && events.length > 0 && (
+      {!loading && error === null && events.length > 0 && (
         <ul className="divide-y divide-border">
           {events.map((ev) => <EventItem key={ev.id} ev={ev} />)}
         </ul>

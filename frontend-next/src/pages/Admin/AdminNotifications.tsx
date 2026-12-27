@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import {
   getAdminNotificationSettings,
   saveAdminNotificationSettings,
 } from '@/api/admin-notification-settings'
+import Loading from '@/components/common/Loading'
+import Notice from '@/components/common/Notice'
+import ServerError from '@/components/common/ServerError'
 import { useI18n } from '@/i18n'
 import { FIELD } from '@/components/ui/field'
 import { cn } from '@/lib/utils'
@@ -20,6 +23,7 @@ export default function AdminNotifications() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [failed, setFailed] = useState<'adminNotificationsLoadFailed' | 'saveFailed'>('saveFailed')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -28,11 +32,12 @@ export default function AdminNotifications() {
       const settings = await getAdminNotificationSettings()
       setMaxAgeHours(settings.event_policy.max_age_hours)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('adminNotificationsLoadFailed'))
+      setFailed('adminNotificationsLoadFailed')
+      setError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [])
 
   useEffect(() => { load() }, [load])
 
@@ -48,21 +53,20 @@ export default function AdminNotifications() {
       setMaxAgeHours(settings.event_policy.max_age_hours)
       setSaved(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('saveFailed'))
+      setFailed('saveFailed')
+      setError(err instanceof Error ? err.message : '')
     } finally {
       setSaving(false)
     }
   }
 
-  if (loading) {
-    return <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" />{t('loading')}</div>
-  }
+  if (loading) return <Loading label={t('loading')} />
 
   return (
     <SectionCard title={t('adminNotificationsTitle')} description={t('adminNotificationsDesc')}>
       <form onSubmit={save} className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="min-w-48 flex-1">
             <label htmlFor="notification-event-max-age" className="text-sm font-medium text-foreground">
               {t('adminNotificationMaxAge')}
             </label>
@@ -84,8 +88,8 @@ export default function AdminNotifications() {
           </div>
         </div>
         <div><Button type="submit" size="sm" disabled={saving || maxAgeHours < 1 || maxAgeHours > 720}>{saving && <Loader2 size={13} className="mr-1.5 animate-spin" />}{t('adminSaveSettings')}</Button></div>
-        {saved && <div className="flex items-center gap-2 text-sm text-success"><CheckCircle2 size={15} />{t('adminNotificationsSaved')}</div>}
-        {error && <div className="flex items-center gap-2 text-sm text-destructive"><AlertCircle size={15} />{error}</div>}
+        {saved && <Notice tone="success" text={t('adminNotificationsSaved')} />}
+        {error !== null && <ServerError raw={error} fallback={t(failed)} />}
       </form>
     </SectionCard>
   )

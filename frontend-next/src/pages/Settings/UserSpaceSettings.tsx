@@ -3,20 +3,15 @@ import { Copy, Check, Trash2, Loader2, AlertCircle, File, ExternalLink } from 'l
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getPublicSpace } from '@/api/user-space'
-import { ApiError } from '@/api/client'
 import type { PublicSpace } from '@/api/user-space'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import UserSpaceCleanupModal from './UserSpaceCleanupModal'
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024)            return `${bytes} B`
-  if (bytes < 1024 * 1024)    return `${(bytes / 1024).toFixed(1)} KB`
-  if (bytes < 1024 ** 3)      return `${(bytes / 1024 ** 2).toFixed(1)} MB`
-  return `${(bytes / 1024 ** 3).toFixed(2)} GB`
-}
+import { writeBytes } from '@/lib/formatBytes'
 
 export default function UserSpaceSettings() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const errorText = useErrorText()
   const [space, setSpace] = useState<PublicSpace | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -30,7 +25,7 @@ export default function UserSpaceSettings() {
     try {
       setSpace(await getPublicSpace())
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('spaceLoadFailed'))
+      setError(errorText(err, t('spaceLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -116,7 +111,7 @@ export default function UserSpaceSettings() {
             </p>
             <p>
               <span className="text-muted-foreground">{t('labelTotalSize')} </span>
-              <span className="font-medium text-foreground">{formatBytes(space.total_size_bytes)}</span>
+              <span className="font-medium text-foreground">{writeBytes(space.total_size_bytes, lang, { precise: true })}</span>
             </p>
           </div>
         </div>
@@ -132,7 +127,7 @@ export default function UserSpaceSettings() {
                   {file.relative_path}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatBytes(file.size_bytes)}
+                  {writeBytes(file.size_bytes, lang, { precise: true })}
                 </span>
               </li>
             ))}

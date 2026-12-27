@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Loader2, CheckCircle2, XCircle } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/api/client'
@@ -8,12 +8,17 @@ import {
   patchAdminIdentityProxyConfig,
   testAdminIdentityProxyConfig,
 } from '@/api/admin-identity-proxy'
+import Loading from '@/components/common/Loading'
+import Notice from '@/components/common/Notice'
+import ServerError from '@/components/common/ServerError'
 import { useI18n } from '@/i18n'
 import AdminIdentityProxyInfoBlock from './AdminIdentityProxyInfoBlock'
 import type { AdminIdentityProxyConfig } from './admin.types'
 import { FIELD } from '@/components/ui/field'
 
 const INPUT = FIELD
+const CHECK = 'h-4 w-4 shrink-0 rounded border-input accent-primary disabled:opacity-50'
+const CHECK_LABEL = 'text-sm text-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:flex-1 pointer-coarse:items-center'
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 function applyConfig(
@@ -53,7 +58,7 @@ export default function AdminIdentityProxy() {
   const [audience, setAudience] = useState('')
 
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<{ conflict: boolean; raw: string } | null>(null)
   const [saved, setSaved] = useState(false)
 
   const [testing, setTesting] = useState(false)
@@ -66,12 +71,12 @@ export default function AdminIdentityProxy() {
     setLoadError(null)
     try {
       applyConfig(await getAdminIdentityProxyConfig(), setters)
-    } catch {
-      setLoadError(t('adminIpLoadFailed'))
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
-  }, [t]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load() }, [load])
 
@@ -95,11 +100,8 @@ export default function AdminIdentityProxy() {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'IDENTITY_PROXY_CONFLICT_OIDC_ACTIVE') {
-        setSaveError(t('adminIdentityProxyOidcConflict'))
-      } else {
-        setSaveError(err instanceof ApiError ? err.message : t('saveFailed'))
-      }
+      const conflict = err instanceof ApiError && err.code === 'IDENTITY_PROXY_CONFLICT_OIDC_ACTIVE'
+      setSaveError({ conflict, raw: err instanceof Error ? err.message : '' })
     } finally {
       setSaving(false)
     }
@@ -110,8 +112,8 @@ export default function AdminIdentityProxy() {
     setTestResult(null)
     try {
       setTestResult(await testAdminIdentityProxyConfig())
-    } catch {
-      setTestResult({ ok: false, error: t('testFailed') })
+    } catch (err) {
+      setTestResult({ ok: false, error: err instanceof Error ? err.message : '' })
     } finally {
       setTesting(false)
     }
@@ -122,21 +124,17 @@ export default function AdminIdentityProxy() {
   if (loading) {
     return (
       <SectionCard title={t('adminIpTitle')} description={t('adminIpDesc')}>
-        <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-          {t('loading')}
-        </div>
+        <Loading label={t('loading')} />
       </SectionCard>
     )
   }
 
-  if (loadError) {
+  if (loadError !== null) {
     return (
       <SectionCard title={t('adminIpTitle')} description={t('adminIpDesc')}>
-        <div className="flex items-center justify-between py-2">
-          <p className="text-sm text-destructive">{loadError}</p>
+        <ServerError raw={loadError} fallback={t('adminIpLoadFailed')}>
           <Button variant="outline" size="sm" onClick={load}>{t('retry')}</Button>
-        </div>
+        </ServerError>
       </SectionCard>
     )
   }
@@ -145,13 +143,13 @@ export default function AdminIdentityProxy() {
     <SectionCard title={t('adminIpTitle')} description={t('adminIpDesc')}>
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-3">
-          <input id="ip-enabled" type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} disabled={busy} className="mt-0.5" />
-          <label htmlFor="ip-enabled" className="text-sm">{t('labelEnabled')}</label>
+          <input id="ip-enabled" type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} disabled={busy} className={CHECK} />
+          <label htmlFor="ip-enabled" className={CHECK_LABEL}>{t('labelEnabled')}</label>
         </div>
 
         <div>
           <label htmlFor="ip-label" className={LABEL}>{t('adminIpLabel')}</label>
-          <input id="ip-label" type="text" value={label} onChange={e => setLabel(e.target.value)} className={INPUT} disabled={busy} placeholder="Continue with Cloudflare Access" />
+          <input id="ip-label" type="text" value={label} onChange={e => setLabel(e.target.value)} className={INPUT} disabled={busy} placeholder={t('adminIpLabelExample')} />
         </div>
 
         <div>
@@ -171,42 +169,28 @@ export default function AdminIdentityProxy() {
         </div>
 
         <div className="flex items-center gap-3">
-          <input id="ip-auto-login" type="checkbox" checked={autoLogin} onChange={e => setAutoLogin(e.target.checked)} disabled={busy} className="mt-0.5" />
-          <label htmlFor="ip-auto-login" className="text-sm">{t('adminIpAutoLogin')}</label>
+          <input id="ip-auto-login" type="checkbox" checked={autoLogin} onChange={e => setAutoLogin(e.target.checked)} disabled={busy} className={CHECK} />
+          <label htmlFor="ip-auto-login" className={CHECK_LABEL}>{t('adminIpAutoLogin')}</label>
         </div>
 
         <div className="flex items-center gap-3">
-          <input id="ip-auto-create" type="checkbox" checked={autoCreateUsers} onChange={e => setAutoCreateUsers(e.target.checked)} disabled={busy} className="mt-0.5" />
-          <label htmlFor="ip-auto-create" className="text-sm">{t('adminIpAutoCreateUsers')}</label>
+          <input id="ip-auto-create" type="checkbox" checked={autoCreateUsers} onChange={e => setAutoCreateUsers(e.target.checked)} disabled={busy} className={CHECK} />
+          <label htmlFor="ip-auto-create" className={CHECK_LABEL}>{t('adminIpAutoCreateUsers')}</label>
         </div>
 
-        {saveError && (
-          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{saveError}</p>
-        )}
+        {saveError && (saveError.conflict
+          ? <Notice tone="error" text={t('adminIdentityProxyOidcConflict')} />
+          : <ServerError raw={saveError.raw} fallback={t('saveFailed')} />)}
 
-        {saved && (
-          <div className="flex items-center gap-2 text-sm text-success">
-            <CheckCircle2 size={14} aria-hidden="true" />
-            {t('adminSettingsSaved')}
-          </div>
-        )}
+        {saved && <Notice tone="success" text={t('adminSettingsSaved')} />}
 
-        {testResult && (
-          <div className={
-            testResult.ok
-              ? 'flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success'
-              : 'flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive'
-          }>
-            {testResult.ok
-              ? <CheckCircle2 size={14} aria-hidden="true" />
-              : <XCircle size={14} aria-hidden="true" />}
-            {testResult.ok ? t('adminIpTestOk') : (testResult.error ?? t('testFailed'))}
-          </div>
-        )}
+        {testResult && (testResult.ok
+          ? <Notice tone="success" text={t('adminIpTestOk')} />
+          : <ServerError raw={testResult.error ?? ''} fallback={t('testFailed')} />)}
 
         <AdminIdentityProxyInfoBlock />
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={handleSave} disabled={busy}>
             {saving && <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />}
             {t('saveChanges')}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams, Link } from 'react-router-dom'
-import { Loader2, CheckCircle2, XCircle } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import AuthShell from './AuthShell'
+import { AuthLoginLink, AuthStatus } from './AuthParts'
 import { confirmMagicLogin, storeToken } from '@/api/auth'
 import { invalidateMe } from '@/lib/useMe'
 import { useAppInfo } from '@/lib/useAppInfo'
@@ -36,31 +36,12 @@ export default function MagicLoginConfirmPage() {
     <AuthShell appName={appName}>
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
         <h1 className="sr-only">{t('loginTitle')}</h1>
-        {status === 'loading' && (
-          <div className="flex flex-col items-center gap-3 py-6">
-            <Loader2 size={24} className="animate-spin text-muted-foreground" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">{t('confirmingLogin')}</p>
-          </div>
-        )}
-
-        {status === 'success' && (
-          <div className="flex flex-col items-center gap-3 py-6">
-            <CheckCircle2 size={24} className="text-success" aria-hidden="true" />
-            <p className="text-sm text-foreground">{t('loginSuccess')}</p>
-          </div>
-        )}
-
+        {status === 'loading' && <AuthStatus tone="busy" text={t('confirmingLogin')} />}
+        {status === 'success' && <AuthStatus tone="success" text={t('loginSuccess')} />}
         {status === 'error' && (
-          <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <XCircle size={24} className="text-destructive" aria-hidden="true" />
-            <p className="text-sm text-destructive">{t('invalidMagicLink')}</p>
-            <Link
-              to="/login"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              ← {t('backToLogin')}
-            </Link>
-          </div>
+          <AuthStatus tone="error" text={t('invalidMagicLink')}>
+            <AuthLoginLink label={t('backToLogin')} />
+          </AuthStatus>
         )}
       </div>
     </AuthShell>

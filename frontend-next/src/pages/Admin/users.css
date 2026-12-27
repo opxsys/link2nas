@@ -1,0 +1,6 @@
+/* One account per row; the columns line up when the list is wide enough for them. */
+.users { container: users / inline-size; }
+.user-row { display: grid; gap: 0.5rem; }
+@container users (min-width: 44rem) {
+  .user-row { grid-template-columns: minmax(0, 1fr) 13rem auto; align-items: center; gap: 1rem; }
+}

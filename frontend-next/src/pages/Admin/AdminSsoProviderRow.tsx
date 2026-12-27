@@ -1,4 +1,5 @@
-import { Pencil, Trash2, FlaskConical, Loader2, CheckCircle2, XCircle, KeyRound } from 'lucide-react'
+import { Pencil, Trash2, FlaskConical, Loader2, CheckCircle2, KeyRound } from 'lucide-react'
+import ServerError from '@/components/common/ServerError'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import type { AdminOidcProvider } from './admin.types'
@@ -17,33 +18,20 @@ interface Props {
   onTest: () => void
 }
 
-export default function AdminSsoProviderRow({
-  provider,
-  testResult,
-  testPending,
-  onEdit,
-  onDelete,
-  onTest,
-}: Props) {
+export default function AdminSsoProviderRow({ provider, testResult, testPending, onEdit, onDelete, onTest }: Props) {
   const { t } = useI18n()
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border bg-background px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-col gap-2 rounded-md border border-border bg-background px-4 py-3">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground truncate">{provider.name}</span>
-          <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground font-mono">
-            {provider.slug}
+          <span className="text-sm font-semibold text-foreground">{provider.name}</span>
+          <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{provider.slug}</span>
+          <span className={provider.enabled
+            ? 'rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success'
+            : 'rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'}>
+            {t(provider.enabled ? 'adminSsoEnabled' : 'adminSsoDisabled')}
           </span>
-          {provider.enabled ? (
-            <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
-              {t('adminSsoEnabled')}
-            </span>
-          ) : (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {t('adminSsoDisabled')}
-            </span>
-          )}
           {provider.has_client_secret ? (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <KeyRound size={11} aria-hidden="true" />
@@ -53,56 +41,33 @@ export default function AdminSsoProviderRow({
             <span className="text-xs text-destructive">{t('adminSsoNoSecret')}</span>
           )}
         </div>
-        <p className="mt-0.5 text-xs text-muted-foreground truncate">{provider.issuer}</p>
-
-        {testResult !== null && (
-          <div className={`mt-1.5 flex items-center gap-1.5 text-xs ${testResult.ok ? 'text-success' : 'text-destructive'}`}>
-            {testResult.ok
-              ? <CheckCircle2 size={12} aria-hidden="true" />
-              : <XCircle size={12} aria-hidden="true" />}
-            <span>{testResult.ok ? t('adminSsoDiscoveryOk') : (testResult.error ?? t('adminSsoDiscoveryFailed'))}</span>
-          </div>
-        )}
+        <p className="mt-0.5 text-xs text-muted-foreground">{provider.issuer}</p>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onTest}
-          disabled={testPending}
-          title={t('adminSsoTestDiscovery')}
-          aria-label={t('adminSsoTestDiscovery')}
-          className="h-8 px-2"
-        >
+      {testResult !== null && (testResult.ok
+        ? (
+          <p className="flex items-center gap-1.5 text-xs text-success" role="status">
+            <CheckCircle2 size={12} aria-hidden="true" /> {t('adminSsoDiscoveryOk')}
+          </p>
+        )
+        : <ServerError raw={testResult.error ?? ''} fallback={t('adminSsoDiscoveryFailed')} />)}
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onTest} disabled={testPending}>
           {testPending
             ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
             : <FlaskConical size={13} aria-hidden="true" />}
+          {t('adminSsoTestDiscovery')}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onEdit}
-          title={t('adminSsoEditProvider')}
-          aria-label={t('adminSsoEditProvider')}
-          className="h-8 px-2"
-        >
-          <Pencil size={13} aria-hidden="true" />
+        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onEdit}
+          aria-label={`${t('adminEditShort')} : ${provider.name}`}>
+          <Pencil size={13} aria-hidden="true" /> {t('adminEditShort')}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onDelete}
-          title={t('adminSsoDeleteProvider')}
-          aria-label={t('adminSsoDeleteProvider')}
-          className="h-8 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
-        >
-          <Trash2 size={13} aria-hidden="true" />
+        <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-destructive hover:text-destructive" onClick={onDelete}
+          aria-label={`${t('delete')} : ${provider.name}`}>
+          <Trash2 size={13} aria-hidden="true" /> {t('delete')}
         </Button>
       </div>
-    </div>
+    </li>
   )
 }

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Mail, Zap, Webhook, Pencil, Trash2, FlaskConical, Loader2, CheckCircle2, XCircle } from 'lucide-react'
 import RowAction, { ROW_ACTIONS } from './RowAction'
 import { testNotificationConfig } from '@/api/notifications'
-import { ApiError } from '@/api/client'
 import type { NotificationConfig } from '@/pages/Notifications/notifications.types'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 
 const CHANNEL_ICON = { email: Mail, gotify: Zap, webhook: Webhook } as const
@@ -18,6 +18,7 @@ interface Props {
 
 export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'ok' | 'error'>('idle')
   const [testMessage, setTestMessage] = useState('')
 
@@ -33,7 +34,7 @@ export default function NotifChannelRow({ config, smtpEnabled, onEdit, onDelete 
       setTestMessage(t('notifTestOk'))
     } catch (err) {
       setTestStatus('error')
-      setTestMessage(err instanceof ApiError ? err.message : t('testFailed'))
+      setTestMessage(errorText(err, t('testFailed')))
     }
   }
 

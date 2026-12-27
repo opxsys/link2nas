@@ -3,8 +3,8 @@ import { Plus, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { listDestinationConfigs } from '@/api/destination-configs'
-import { ApiError } from '@/api/client'
 import type { DestinationConfig } from '@/api/destination-configs'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import DestinationRow from './DestinationRow'
 import DestinationModal from './DestinationModal'
@@ -13,6 +13,7 @@ import DismissButton from '@/components/common/DismissButton'
 
 export default function DestinationSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [configs, setConfigs] = useState<DestinationConfig[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -27,7 +28,7 @@ export default function DestinationSettings() {
     try {
       setConfigs(await listDestinationConfigs())
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('destinationLoadFailed'))
+      setError(errorText(err, t('destinationLoadFailed')))
     } finally {
       setLoading(false)
     }

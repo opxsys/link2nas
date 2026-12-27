@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Users, UserCheck, HardDrive, Mail, CheckCircle2, XCircle, Loader2, RefreshCw } from 'lucide-react'
-import MetricCard from '@/components/common/MetricCard'
+import { CheckCircle2, XCircle, RefreshCw } from 'lucide-react'
+import Loading from '@/components/common/Loading'
+import { writeBytes, writePercent } from '@/lib/formatBytes'
+import { formatDateTime } from '@/lib/formatDate'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -17,22 +19,15 @@ import type {
   RuntimeSettings, RealUser, RealAnnouncement,
 } from './admin.types'
 
-function fmtBytes(b: number): string {
-  if (b === 0) return '0 B'
-  const u = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), u.length - 1)
-  return `${(b / Math.pow(1024, i)).toFixed(1)} ${u[i]}`
-}
-
 function ok<T>(r: PromiseSettledResult<T>): T | null {
   return r.status === 'fulfilled' ? r.value : null
 }
 
 function ConfigRow({ label, value, bad, mono }: { label: string; value: string; bad?: boolean; mono?: boolean }) {
   return (
-    <div className="flex items-baseline gap-4 py-2 first:pt-0 last:pb-0">
-      <dt className="w-28 shrink-0 text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className={`min-w-0 truncate text-sm ${mono ? 'font-mono text-xs' : ''} ${bad ? 'text-destructive' : 'text-foreground'}`}>
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2 first:pt-0 last:pb-0">
+      <dt className="w-32 shrink-0 text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className={cn('min-w-0 flex-1 basis-40 text-sm [overflow-wrap:anywhere]', mono && 'font-mono text-xs', bad ? 'text-destructive' : 'text-foreground')}>
         {value}
       </dd>
     </div>
@@ -44,7 +39,7 @@ interface Props {
 }
 
 export default function AdminOverview({ singleUserMode }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [maintenance, setMaintenance] = useState<MaintenanceStatus | null>(null)
   const [smtp, setSmtp] = useState<RealSmtpSettings | null>(null)
   const [general, setGeneral] = useState<GeneralSettings | null>(null)
@@ -94,152 +89,105 @@ export default function AdminOverview({ singleUserMode }: Props) {
 
   const activeAnn = announcements ? announcements.filter((a) => a.is_active).length : null
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('adminLoadingOverview')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('adminLoadingOverview')} />
+
+  const smtpState = smtpReady === null ? null
+    : smtpReady ? `${smtp!.host}:${smtp!.port}`
+    : smtp!.host.trim() !== '' ? t('badgeDisabled') : t('notConfigured')
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Status bar */}
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {maintenance ? (
-          <div className="flex items-center gap-2">
-            {maintenance.ok
-              ? <CheckCircle2 size={15} className="text-success" aria-hidden="true" />
-              : <XCircle size={15} className="text-destructive" aria-hidden="true" />}
-            <span className={`text-sm font-medium ${maintenance.ok
-              ? 'text-success'
-              : 'text-destructive'}`}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className={cn('flex items-center gap-2 text-sm font-medium', maintenance.ok ? 'text-success' : 'text-destructive')}>
+              {maintenance.ok
+                ? <CheckCircle2 size={15} aria-hidden="true" />
+                : <XCircle size={15} aria-hidden="true" />}
               {maintenance.ok ? t('adminAllSystemsOk') : t('adminIssuesDetected')}
             </span>
             <span className="text-xs text-muted-foreground">
-              · {t('adminCheckedWord')} {new Date(maintenance.generated_at).toLocaleTimeString()}
+              {t('adminCheckedWord')} {formatDateTime(maintenance.generated_at, lang)}
             </span>
           </div>
         ) : (
           <span className="text-sm text-muted-foreground">{t('adminStatusUnavailable')}</span>
         )}
-        <Button size="sm" variant="outline" onClick={load} disabled={loading}>
-          {loading
-            ? <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />
-            : <RefreshCw size={13} className="mr-1.5" aria-hidden="true" />}
+        <Button size="sm" variant="outline" className="gap-1.5" onClick={load}>
+          <RefreshCw size={13} aria-hidden="true" />
           {t('refresh')}
         </Button>
       </div>
 
-      {/* Metric cards */}
-      <div className={cn('grid gap-4', singleUserMode ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4')}>
-        {!singleUserMode && (
-          <>
-            <MetricCard
-              label={t('adminTotalUsers')}
-              value={userStats?.total ?? '—'}
-              icon={Users}
-              description={userStats ? `${userStats.active} ${t('adminCfgActive')}` : undefined}
-            />
-            <MetricCard
-              label={t('adminActiveUsersLabel')}
-              value={userStats?.active ?? '—'}
-              icon={UserCheck}
-              description={userStats ? `${userStats.disabled} ${t('adminCfgDisabled')}` : undefined}
-              iconClassName="bg-success-soft text-success"
-            />
-          </>
-        )}
-        <MetricCard
-          label={t('adminSmtpLabel')}
-          value={smtpReady === null ? '—' : smtpReady ? t('adminSmtpReady') : (smtp && smtp.host.trim() !== '') ? t('badgeDisabled') : t('notConfigured')}
-          icon={Mail}
-          description={smtpReady && smtp?.host ? smtp.host : undefined}
-          iconClassName={smtpReady === false ? 'bg-warning-soft text-warning' : undefined}
-        />
-        <MetricCard
-          label={t('adminDiskFreeLabel')}
-          value={maintenance ? `${maintenance.disk.percent_free.toFixed(1)}%` : '—'}
-          icon={HardDrive}
-          description={maintenance ? `${fmtBytes(maintenance.disk.free_bytes)} ${t('adminCfgAvailable')}` : undefined}
-          iconClassName={maintenance && !maintenance.disk.ok ? 'bg-destructive-soft text-destructive' : undefined}
-        />
-      </div>
-
-      {/* Lower grid — two columns in multi-user mode, single column in single-user mode */}
-      <div className={cn('grid grid-cols-1 gap-6', !singleUserMode && 'lg:grid-cols-2')}>
-        {!singleUserMode && (
-          <SectionCard title={t('adminUserAccounts')}>
-            {userStats ? (
-              <div className="grid grid-cols-3 gap-3">
-                {([
-                  [t('badgeActive'),          userStats.active,      false],
-                  [t('badgeDisabled'),        userStats.disabled,    userStats.disabled > 0],
-                  [t('adminStatUnverified'),  userStats.unverified,  userStats.unverified > 0],
-                  [t('badgeExpired'),         userStats.expired,     userStats.expired > 0],
-                  [t('adminStatSuperAdmins'), userStats.superAdmins, false],
-                  [t('adminStatTotal'),       userStats.total,       false],
-                ] as [string, number, boolean][]).map(([label, value, warn]) => (
-                  <div key={label} className="rounded-md border border-border bg-muted/20 p-2.5 text-center">
-                    <p className={`text-lg font-semibold ${warn ? 'text-warning' : 'text-foreground'}`}>
-                      {value}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('adminUserDataUnavailable')}</p>
-            )}
-          </SectionCard>
-        )}
-
-        <SectionCard title={t('adminConfiguration')}>
-          {!general && !maintenance && !smtp && runtimeEnabled === null ? (
-            <p className="text-sm text-muted-foreground">{t('adminConfigUnavailable')}</p>
+      {!singleUserMode && (
+        <SectionCard title={t('adminUserAccounts')}>
+          {userStats ? (
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-x-4 gap-y-3">
+              {([
+                [t('adminStatTotal'),       userStats.total,       false],
+                [t('badgeActive'),          userStats.active,      false],
+                [t('badgeDisabled'),        userStats.disabled,    userStats.disabled > 0],
+                [t('adminStatUnverified'),  userStats.unverified,  userStats.unverified > 0],
+                [t('badgeExpired'),         userStats.expired,     userStats.expired > 0],
+                [t('adminStatSuperAdmins'), userStats.superAdmins, false],
+              ] as [string, number, boolean][]).map(([label, value, warn]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className={cn('text-xl font-semibold', warn ? 'text-warning' : 'text-foreground')}>{value}</dd>
+                </div>
+              ))}
+            </dl>
           ) : (
-          <dl className="divide-y divide-border">
-            {general && (
-              <ConfigRow
-                label="App"
-                value={`${general.app_name}${maintenance ? ` ${formatAppVersion(maintenance.app.version)}` : ''}`}
-              />
-            )}
-            {general?.effective_public_base_url && (
-              <ConfigRow label="Public URL" value={general.effective_public_base_url} mono />
-            )}
-            {maintenance && (
-              <ConfigRow
-                label={t('adminCfgDatabase')}
-                value={`${maintenance.database.backend} — ${maintenance.database.ok ? t('adminCfgConnected') : t('adminCfgDbError')}`}
-                bad={!maintenance.database.ok}
-              />
-            )}
-            {smtp && (
-              <ConfigRow
-                label="SMTP"
-                value={smtpReady ? `${smtp.host}:${smtp.port}` : t('notConfigured')}
-                bad={!smtpReady}
-              />
-            )}
-            {runtimeEnabled !== null && (
-              <ConfigRow
-                label={t('adminNavRuntime')}
-                value={`${runtimeEnabled}/3 ${t('adminCfgSvcEnabled')}`}
-                bad={runtimeEnabled < 3}
-              />
-            )}
-            {!singleUserMode && announcements !== null && (
-              <ConfigRow
-                label={t('adminNavAnnouncements')}
-                value={`${activeAnn} ${t('adminCfgActive')} · ${announcements.length} ${t('adminCfgAnnTotal')}`}
-              />
-            )}
-          </dl>
+            <p className="text-sm text-muted-foreground">{t('adminUserDataUnavailable')}</p>
           )}
         </SectionCard>
-      </div>
+      )}
+
+      <SectionCard title={t('adminConfiguration')}>
+        {!general && !maintenance && !smtp && runtimeEnabled === null ? (
+          <p className="text-sm text-muted-foreground">{t('adminConfigUnavailable')}</p>
+        ) : (
+        <dl className="divide-y divide-border">
+          {general && (
+            <ConfigRow
+              label={t('maintInfoAppName')}
+              value={`${general.app_name}${maintenance ? ` ${formatAppVersion(maintenance.app.version)}` : ''}`}
+            />
+          )}
+          {general?.effective_public_base_url && (
+            <ConfigRow label={t('maintInfoPublicUrl')} value={general.effective_public_base_url} mono />
+          )}
+          {maintenance && (
+            <ConfigRow
+              label={t('adminDiskFreeLabel')}
+              value={`${writePercent(maintenance.disk.percent_free, lang)} · ${writeBytes(maintenance.disk.free_bytes, lang)} ${t('adminCfgAvailable')}`}
+              bad={!maintenance.disk.ok}
+            />
+          )}
+          {maintenance && (
+            <ConfigRow
+              label={t('adminCfgDatabase')}
+              value={`${maintenance.database.backend} — ${maintenance.database.ok ? t('adminCfgConnected') : t('adminCfgDbError')}`}
+              bad={!maintenance.database.ok}
+            />
+          )}
+          {smtpState !== null && <ConfigRow label="SMTP" value={smtpState} bad={!smtpReady} />}
+          {runtimeEnabled !== null && (
+            <ConfigRow
+              label={t('adminNavRuntime')}
+              value={`${runtimeEnabled}/3 ${t('adminCfgSvcEnabled')}`}
+              bad={runtimeEnabled < 3}
+            />
+          )}
+          {!singleUserMode && announcements !== null && (
+            <ConfigRow
+              label={t('adminNavAnnouncements')}
+              value={`${t('adminCfgActiveCount')} ${activeAnn} · ${t('adminStatTotal')} : ${announcements.length}`}
+            />
+          )}
+        </dl>
+        )}
+      </SectionCard>
     </div>
   )
 }

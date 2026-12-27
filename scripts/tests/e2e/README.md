@@ -1,8 +1,11 @@
 # Browser scenarios
 
-15 Playwright scenarios against a throwaway Link2NAS built from the working tree:
-protected routes, local, magic link and OIDC sign-in, navigation and settings,
-sign-out, and magnet links (submission, resume, other tabs, return).
+24 Playwright scenarios against a throwaway Link2NAS built from the working tree:
+the first administrator, protected routes, local, magic link, OIDC and identity
+proxy sign-in, invitation,
+password reset and e-mail verification links, what a plain user may reach,
+navigation and settings, sign-out, and magnet links (submission, resume, other
+tabs, return).
 
 ```bash
 scripts/tests/e2e/run.sh
@@ -32,9 +35,10 @@ A killed runner (`kill -9`) cannot clean up: remove what `docker ps -a` and
 ## Simulated
 
 - OIDC success: the provider exchange is answered by the test.
+- Identity proxy success: the test says one is enabled and answers its sign-in.
+  The refusal is the real server's.
 - Magnet "return to the previous page": the provider is unreachable, so the
   successful answer is rewritten by the test. The failing case is real.
 - The system's `magnet:` handler: the URL it would open is loaded directly.
 
-Not covered: Firefox, identity proxy sign-in, invitation, e-mail verification and
-password reset pages.
+Not covered: Firefox, single-user mode.

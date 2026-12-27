@@ -2,16 +2,14 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { login } from '@/api/auth'
-import { ApiError } from '@/api/client'
 import { identityProxyLogin } from '@/api/identity-proxy'
 import { useAuthI18n } from '@/i18n'
 import type { LoginUser } from '@/api/auth'
 import type { OidcPublicProvider } from '@/api/app-info'
 import type { AuthView } from './auth.types'
-import { FIELD } from '@/components/ui/field'
-
-const INPUT = FIELD
-const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
+import Notice from '@/components/common/Notice'
+import { useAuthSay } from '@/lib/serverMessages/useAuthSay'
+import { AuthField, AUTH_LINK } from './AuthParts'
 
 interface Props {
   emailAvailable: boolean
@@ -27,6 +25,8 @@ export default function LoginForm({
   identityProxyEnabled, identityProxyLabel,
 }: Props) {
   const { t } = useAuthI18n()
+  const say = useAuthSay()
+  const [missing, setMissing] = useState<{ email?: boolean; password?: boolean }>({})
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -54,12 +54,18 @@ export default function LoginForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    const empty = { email: !email.trim(), password: !password }
+    setMissing(empty)
+    if (empty.email || empty.password) {
+      document.getElementById(empty.email ? 'login-email' : 'login-password')?.focus()
+      return
+    }
     setLoading(true)
     try {
       const res = await login(email.trim(), password)
       onSuccess(res.token, res.user)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
+      setError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -70,37 +76,14 @@ export default function LoginForm({
       <h1 className="mb-1 text-lg font-semibold text-foreground">{t('loginTitle')}</h1>
       <p className="mb-6 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
 
-      <div className="mb-4">
-        <label htmlFor="login-email" className={LABEL}>{t('email')}</label>
-        <input
-          id="login-email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          className={INPUT}
-          disabled={loading}
-        />
-      </div>
+      <AuthField id="login-email" label={t('email')} type="email" autoComplete="email" value={email}
+        onChange={e => setEmail(e.target.value)} disabled={loading}
+        error={missing.email ? t('emailRequired') : undefined} />
+      <AuthField id="login-password" label={t('password')} type="password" autoComplete="current-password" value={password}
+        onChange={e => setPassword(e.target.value)} disabled={loading} className="mb-5"
+        error={missing.password ? t('passwordRequired') : undefined} />
 
-      <div className="mb-5">
-        <label htmlFor="login-password" className={LABEL}>{t('password')}</label>
-        <input
-          id="login-password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          className={INPUT}
-          disabled={loading}
-        />
-      </div>
-
-      {error && (
-        <p className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error !== null && <Notice className="mb-4" tone="error" {...say(error, t('signInFailed'))} />}
 
       <Button type="submit" className="w-full" disabled={loading}>
         {loading && <Loader2 size={14} className="mr-2 animate-spin" aria-hidden="true" />}
@@ -108,19 +91,11 @@ export default function LoginForm({
       </Button>
 
       {emailAvailable && (
-        <div className="mt-4 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => onSetView('forgot-password')}
-            className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
+        <div className="mt-4 flex flex-col items-center gap-2">
+          <button type="button" onClick={() => onSetView('forgot-password')} className={AUTH_LINK}>
             {t('forgotPassword')}
           </button>
-          <button
-            type="button"
-            onClick={() => onSetView('magic-login')}
-            className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
+          <button type="button" onClick={() => onSetView('magic-login')} className={AUTH_LINK}>
             {t('magicLogin')}
           </button>
         </div>
@@ -148,11 +123,7 @@ export default function LoginForm({
             ))}
             {identityProxyEnabled && (
               <>
-                {ipError && (
-                  <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    {ipError}
-                  </p>
-                )}
+                {ipError && <Notice tone="error" text={ipError} />}
                 <Button
                   type="button"
                   variant="outline"

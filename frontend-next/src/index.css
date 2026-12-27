@@ -55,3 +55,9 @@
     background: rgb(0 0 0 / 0.5);
   }
 }
+
+/* A checkbox or radio and its label form one touch target (DESIGN.md, 44 px). */
+@media (pointer: coarse) {
+  input[type='checkbox'] + label,
+  input[type='radio'] + label { display: flex; min-height: 2.75rem; flex: 1; align-items: center; }
+}

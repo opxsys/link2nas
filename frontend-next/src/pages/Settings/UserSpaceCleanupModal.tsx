@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Trash2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cleanupPublicSpace } from '@/api/user-space'
-import { ApiError } from '@/api/client'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import Modal from '@/components/common/Modal'
 
@@ -14,6 +14,7 @@ interface Props {
 
 export default function UserSpaceCleanupModal({ fileCount, onClose, onCleaned }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [cleaning, setCleaning] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,7 +26,7 @@ export default function UserSpaceCleanupModal({ fileCount, onClose, onCleaned }:
       onCleaned()
       onClose()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('cleanupFailed'))
+      setError(errorText(err, t('cleanupFailed')))
     } finally {
       setCleaning(false)
     }

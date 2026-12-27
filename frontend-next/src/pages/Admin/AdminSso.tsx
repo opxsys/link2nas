@@ -8,6 +8,9 @@ import {
   deleteAdminOidcProvider,
   testAdminOidcProviderDiscovery,
 } from '@/api/admin-oidc-providers'
+import Loading from '@/components/common/Loading'
+import Notice from '@/components/common/Notice'
+import ServerError from '@/components/common/ServerError'
 import { useI18n } from '@/i18n'
 import AdminSsoProviderRow from './AdminSsoProviderRow'
 import AdminSsoProviderForm from './AdminSsoProviderForm'
@@ -31,7 +34,7 @@ export default function AdminSso() {
 
   const [deleteTarget, setDeleteTarget] = useState<AdminOidcProvider | null>(null)
   const [deletePending, setDeletePending] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<{ inUse: boolean; raw: string } | null>(null)
 
   const [testPending, setTestPending] = useState<Record<string, boolean>>({})
   const [testResults, setTestResults] = useState<Record<string, DiscoveryResult>>({})
@@ -41,12 +44,12 @@ export default function AdminSso() {
     setLoadError(null)
     try {
       setProviders(await listAdminOidcProviders())
-    } catch {
-      setLoadError(t('adminSsoLoadFailed'))
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [])
 
   useEffect(() => { load() }, [load])
 
@@ -73,10 +76,10 @@ export default function AdminSso() {
       setDeleteTarget(null)
       load()
     } catch (err) {
-      const msg = err instanceof ApiError && err.status === 409
-        ? t('adminSsoDeleteInUse')
-        : (err instanceof ApiError ? err.message : t('adminSsoDeleteFailed'))
-      setDeleteError(msg)
+      // A provider still linked to accounts is refused with 409.
+      setDeleteError(err instanceof ApiError && err.status === 409
+        ? { inUse: true, raw: '' }
+        : { inUse: false, raw: err instanceof Error ? err.message : '' })
     } finally {
       setDeletePending(false)
     }
@@ -107,19 +110,15 @@ export default function AdminSso() {
         }
       >
         {loading ? (
-          <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            {t('adminSsoLoadingProviders')}
-          </div>
-        ) : loadError ? (
-          <div className="flex items-center justify-between py-2">
-            <p className="text-sm text-destructive">{loadError}</p>
+          <Loading label={t('adminSsoLoadingProviders')} />
+        ) : loadError !== null ? (
+          <ServerError raw={loadError} fallback={t('adminSsoLoadFailed')}>
             <Button variant="outline" size="sm" onClick={load}>{t('retry')}</Button>
-          </div>
+          </ServerError>
         ) : providers.length === 0 ? (
           <p className="py-2 text-sm text-muted-foreground">{t('adminSsoNoProviders')}</p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2">
             {providers.map((p) => (
               <AdminSsoProviderRow
                 key={p.id}
@@ -131,7 +130,7 @@ export default function AdminSso() {
                 onTest={() => handleTest(p)}
               />
             ))}
-          </div>
+          </ul>
         )}
       </SectionCard>
 
@@ -148,13 +147,11 @@ export default function AdminSso() {
           <div className="p-5">
             <p className="text-sm text-foreground">
               {t('adminSsoDeleteConfirmBody')}{' '}
-              <span className="font-semibold">{deleteTarget.name}</span>?
+              <span className="font-semibold [overflow-wrap:anywhere]">{deleteTarget.name}</span> ?
             </p>
-            {deleteError && (
-              <p className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {deleteError}
-              </p>
-            )}
+            {deleteError && (deleteError.inUse
+              ? <Notice className="mt-3" tone="error" text={t('adminSsoDeleteInUse')} />
+              : <ServerError className="mt-3" raw={deleteError.raw} fallback={t('adminSsoDeleteFailed')} />)}
             <div className="mt-4 flex justify-end gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setDeleteTarget(null)} disabled={deletePending}>
                 {t('adminSsoCancel')}

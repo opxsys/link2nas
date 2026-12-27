@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Loader2, XCircle, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Notice from '@/components/common/Notice'
+import { useSay } from '@/lib/serverMessages/useSay'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import DateTimeField from '@/components/common/DateTimeField'
@@ -22,6 +24,7 @@ interface Props {
 
 export default function AdminUserCreate({ onSave, onCancel }: Props) {
   const { t } = useI18n()
+  const say = useSay()
   const { smtpAvailable } = useSmtpStatus()
   const [mode, setMode] = useState<'password' | 'invitation'>('invitation')
   const [email, setEmail] = useState('')
@@ -65,9 +68,9 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
   return (
     <SectionCard title={t('adminCreateUserTitle')}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           {(['invitation', 'password'] as const).map((m) => (
-            <label key={m} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label key={m} className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="radio" name="mode" value={m} checked={mode === m}
                 onChange={() => setMode(m)} className={CHECK} />
               {m === 'invitation' ? t('adminInvitationLinkMode') : t('adminSetPasswordNow')}
@@ -107,7 +110,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
               <input id="cu-pw" type="password" className={INPUT} value={password} disabled={saving}
                 required autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
             </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="checkbox" className={CHECK} checked={forcePasswordChange} disabled={saving}
                 onChange={(e) => setForcePasswordChange(e.target.checked)} />
               {t('adminForcePasswordChange')}
@@ -128,7 +131,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
             [emailVerified, setEmailVerified, 'cu-verified', t('adminMarkEmailVerifiedChk')],
             [canUseLocalSpace, setCanUseLocalSpace, 'cu-space', t('adminCanUseLocalSpace')],
           ] as [boolean, (v: boolean) => void, string, string][]).map(([val, setter, id, label]) => (
-            <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input id={id} type="checkbox" className={CHECK} checked={val} disabled={saving}
                 onChange={(e) => setter(e.target.checked)} />
               {label}
@@ -151,20 +154,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
             {t('cancel')}
           </Button>
         </div>
-        {error && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{error}</span>
-            <button
-              type="button"
-              onClick={() => setError('')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label={t('dismiss')}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        {error && <Notice tone="error" {...say(error, t('adminUserCreateFailed'))} onDismiss={() => setError('')} />}
       </form>
     </SectionCard>
   )

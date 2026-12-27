@@ -4,6 +4,7 @@ import SectionCard from '@/components/common/SectionCard'
 import { cn } from '@/lib/utils'
 import { type ThemePreference, THEME_PREFERENCES } from '@/lib/themes'
 import { useTheme, setThemePreferenceAsync } from '@/lib/useTheme'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
 import AccessibilityPreview from './AccessibilityPreview'
@@ -37,6 +38,7 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 export default function AccessibilitySettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const { preference } = useTheme()
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [saveMessage, setSaveMessage] = useState('')
@@ -55,7 +57,7 @@ export default function AccessibilitySettings() {
       successTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(errorText(err, t('saveFailed')))
     }
   }
 

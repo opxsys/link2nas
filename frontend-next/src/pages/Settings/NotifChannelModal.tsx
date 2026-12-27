@@ -2,8 +2,8 @@ import { useState, useId } from 'react'
 import { Loader2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { createNotificationConfig, updateNotificationConfig } from '@/api/notifications'
-import { ApiError } from '@/api/client'
 import type { NotificationConfig } from '@/pages/Notifications/notifications.types'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import Modal from '@/components/common/Modal'
 import { FIELD } from '@/components/ui/field'
@@ -28,6 +28,7 @@ interface Props {
 
 export default function NotifChannelModal({ editing, smtpEnabled, onClose, onSaved }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const isEdit = editing !== null
   const uid = useId()
 
@@ -85,7 +86,7 @@ export default function NotifChannelModal({ editing, smtpEnabled, onClose, onSav
       onSaved(saved)
       onClose()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('saveFailed'))
+      setError(errorText(err, t('saveFailed')))
     } finally {
       setSaving(false)
     }

@@ -6,8 +6,8 @@ import {
   listNotificationConfigs, listNotificationRules,
   deleteNotificationConfig, deleteNotificationRule,
 } from '@/api/notifications'
-import { ApiError } from '@/api/client'
 import type { NotificationConfig, NotificationRule } from '@/pages/Notifications/notifications.types'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import NotifChannelRow from './NotifChannelRow'
 import NotifRuleRow from './NotifRuleRow'
@@ -26,6 +26,7 @@ type DeleteTarget =
 
 export default function NotificationSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [configs, setConfigs] = useState<NotificationConfig[]>([])
   const [rules, setRules] = useState<NotificationRule[]>([])
   const [loading, setLoading] = useState(true)
@@ -48,7 +49,7 @@ export default function NotificationSettings() {
       setConfigs(cfgs)
       setRules(rlz)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('notifLoadFailed'))
+      setError(errorText(err, t('notifLoadFailed')))
     } finally {
       setLoading(false)
     }

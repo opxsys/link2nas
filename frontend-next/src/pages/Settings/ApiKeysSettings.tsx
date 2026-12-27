@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { listMyApiKeys, revokeApiKey, deleteApiKey } from '@/api/user-api-keys'
 import { invalidateQbtWriteKeyStatus } from '@/lib/useQbtWriteKeyStatus'
 import type { UserApiKey, CreatedApiKey } from '@/api/user-api-keys'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import CreateApiKeyModal from './CreateApiKeyModal'
 import NewKeyReveal from './NewKeyReveal'
@@ -15,6 +16,7 @@ type ConfirmState = { keyId: string; keyName: string; action: 'revoke' | 'delete
 
 export default function ApiKeysSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [keys, setKeys]           = useState<UserApiKey[] | null>(null)
   const [loading, setLoading]     = useState(true)
   const [fetchError, setFetchError] = useState<string | null>(null)
@@ -32,7 +34,7 @@ export default function ApiKeysSettings() {
     try {
       setKeys(await listMyApiKeys())
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('apiKeyLoadFailed'))
+      setFetchError(errorText(err, t('apiKeyLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -72,7 +74,7 @@ export default function ApiKeysSettings() {
       invalidateQbtWriteKeyStatus()
       showSuccess(action === 'revoke' ? t('apiKeyRevoked') : t('apiKeyDeleted'))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : t('apiKeyActionFailed'))
+      setActionError(errorText(err, t('apiKeyActionFailed')))
     } finally {
       setActing(null)
     }

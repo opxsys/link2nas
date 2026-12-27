@@ -9,12 +9,14 @@ import { reloadThemePreference } from '@/lib/useTheme'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
 import { useRail } from '@/lib/useRail'
 import { useI18n } from '@/i18n'
+import { useDocumentLang } from '@/lib/useDocumentLang'
 
 export default function AppShell() {
   const { phone, open, toggle } = useRail()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  useDocumentLang(lang)
   useDocumentTitle()
 
   // Sync theme with backend once on mount; localStorage cache applies first (no flash)

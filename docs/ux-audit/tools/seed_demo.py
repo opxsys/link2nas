@@ -11,6 +11,7 @@ import requests
 from werkzeug.security import generate_password_hash
 
 from backend.models.job import Job
+from backend.models.notification_event import NotificationEvent
 from backend.models.user import User
 from backend.repositories.factory import build_repositories
 from backend.utils.time import utc_now_iso
@@ -85,6 +86,28 @@ channel = call("POST", "/api/v2/notifications/configs", {
 if "id" in channel:
     call("POST", "/api/v2/notifications/rules", {
         "name": "Échecs de job", "config_id": channel["id"], "is_enabled": True, "severity_min": "error"})
+
+# A long name and address, not verified and expired: what the user list must hold.
+past = (datetime.now(UTC) - timedelta(days=20)).isoformat()
+repos.user_repository.create(User(
+    id=str(uuid.uuid4()), email="dominique.tres.long.prenom.compose@domaine-de-demonstration-tres-long.test",
+    display_name="Dominique Lefèvre-Montgolfier de la Fontaine", role="user", is_active=True,
+    created_at=now, updated_at=now, email_verification_token=str(uuid.uuid4()), account_expires_at=past,
+    password_hash=generate_password_hash(PASSWORD)))
+# Deliveries in every state, for the notification log.
+for n, (status, severity, kind, title, message) in enumerate((
+        ("sent", "info", "job.completed", "Job completed", "Job completed successfully."),
+        ("failed", "error", "destination.failed", "Destination failed",
+         "Destination connection error. Please check the URL and network access."),
+        ("retrying", "warning", "provider.failed", "Provider failed", "Provider temporarily unavailable. Please retry later."),
+        ("pending", "critical", "disk_low", "Espace disque faible", "Moins de 5 % d'espace libre."))):
+    at = (datetime.now(UTC) - timedelta(minutes=37 * n + 3)).isoformat()
+    repos.notification_event_repository.create(NotificationEvent(
+        id=str(uuid.uuid4()), user_id=admin.id, job_id=None, type=kind, severity=severity, title=title,
+        message=message, payload_json="{}", status=status, attempts=1, max_attempts=3,
+        last_error="Connection refused" if status == "failed" else None, triggered_by_rule_ids_json="[]",
+        triggered_by_config_ids_json=json.dumps([channel["id"]]) if channel.get("id") else "[]",
+        next_retry_at=None, created_at=at, updated_at=at, sent_at=at if status == "sent" else None))
 
 call("POST", "/api/v2/admin/oidc-providers/", {
     "name": "Annuaire maison", "slug": "annuaire", "enabled": False, "issuer": "https://sso.exemple.test", "client_id": "link2nas",

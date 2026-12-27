@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Trash2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { deleteDestinationConfig } from '@/api/destination-configs'
-import { ApiError } from '@/api/client'
 import type { DestinationConfig } from '@/api/destination-configs'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import Modal from '@/components/common/Modal'
 
@@ -15,6 +15,7 @@ interface Props {
 
 export default function DestinationDeleteModal({ config, onClose, onDeleted }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,7 +27,7 @@ export default function DestinationDeleteModal({ config, onClose, onDeleted }: P
       onDeleted()
       onClose()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('destinationDeleteFailed'))
+      setError(errorText(err, t('destinationDeleteFailed')))
     } finally {
       setDeleting(false)
     }

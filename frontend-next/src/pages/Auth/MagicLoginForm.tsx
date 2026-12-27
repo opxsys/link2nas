@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { Loader2, CheckCircle2, MailX } from 'lucide-react'
+import { ArrowLeft, Loader2, CheckCircle2, MailX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { requestMagicLogin } from '@/api/auth'
-import { ApiError } from '@/api/client'
 import { useAuthI18n } from '@/i18n'
 import type { AuthView } from './auth.types'
-import { FIELD } from '@/components/ui/field'
-
-const INPUT = FIELD
-const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
+import Notice from '@/components/common/Notice'
+import { useAuthSay } from '@/lib/serverMessages/useAuthSay'
+import { AuthField, AUTH_LINK } from './AuthParts'
 
 interface Props {
   smtpAvailable: boolean
@@ -21,16 +19,14 @@ export default function MagicLoginForm({ smtpAvailable, onSetView }: Props) {
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const say = useAuthSay()
+  const [missing, setMissing] = useState(false)
 
   if (!smtpAvailable) {
     return (
       <div>
-        <button
-          type="button"
-          onClick={() => onSetView('login')}
-          className="mb-4 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          ← {t('back')}
+        <button type="button" onClick={() => onSetView('login')} className={`mb-4 ${AUTH_LINK}`}>
+          <ArrowLeft size={14} aria-hidden="true" /> {t('back')}
         </button>
         <div className="flex items-start gap-3 rounded-md border border-border bg-muted/50 p-4">
           <MailX size={16} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -48,12 +44,8 @@ export default function MagicLoginForm({ smtpAvailable, onSetView }: Props) {
           {t('sentTitle')}
         </div>
         <p className="mb-6 text-sm text-muted-foreground">{t('magicEmailSent')}</p>
-        <button
-          type="button"
-          onClick={() => onSetView('login')}
-          className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          ← {t('backToLogin')}
+        <button type="button" onClick={() => onSetView('login')} className={`${AUTH_LINK}`}>
+          <ArrowLeft size={14} aria-hidden="true" /> {t('backToLogin')}
         </button>
       </div>
     )
@@ -62,12 +54,14 @@ export default function MagicLoginForm({ smtpAvailable, onSetView }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    setMissing(!email.trim())
+    if (!email.trim()) return
     setLoading(true)
     try {
       await requestMagicLogin(email.trim())
       setSent(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
+      setError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -75,31 +69,16 @@ export default function MagicLoginForm({ smtpAvailable, onSetView }: Props) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <button
-        type="button"
-        onClick={() => onSetView('login')}
-        className="mb-4 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
-        ← {t('back')}
+      <button type="button" onClick={() => onSetView('login')} className={`mb-4 ${AUTH_LINK}`}>
+        <ArrowLeft size={14} aria-hidden="true" /> {t('back')}
       </button>
       <h1 className="mb-6 text-lg font-semibold text-foreground">{t('magicLogin')}</h1>
 
-      <div className="mb-5">
-        <label htmlFor="magic-email" className={LABEL}>{t('email')}</label>
-        <input
-          id="magic-email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          className={INPUT}
-          disabled={loading}
-        />
-      </div>
+      <AuthField id="magic-email" label={t('email')} type="email" autoComplete="email" value={email}
+        onChange={e => setEmail(e.target.value)} disabled={loading} className="mb-5"
+        error={missing ? t('emailRequired') : undefined} />
 
-      {error && (
-        <p className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
-      )}
+      {error !== null && <Notice className="mb-4" tone="error" {...say(error, t('requestFailed'))} />}
 
       <Button type="submit" className="w-full" disabled={loading}>
         {loading && <Loader2 size={14} className="mr-2 animate-spin" aria-hidden="true" />}

@@ -2,6 +2,8 @@ import { Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
 export type FilterChip = 'all' | 'active' | 'disabled' | 'super_admin' | 'unverified' | 'expired'
 
@@ -34,7 +36,8 @@ export default function AdminUsersFilter({ search, filter, onSearch, onFilter }:
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder={t('adminSearchUsersPlaceholder')}
-          className="h-8 w-full rounded-md border border-input bg-card pl-8 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring pointer-coarse:min-h-11"
+          className={cn(FIELD, 'pl-8')}
+          aria-label={t('adminSearchUsersPlaceholder')}
         />
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -44,7 +47,6 @@ export default function AdminUsersFilter({ search, filter, onSearch, onFilter }:
             size="sm"
             variant={filter === key ? 'selected' : 'outline'}
             aria-pressed={filter === key}
-            className="h-7 text-xs"
             onClick={() => onFilter(key)}
           >
             {t(labelKey)}

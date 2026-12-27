@@ -9,6 +9,7 @@ import {
   isProwlarrAvailable,
 } from '@/lib/useIntegrationSettings'
 import { useAppInfo } from '@/lib/useAppInfo'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import { FIELD } from '@/components/ui/field'
 import { cn } from '@/lib/utils'
@@ -23,6 +24,7 @@ const KNOWN_PAGES = new Set(['dashboard', 'jobs', 'prowlarr'])
 
 export default function AccountHomePageCard() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const { settings, loading } = useIntegrationSettings()
   const { appInfo } = useAppInfo()
   const appName = appInfo.app_name || 'Link2NAS'
@@ -54,7 +56,7 @@ export default function AccountHomePageCard() {
       successTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(errorText(err, t('saveFailed')))
     }
   }
 

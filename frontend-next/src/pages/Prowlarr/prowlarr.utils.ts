@@ -1,3 +1,4 @@
+import { writeBytes } from '@/lib/formatBytes'
 import type { ProwlarrSearchResult } from '@/api/prowlarr'
 import type { PeriodFilter, SortState } from './prowlarr.types'
 import type { TranslationKey } from '@/i18n'
@@ -7,16 +8,8 @@ export function formatCategories(cats: string[] | null | undefined): string {
   return cats.join(', ')
 }
 
-export function formatBytes(bytes: number | null | undefined): string {
-  if (bytes == null || bytes <= 0) return '—'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  let value = bytes
-  let i = 0
-  while (value >= 1024 && i < units.length - 1) {
-    value /= 1024
-    i++
-  }
-  return `${value.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
+export function formatBytes(bytes: number | null | undefined, lang = 'en'): string {
+  return bytes == null || bytes <= 0 ? '—' : writeBytes(bytes, lang)
 }
 
 /** A short age in the interface's language ("3 h", "5 j"). '—' when the date is absent or unreadable. */

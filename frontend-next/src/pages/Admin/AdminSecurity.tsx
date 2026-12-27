@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, AlertCircle, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getSecuritySettings, saveSecuritySettings } from '@/api/admin-security'
 import type { SecurityTokenTtl, SecurityPasswordPolicy } from './admin.types'
 import AdminSecurityFields from './AdminSecurityFields'
 import AdminSecurityAntiAbuse from './AdminSecurityAntiAbuse'
 import { useMe } from '@/lib/useMe'
+import ViewSwitch from '@/components/common/ViewSwitch'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import Notice from '@/components/common/Notice'
 import { useI18n } from '@/i18n'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -34,6 +38,7 @@ export default function AdminSecurity() {
   const [passwordPolicy, setPasswordPolicy] = useState<SecurityPasswordPolicy>(DEFAULT_POLICY)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState<string | null>(null)
+  const [view, setView] = useState<'rules' | 'limits'>('rules')
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const [saveMessage, setSaveMessage] = useState('')
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -46,7 +51,7 @@ export default function AdminSecurity() {
       setTokenTtl(data.token_ttl)
       setPasswordPolicy(data.password_policy)
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadSecFailed'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -78,37 +83,32 @@ export default function AdminSecurity() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(err instanceof Error ? err.message : '')
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('loading')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('loading')} />
 
-  if (fetchError) {
+  if (fetchError !== null) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-        <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-medium">{t('adminLoadSecFailed')}</p>
-          <p className="mt-0.5 text-xs">{fetchError}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-        </div>
-      </div>
+      <ServerError raw={fetchError} fallback={t('adminLoadSecFailed')}>
+        <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+      </ServerError>
     )
   }
 
   const busy = saveStatus === 'saving'
 
+  // Without accounts there is only the rate limiting to look at.
+  const shown = singleUserMode ? 'limits' : view
+
   return (
     <div className="flex flex-col gap-4">
       {!singleUserMode && (
+        <ViewSwitch value={view} onChange={setView}
+          views={[{ id: 'rules', label: t('adminSecViewRules') }, { id: 'limits', label: t('adminSecViewLimits') }]} />
+      )}
+      {shown === 'rules' && (
         <form onSubmit={handleSave} className="flex flex-col gap-4">
           <AdminSecurityFields
             tokenTtl={tokenTtl}
@@ -126,29 +126,17 @@ export default function AdminSecurity() {
             </Button>
           </div>
           {saveStatus === 'saved' && (
-            <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
-              <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{saveMessage}</span>
-              <button type="button" onClick={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <Notice tone="success" text={saveMessage}
+              onDismiss={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }} />
           )}
           {saveStatus === 'error' && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-              <XCircle size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{saveMessage}</span>
-              <button type="button" onClick={() => setSaveStatus('idle')}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <ServerError raw={saveMessage} fallback={t('saveFailed')}
+              onDismiss={() => setSaveStatus('idle')} />
           )}
         </form>
       )}
 
-      <AdminSecurityAntiAbuse />
+      {shown === 'limits' && <AdminSecurityAntiAbuse />}
     </div>
   )
 }

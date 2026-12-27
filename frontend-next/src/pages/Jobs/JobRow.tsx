@@ -61,7 +61,7 @@ function JobRow({ job, selected, onSelect, t, lang }: JobRowProps) {
           )}
         </span>
       </td>
-      <td role="cell" className={cn(TD, 'col-size text-muted-foreground')}>{formatBytes(job.filesize)}</td>
+      <td role="cell" className={cn(TD, 'col-size text-muted-foreground')}>{formatBytes(job.filesize, lang)}</td>
       <td role="cell" className={cn(TD, 'col-date text-muted-foreground')}>{displayValue(formatDateTime(job.created_at, lang))}</td>
     </tr>
   )

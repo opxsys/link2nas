@@ -32,9 +32,9 @@ const facts = (page) => page.evaluate(() => {
   return {
     overflow: [document.documentElement, main, ...(dialog ? [dialog] : [])]
       .map((el) => el.scrollWidth - el.clientWidth).reduce((a, b) => Math.max(a, b), 0),
-    select: seen(document.querySelector('.settings-select select')),
-    list: seen(document.querySelector('.settings-list a')),
-    room: document.querySelector('.settings')?.clientWidth ?? 0,
+    select: seen(document.querySelector('.sections-select select')),
+    list: seen(document.querySelector('.sections-list a')),
+    room: document.querySelector('.sections')?.clientWidth ?? 0,
     small: [...scope.querySelectorAll('button, a[href], select, input, textarea, summary')].filter((el) => {
       // Hidden file inputs and ticks are hit through their label, measured with them.
       const hit = ['checkbox', 'radio'].includes(el.type) ? el.closest('label') ?? el : el
@@ -116,7 +116,7 @@ async function address() {
   const session = await open(390, 844)
   const { page } = session
   await session.goto('/settings')
-  const select = page.locator('.settings-select select')
+  const select = page.locator('.sections-select select')
   expect(await select.inputValue() === 'account', 'the bare address does not open the account')
   await select.selectOption('destinations')
   await page.waitForURL(/section=destinations/)
@@ -125,7 +125,7 @@ async function address() {
   expect(await select.inputValue() === 'destinations', 'reload loses the section')
   await page.goBack()
   await page.waitForURL(/\/settings$/)
-  await page.waitForFunction(() => document.querySelector('.settings-select select')?.value === 'account', null, { timeout: 5000 }).catch(() => {})
+  await page.waitForFunction(() => document.querySelector('.sections-select select')?.value === 'account', null, { timeout: 5000 }).catch(() => {})
   expect(await select.inputValue() === 'account', 'back does not return to the previous section')
   await session.close()
 }

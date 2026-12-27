@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { Loader2, XCircle, CheckCircle2, ArrowLeft, X } from 'lucide-react'
+import { Loader2, ArrowLeft } from 'lucide-react'
+import Notice from '@/components/common/Notice'
+import { useSay } from '@/lib/serverMessages/useSay'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import DateTimeField from '@/components/common/DateTimeField'
@@ -21,6 +23,7 @@ interface Props {
 
 export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
   const { t } = useI18n()
+  const say = useSay()
   const [email, setEmail] = useState(user.email)
   const [displayName, setDisplayName] = useState(user.display_name ?? '')
   const [language, setLanguage] = useState(user.preferred_language ?? '')
@@ -101,7 +104,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
         <ArrowLeft size={13} className="mr-1.5" aria-hidden="true" /> {t('adminBackToUsers')}
       </Button>
 
-      <SectionCard title={`Edit: ${user.display_name || user.email}`}>
+      <SectionCard title={`${t('adminEditUser')} : ${user.display_name || user.email}`}>
         <form onSubmit={handleSave} className="flex flex-col gap-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
@@ -142,7 +145,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
               [emailVerified, setEmailVerified, 'eu-verified', t('adminEmailVerifiedChk')],
               [canUseLocalSpace, setCanUseLocalSpace, 'eu-space', t('adminLocalSpaceChk')],
             ] as [boolean, (v: boolean) => void, string, string][]).map(([val, setter, id, label]) => (
-              <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+              <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
                 <input id={id} type="checkbox" className={CHECK} checked={val} disabled={saving}
                   onChange={(e) => setter(e.target.checked)} />
                 {label}
@@ -156,20 +159,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
               {t('saveChanges')}
             </Button>
           </div>
-          {saveError && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-              <XCircle size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{saveError}</span>
-              <button
-                type="button"
-                onClick={() => setSaveError('')}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
-          )}
+          {saveError && <Notice tone="error" {...say(saveError, t('saveFailed'))} onDismiss={() => setSaveError('')} />}
         </form>
       </SectionCard>
 
@@ -187,24 +177,11 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
             </Button>
           </div>
           {resetMsg && (
-            <div className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm ${
-              resetMsg.ok
-                ? 'border-success/30 bg-success-soft text-success'
-                : 'border-destructive/30 bg-destructive-soft text-destructive'
-            }`}>
-              {resetMsg.ok
-                ? <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-                : <XCircle size={15} className="shrink-0" aria-hidden="true" />}
-              <span className="flex-1">{resetMsg.text}</span>
-              <button
-                type="button"
-                onClick={() => { if (resetSuccessTimer.current) clearTimeout(resetSuccessTimer.current); setResetMsg(null) }}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <Notice
+              tone={resetMsg.ok ? 'success' : 'error'}
+              {...(resetMsg.ok ? { text: resetMsg.text } : say(resetMsg.text, t('resetFailed')))}
+              onDismiss={() => { if (resetSuccessTimer.current) clearTimeout(resetSuccessTimer.current); setResetMsg(null) }}
+            />
           )}
         </form>
       </SectionCard>

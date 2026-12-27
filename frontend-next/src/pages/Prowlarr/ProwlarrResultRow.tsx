@@ -16,7 +16,7 @@ interface Props {
 const BADGE = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium'
 
 export default function ProwlarrResultRow({ result, outcome, onAdd }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const categories = formatCategories(result.categories)
   return (
     <tr className="border-t border-border">
@@ -35,7 +35,7 @@ export default function ProwlarrResultRow({ result, outcome, onAdd }: Props) {
           {categories !== '—' && <span className="text-muted-foreground">{categories}</span>}
         </p>
       </td>
-      <td className="col-size text-muted-foreground">{formatBytes(result.size)}</td>
+      <td className="col-size text-muted-foreground">{formatBytes(result.size, lang)}</td>
       <td className="col-seeders text-muted-foreground">
         <span className="cell-label">{t('prowlarrResultSeeders')} : </span>{result.seeders ?? '—'}
       </td>

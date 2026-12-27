@@ -40,51 +40,27 @@ export default function MaintenanceDirs({ status }: Props) {
   }
 
   return (
-    <SectionCard title={t('maintDirsTitle')} bodyClassName="p-0">
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('maintDirsTitle')}>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground">
-                {t('maintColDirectory')}
-              </th>
-              <th className="px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground">
-                {t('maintColPath')}
-              </th>
-              <th className="px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground">
-                {t('colStatus')}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {status.paths.map((p) => {
-              const dirStatus: DirStatus = p.ok ? 'ok' : p.path === null ? 'unknown' : 'error'
-              const Icon = STATUS_ICON[dirStatus]
-              return (
-                <tr key={p.name} className="hover:bg-muted/40">
-                  <td className="px-4 py-2.5 font-medium text-foreground">
-                    {p.name}{!p.required && <span className="ml-1 text-xs text-muted-foreground">{t('maintDirOpt')}</span>}
-                  </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">
-                    {p.path ?? '—'}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <span
-                      className={cn(
-                        'flex items-center gap-1.5 text-xs font-medium',
-                        STATUS_CLASS[dirStatus],
-                      )}
-                    >
-                      <Icon size={14} aria-hidden="true" />
-                      {STATUS_LABEL[dirStatus]}
-                    </span>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+    <SectionCard title={t('maintDirsTitle')}>
+      <ul className="divide-y divide-border">
+        {status.paths.map((p) => {
+          const dirStatus: DirStatus = p.ok ? 'ok' : p.path === null ? 'unknown' : 'error'
+          const Icon = STATUS_ICON[dirStatus]
+          return (
+            <li key={p.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0">
+              <div className="min-w-40 flex-1 [overflow-wrap:anywhere]">
+                <p className="text-sm font-medium text-foreground">
+                  {p.name}{!p.required && <span className="ml-1 text-xs text-muted-foreground">{t('maintDirOpt')}</span>}
+                </p>
+                <p className="font-mono text-xs text-muted-foreground">{p.path ?? '—'}</p>
+              </div>
+              <span className={cn('flex items-center gap-1.5 text-xs font-medium', STATUS_CLASS[dirStatus])}>
+                <Icon size={14} aria-hidden="true" />
+                {STATUS_LABEL[dirStatus]}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
     </SectionCard>
   )
 }

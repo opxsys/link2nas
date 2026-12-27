@@ -11,7 +11,7 @@ interface JobFilesTableProps {
 }
 
 export default function JobFilesTable({ files, onUnrestrictFile, fileBusy }: JobFilesTableProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
 
   if (files.length === 0) {
     return <UnavailableState message={t('noFilesAvailable')} note={t('noFilesNote')} className="py-6" />
@@ -27,7 +27,7 @@ export default function JobFilesTable({ files, onUnrestrictFile, fileBusy }: Job
           <li key={String(file.id)} className="flex items-center gap-2 py-1.5 text-sm">
             <div className="min-w-0 flex-1">
               <p className="text-foreground [overflow-wrap:anywhere]">{name}</p>
-              <p className="text-xs text-muted-foreground">{formatBytes(file.filesize ?? file.bytes)}</p>
+              <p className="text-xs text-muted-foreground">{formatBytes(file.filesize ?? file.bytes, lang)}</p>
             </div>
             {canUnlock && (
               <button

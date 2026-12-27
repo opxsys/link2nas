@@ -1,5 +1,5 @@
 // Protected routes, the three sign-in methods, navigation and sign-out.
-import { admin, api, magicLinkPath } from '../lib/instance.mjs'
+import { admin, api, mailPath } from '../lib/instance.mjs'
 
 export function authScenarios({ page, at, goto, stored, signIn, signOut }) {
   return [
@@ -78,7 +78,7 @@ export function authScenarios({ page, at, goto, stored, signIn, signOut }) {
     }],
     ['magic link: sign-in, then single use', async () => {
       await api('/api/v2/public/magic-login/request', { email: admin.email })
-      const link = await magicLinkPath()
+      const link = await mailPath('magic-login')
       await goto(link)
       await at('/dashboard')
       if (!(await stored('link2nas_token'))) throw new Error('no token')

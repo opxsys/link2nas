@@ -3,8 +3,8 @@ import { Plus, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { listProviderConfigs, updateProviderConfig } from '@/api/provider-configs'
-import { ApiError } from '@/api/client'
 import type { ProviderConfig } from '@/api/provider-configs'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import ProviderRow from './ProviderRow'
 import ProviderModal from './ProviderModal'
@@ -13,6 +13,7 @@ import DismissButton from '@/components/common/DismissButton'
 
 export default function ProviderSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [configs, setConfigs] = useState<ProviderConfig[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -29,7 +30,7 @@ export default function ProviderSettings() {
     try {
       setConfigs(await listProviderConfigs())
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('providerLoadFailed'))
+      setError(errorText(err, t('providerLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -61,7 +62,7 @@ export default function ProviderSettings() {
       setConfigs(prev => prev.map(c => c.id === config.id ? updated : c))
     } catch (err) {
       setConfigs(prev => prev.map(c => c.id === config.id ? config : c))
-      setActionError(err instanceof ApiError ? err.message : t('providerUpdateFailed'))
+      setActionError(errorText(err, t('providerUpdateFailed')))
     } finally {
       setActing(config.id, null)
     }
@@ -74,7 +75,7 @@ export default function ProviderSettings() {
       await updateProviderConfig(config, { is_default: true })
       await load()
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : t('providerDefaultFailed'))
+      setActionError(errorText(err, t('providerDefaultFailed')))
       await load()
     } finally {
       setActing(config.id, null)

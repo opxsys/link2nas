@@ -3,6 +3,7 @@ import { HardDrive, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/i18n'
 import type { MaintenanceDisk } from '@/pages/Admin/admin.types'
+import { writeBytes } from '@/lib/formatBytes'
 
 interface Props {
   disk: MaintenanceDisk | null
@@ -10,15 +11,9 @@ interface Props {
 }
 
 /** Disks, unlike job files, reach terabytes and can be empty. */
-function formatBytes(bytes: number): string {
-  if (bytes <= 0) return '0 B'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
-  return `${(bytes / 1024 ** i).toFixed(1)} ${units[i]}`
-}
 
 export default function DashboardStorage({ disk, loading }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const low = disk !== null && disk.percent_free < 10
   const used = disk ? Math.max(0, Math.min(100, disk.percent_used)) : 0
 
@@ -50,10 +45,10 @@ export default function DashboardStorage({ disk, loading }: Props) {
           </div>
           <p className="mt-1 flex flex-wrap justify-between gap-x-4 text-muted-foreground">
             <span>
-              <strong className="text-foreground">{formatBytes(disk.used_bytes)}</strong> {t('usedOf')}{' '}
-              {formatBytes(disk.total_bytes)} ({Math.round(used)} %)
+              <strong className="text-foreground">{writeBytes(disk.used_bytes, lang)}</strong> {t('usedOf')}{' '}
+              {writeBytes(disk.total_bytes, lang)} ({Math.round(used)} %)
             </span>
-            <span><strong className="text-foreground">{formatBytes(disk.free_bytes)}</strong> {t('free')}</span>
+            <span><strong className="text-foreground">{writeBytes(disk.free_bytes, lang)}</strong> {t('free')}</span>
           </p>
           {low && (
             <p className="mt-1 flex items-center gap-1.5 text-destructive">

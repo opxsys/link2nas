@@ -3,6 +3,8 @@ import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/api/client'
 import { createAdminOidcProvider, updateAdminOidcProvider } from '@/api/admin-oidc-providers'
+import Notice from '@/components/common/Notice'
+import ServerError from '@/components/common/ServerError'
 import { useI18n } from '@/i18n'
 import AdminSsoInfoBlock from './AdminSsoInfoBlock'
 import type { AdminOidcProvider, OidcProviderPayload } from './admin.types'
@@ -44,7 +46,7 @@ export default function AdminSsoProviderForm({ provider, onSaved, onClose }: Pro
   const [enabled, setEnabled] = useState(provider?.enabled ?? true)
 
   const [saving, setSaving] = useState(false)
-  const [error, setError]   = useState<string | null>(null)
+  const [error, setError]   = useState<{ conflict: boolean; raw: string } | null>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -77,11 +79,8 @@ export default function AdminSsoProviderForm({ provider, onSaved, onClose }: Pro
 
       onSaved(saved)
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'OIDC_PROVIDER_CONFLICT_IDENTITY_PROXY_ACTIVE') {
-        setError(t('adminSsoIdentityProxyConflict'))
-      } else {
-        setError(err instanceof ApiError ? err.message : t('adminSsoSaveFailed'))
-      }
+      const conflict = err instanceof ApiError && err.code === 'OIDC_PROVIDER_CONFLICT_IDENTITY_PROXY_ACTIVE'
+      setError({ conflict, raw: err instanceof Error ? err.message : '' })
     } finally {
       setSaving(false)
     }
@@ -145,7 +144,7 @@ export default function AdminSsoProviderForm({ provider, onSaved, onClose }: Pro
           </div>
           <div>
             <label htmlFor={`${id}-7`} className={LABEL}>{t('adminSsoButtonLabel')}</label>
-            <input id={`${id}-7`} className={INPUT} value={buttonLabel} onChange={e => setButtonLabel(e.target.value)} disabled={saving} placeholder="Sign in with Keycloak" />
+            <input id={`${id}-7`} className={INPUT} value={buttonLabel} onChange={e => setButtonLabel(e.target.value)} disabled={saving} placeholder={t('adminSsoButtonExample')} />
           </div>
         </div>
 
@@ -155,7 +154,7 @@ export default function AdminSsoProviderForm({ provider, onSaved, onClose }: Pro
           <p className={HINT}>{t('adminSsoAllowedDomainsHint')}</p>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label htmlFor={`${id}-9`} className={LABEL}>{t('adminSsoStateTtl')}</label>
             <input id={`${id}-9`} className={INPUT} type="number" min={30} value={stateTtl} onChange={e => setStateTtl(Number(e.target.value))} disabled={saving} />
@@ -170,12 +169,12 @@ export default function AdminSsoProviderForm({ provider, onSaved, onClose }: Pro
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} disabled={saving} className="h-4 w-4 rounded border-input" />
             {t('adminSsoEnabled')}
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
             <input type="checkbox" checked={autoCreate} onChange={e => setAutoCreate(e.target.checked)} disabled={saving} className="h-4 w-4 rounded border-input" />
             {t('adminSsoAutoCreateUsers')}
           </label>
@@ -183,9 +182,9 @@ export default function AdminSsoProviderForm({ provider, onSaved, onClose }: Pro
 
         <AdminSsoInfoBlock slug={slug} issuer={issuer} clientId={clientId} scopes={scopes} />
 
-        {error && (
-          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
-        )}
+        {error && (error.conflict
+          ? <Notice tone="error" text={t('adminSsoIdentityProxyConflict')} />
+          : <ServerError raw={error.raw} fallback={t('adminSsoSaveFailed')} />)}
 
         <div className="flex justify-end gap-2 border-t border-border pt-4">
           <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={saving}>

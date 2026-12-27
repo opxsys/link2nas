@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Bell, Pencil, Trash2, Loader2 } from 'lucide-react'
 import RowAction, { ROW_ACTIONS } from './RowAction'
 import { updateNotificationRule } from '@/api/notifications'
-import { ApiError } from '@/api/client'
 import type { NotificationConfig, NotificationRule } from '@/pages/Notifications/notifications.types'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n, type TranslationKey } from '@/i18n'
 import DismissButton from '@/components/common/DismissButton'
 
@@ -27,6 +27,7 @@ interface Props {
 
 export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDelete, onToggled }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [toggling, setToggling] = useState(false)
   const [toggleError, setToggleError] = useState<string | null>(null)
   const cfg = configs.find(c => c.id === rule.config_id)
@@ -41,7 +42,7 @@ export default function NotifRuleRow({ rule, configs, emailBlocked, onEdit, onDe
       const updated = await updateNotificationRule(rule.id, { is_enabled: next })
       onToggled(updated)
     } catch (err) {
-      setToggleError(err instanceof ApiError ? err.message : t('saveFailed'))
+      setToggleError(errorText(err, t('saveFailed')))
     } finally {
       setToggling(false)
     }

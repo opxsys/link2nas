@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { RefreshCw, Loader2, CheckCircle2, XCircle, AlertCircle, RotateCcw, X } from 'lucide-react'
+import { RefreshCw, Loader2, CheckCircle2, AlertCircle, RotateCcw } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getAntiAbuse, resetAntiAbuseAll, resetAntiAbuseKind } from '@/api/admin-security'
 import type { AntiAbuseStatus, AntiAbuseCounter } from './admin.types'
 import { useMe } from '@/lib/useMe'
+import Loading from '@/components/common/Loading'
+import Notice from '@/components/common/Notice'
+import ServerError from '@/components/common/ServerError'
 import { useI18n } from '@/i18n'
 
 const SINGLE_USER_HIDDEN_KINDS = new Set([
@@ -32,13 +35,14 @@ function fmt(v: number | null | undefined): string {
 }
 
 function StatusBadge({ status }: { status: AntiAbuseCounter['status'] }) {
+  const { t } = useI18n()
   return status === 'ok' ? (
     <span className="inline-flex items-center gap-1 text-xs text-success">
       <CheckCircle2 size={12} aria-hidden="true" /> OK
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 text-xs text-warning">
-      <AlertCircle size={12} aria-hidden="true" /> Unavailable
+      <AlertCircle size={12} aria-hidden="true" /> {t('adminAAUnavailable')}
     </span>
   )
 }
@@ -67,7 +71,7 @@ export default function AdminSecurityAntiAbuse() {
     try {
       setData(await getAntiAbuse())
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadAntiAbuse'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -82,12 +86,12 @@ export default function AdminSecurityAntiAbuse() {
     try {
       await resetAntiAbuseKind(kind)
       setActionStatus('ok')
-      setActionMessage(`Counters for "${kind}" reset.`)
+      setActionMessage(`${t('adminAAKindReset')} ${data?.counters.find((c) => c.kind === kind)?.label ?? kind}`)
       actionTimer.current = setTimeout(() => setActionStatus('idle'), 4000)
       await load()
     } catch (err) {
       setActionStatus('error')
-      setActionMessage(err instanceof Error ? err.message : t('resetFailed'))
+      setActionMessage(err instanceof Error ? err.message : '')
     } finally {
       setResettingKind(null)
     }
@@ -105,7 +109,7 @@ export default function AdminSecurityAntiAbuse() {
       await load()
     } catch (err) {
       setActionStatus('error')
-      setActionMessage(err instanceof Error ? err.message : t('resetFailed'))
+      setActionMessage(err instanceof Error ? err.message : '')
     } finally {
       setResettingAll(false)
     }
@@ -116,28 +120,19 @@ export default function AdminSecurityAntiAbuse() {
   return (
     <SectionCard title={t('adminAntiAbuseTitle')} description={t('adminAntiAbuseDesc')}>
       <div className="flex flex-col gap-4">
-        {loading && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 size={15} className="animate-spin" aria-hidden="true" /> {t('loading')}
-          </div>
-        )}
+        {loading && <Loading label={t('loading')} />}
 
-        {fetchError && (
-          <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-            <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <div>
-              <p className="font-medium">{t('adminLoadAntiAbuse')}</p>
-              <p className="mt-0.5 text-xs">{fetchError}</p>
-              <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-            </div>
-          </div>
+        {fetchError !== null && (
+          <ServerError raw={fetchError} fallback={t('adminLoadAntiAbuse')}>
+            <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+          </ServerError>
         )}
 
         {data && (
           <>
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground">
-                Backend: {data.backend}
+                {t('adminAABackend')} : {data.backend === 'disabled' ? t('adminAABackendOff') : data.backend === 'memory' ? t('adminAABackendMemory') : data.backend}
               </span>
               {data.redis_enabled && (
                 <span className="text-xs text-success">Redis</span>
@@ -154,44 +149,33 @@ export default function AdminSecurityAntiAbuse() {
               <p className="text-xs text-warning">{data.note}</p>
             )}
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    {[t('adminAAKind'), t('adminAALimit'), t('adminAAWindow'), t('adminAAActiveIds'), t('adminAAEstHits'), t('colStatus'), t('colActions')].map((h, i, all) => (
-                      <th key={h} className="px-3 pb-2 pt-2 text-left text-xs font-medium text-muted-foreground">
-                        {i === all.length - 1 ? <span className="sr-only">{h}</span> : h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {visibleCounters.map((c) => (
-                    <tr key={c.kind} className="hover:bg-muted/30">
-                      <td className="px-3 py-2 text-xs font-medium text-foreground">{c.label}</td>
-                      <td className="px-3 py-2 text-xs text-muted-foreground">{c.limit}</td>
-                      <td className="px-3 py-2 text-xs text-muted-foreground">{c.window_seconds}s</td>
-                      <td className="px-3 py-2 text-xs text-muted-foreground">{fmt(c.active_identities)}</td>
-                      <td className="px-3 py-2 text-xs text-muted-foreground">{fmt(c.estimated_hits)}</td>
-                      <td className="px-3 py-2"><StatusBadge status={c.status} /></td>
-                      <td className="px-3 py-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 px-2 text-xs"
-                          disabled={busy}
-                          onClick={() => handleResetKind(c.kind)}
-                        >
-                          {resettingKind === c.kind
-                            ? <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-                            : t('adminAAReset')}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="divide-y divide-border" aria-label={t('adminAntiAbuseTitle')}>
+              {visibleCounters.map((c) => (
+                <li key={c.kind} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+                  <div className="min-w-48 flex-1 [overflow-wrap:anywhere]">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                      {c.label}
+                      <StatusBadge status={c.status} />
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t('adminAALimit')} : {c.limit} · {t('adminAAWindow')} : {c.window_seconds} s
+                      {' · '}{t('adminAAActiveIds')} : {fmt(c.active_identities)} · {t('adminAAEstHits')} : {fmt(c.estimated_hits)}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={`${t('adminAAReset')} : ${c.label}`}
+                    disabled={busy}
+                    onClick={() => handleResetKind(c.kind)}
+                  >
+                    {resettingKind === c.kind
+                      ? <Loader2 size={11} className="animate-spin" aria-hidden="true" />
+                      : t('adminAAReset')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
 
             <div className="flex flex-col gap-2">
               <div>
@@ -203,24 +187,11 @@ export default function AdminSecurityAntiAbuse() {
                 </Button>
               </div>
               {actionStatus === 'ok' && (
-                <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
-                  <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-                  <span className="flex-1">{actionMessage}</span>
-                  <button type="button" onClick={() => { if (actionTimer.current) clearTimeout(actionTimer.current); setActionStatus('idle') }}
-                    className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                </div>
+                <Notice tone="success" text={actionMessage}
+                  onDismiss={() => { if (actionTimer.current) clearTimeout(actionTimer.current); setActionStatus('idle') }} />
               )}
               {actionStatus === 'error' && (
-                <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-                  <XCircle size={15} className="shrink-0" aria-hidden="true" />
-                  <span className="flex-1">{actionMessage}</span>
-                  <button type="button" onClick={() => setActionStatus('idle')}
-                    className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                </div>
+                <ServerError raw={actionMessage} fallback={t('resetFailed')} onDismiss={() => setActionStatus('idle')} />
               )}
             </div>
           </>

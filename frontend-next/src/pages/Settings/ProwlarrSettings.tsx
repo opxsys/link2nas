@@ -10,6 +10,7 @@ import {
   testMeProwlarr,
 } from '@/api/prowlarr'
 import type { ProwlarrConfigSafe, ProwlarrMeState } from '@/api/prowlarr'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import EffectiveSourceBadge from './EffectiveSourceBadge'
 import { indexerCause } from '@/pages/Prowlarr/indexerCause'
@@ -41,6 +42,7 @@ function configToFields(c: ProwlarrConfigSafe): Fields {
 
 export default function ProwlarrSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [fields, setFields] = useState<Fields>(defaultFields())
   const [hasApiKey, setHasApiKey] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -65,7 +67,7 @@ export default function ProwlarrSettings() {
         setHasApiKey(data.user_config.has_api_key)
       }
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('prowlarrApiLoadFailed'))
+      setFetchError(errorText(err, t('prowlarrApiLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -105,7 +107,7 @@ export default function ProwlarrSettings() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(errorText(err, t('saveFailed')))
     }
   }
 

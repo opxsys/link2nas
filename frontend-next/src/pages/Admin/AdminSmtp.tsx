@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, AlertCircle, Send, X } from 'lucide-react'
+import { Loader2, Send } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getSmtpSettings, saveSmtpSettings, testSmtpSettings } from '@/api/admin-smtp'
@@ -7,6 +7,10 @@ import { invalidateSmtpStatus } from '@/lib/useSmtpStatus'
 import { invalidateMe } from '@/lib/useMe'
 import type { RealSmtpSettings } from './admin.types'
 import AdminSmtpFields, { type SmtpFields } from './AdminSmtpFields'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import { useSay } from '@/lib/serverMessages/useSay'
+import Notice from '@/components/common/Notice'
 import { useI18n } from '@/i18n'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -29,6 +33,7 @@ function settingsToFields(s: RealSmtpSettings): SmtpFields {
 
 export default function AdminSmtp() {
   const { t } = useI18n()
+  const say = useSay()
   const [fields, setFields] = useState<SmtpFields>({
     enabled: false, host: '', port: 587, username: '', password: '',
     fromEmail: '', fromName: '', useTls: true, useSsl: false, hasPassword: false,
@@ -49,7 +54,7 @@ export default function AdminSmtp() {
       const data = await getSmtpSettings()
       setFields(settingsToFields(data))
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadSmtpFailed'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -90,7 +95,7 @@ export default function AdminSmtp() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(err instanceof Error ? err.message : '')
     }
   }
 
@@ -103,36 +108,24 @@ export default function AdminSmtp() {
       const result = await testSmtpSettings()
       if (result.ok) {
         setTestStatus('sent')
-        setTestMessage(result.message ?? t('smtpTestEmailSent'))
+        setTestMessage(result.message ?? '')
       } else {
         setTestStatus('failed')
         setTestMessage(result.error ?? t('testFailed'))
       }
     } catch (err) {
       setTestStatus('failed')
-      setTestMessage(err instanceof Error ? err.message : t('testFailed'))
+      setTestMessage(err instanceof Error ? err.message : '')
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('loading')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('loading')} />
 
-  if (fetchError) {
+  if (fetchError !== null) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-        <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-medium">{t('adminLoadSmtpFailed')}</p>
-          <p className="mt-0.5 text-xs">{fetchError}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-        </div>
-      </div>
+      <ServerError raw={fetchError} fallback={t('adminLoadSmtpFailed')}>
+        <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+      </ServerError>
     )
   }
 
@@ -171,44 +164,17 @@ export default function AdminSmtp() {
         </div>
 
         {saveStatus === 'saved' && (
-          <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
-            <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{saveMessage}</span>
-            <button type="button" onClick={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <Notice tone="success" text={saveMessage}
+            onDismiss={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }} />
         )}
         {saveStatus === 'error' && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{saveMessage}</span>
-            <button type="button" onClick={() => setSaveStatus('idle')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <ServerError raw={saveMessage} fallback={t('saveFailed')} onDismiss={() => setSaveStatus('idle')} />
         )}
         {testStatus === 'sent' && (
-          <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
-            <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{testMessage}</span>
-            <button type="button" onClick={() => setTestStatus('idle')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <Notice tone="success" {...say(testMessage, t('smtpTestEmailSent'))} onDismiss={() => setTestStatus('idle')} />
         )}
         {testStatus === 'failed' && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{testMessage}</span>
-            <button type="button" onClick={() => setTestStatus('idle')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <ServerError raw={testMessage} fallback={t('testFailed')} onDismiss={() => setTestStatus('idle')} />
         )}
       </form>
     </SectionCard>

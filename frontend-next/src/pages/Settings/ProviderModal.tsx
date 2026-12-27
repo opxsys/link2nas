@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { Loader2, KeyRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { saveProviderConfig } from '@/api/provider-configs'
-import { ApiError } from '@/api/client'
 import type { ProviderConfig } from '@/api/provider-configs'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import { PROVIDER_TYPES } from '@/lib/provider-types'
 import Modal from '@/components/common/Modal'
@@ -23,6 +23,7 @@ interface Props {
 
 export default function ProviderModal({ initial, onClose, onSaved, noDefault }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const isEdit = initial !== null
 
   const [name,         setName]         = useState(initial?.name          ?? '')
@@ -63,7 +64,7 @@ export default function ProviderModal({ initial, onClose, onSaved, noDefault }: 
       onSaved()
       onClose()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('providerSaveFailed'))
+      setError(errorText(err, t('providerSaveFailed')))
     } finally {
       setSaving(false)
     }

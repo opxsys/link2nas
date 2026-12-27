@@ -10,6 +10,7 @@
 #   L2N_LAN=192.168.1.10 L2N_PORT=4180 docs/ux-audit/tools/instance.sh …
 #
 # L2N_EMPTY=1 leaves a new installation: the administrator account and nothing else.
+# L2N_SINGLE_USER=1 runs in single-user mode, with that account as the only one.
 set -euo pipefail
 
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,7 +20,7 @@ BACKEND=sqlite
 if [[ "${L2N_CLEAN_ENV:-}" != "1" ]]; then
   [[ $# -eq 3 && -f "$2/index.html" ]] || { echo "usage: $0 <git-ref|worktree> <built dist> <env file>" >&2; exit 2; }
   source "$REPO/scripts/bench/supervise.sh"
-  supervise HOME="$HOME" PATH="$PATH" L2N_LAN="${L2N_LAN:-}" L2N_PORT="${L2N_PORT:-}" L2N_EMPTY="${L2N_EMPTY:-}" bash "${BASH_SOURCE[0]}" "$1" "$(realpath "$2")" "$(realpath -m "$3")"
+  supervise HOME="$HOME" PATH="$PATH" L2N_LAN="${L2N_LAN:-}" L2N_PORT="${L2N_PORT:-}" L2N_EMPTY="${L2N_EMPTY:-}" L2N_SINGLE_USER="${L2N_SINGLE_USER:-}" bash "${BASH_SOURCE[0]}" "$1" "$(realpath "$2")" "$(realpath -m "$3")"
 fi
 source "$REPO/scripts/bench/lib.sh"
 
@@ -42,6 +43,7 @@ BIND=(-b "127.0.0.1:$WEB_PORT")
 [[ -z "${L2N_LAN:-}" ]] || BIND+=(-b "$L2N_LAN:$WEB_PORT")
 export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 NO_PROXY=127.0.0.1,localhost
 export PYTHONPATH="$APP" ADMIN_EMAIL=admin@exemple.test ADMIN_PASSWORD="$(random 12)" PROWLARR_PORT="$(free_port)"
+[[ -z "${L2N_SINGLE_USER:-}" ]] || export LINK2NAS_SINGLE_USER_MODE=true LINK2NAS_SINGLE_USER_EMAIL="$ADMIN_EMAIL"
 cd "$APP"
 "$PYTHON" "$TOOLS/fake_prowlarr.py" "$PROWLARR_PORT" >"$WORK/prowlarr.log" 2>&1 &
 PIDS+=($!)

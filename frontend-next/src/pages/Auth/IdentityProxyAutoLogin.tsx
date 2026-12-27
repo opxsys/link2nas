@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { AuthStatus, AUTH_LINK } from './AuthParts'
 import { identityProxyLogin } from '@/api/identity-proxy'
 import { useAuthI18n } from '@/i18n'
 import type { LoginUser } from '@/api/auth'
@@ -24,29 +24,13 @@ export default function IdentityProxyAutoLogin({ label, onSuccess, onFallback }:
       })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center gap-3 py-8">
-        <Loader2 size={20} className="animate-spin text-muted-foreground" aria-hidden="true" />
-        <span className="text-sm text-muted-foreground">
-          {label || t('ipAutoLoginSigning')}
-        </span>
-      </div>
-    )
-  }
+  if (loading) return <AuthStatus tone="busy" text={label || t('ipAutoLoginSigning')} />
 
   return (
-    <div>
-      <p className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-        {error ?? t('ipAutoLoginFailed')}
-      </p>
-      <button
-        type="button"
-        onClick={onFallback}
-        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
+    <AuthStatus tone="error" text={error ?? t('ipAutoLoginFailed')}>
+      <button type="button" onClick={onFallback} className={AUTH_LINK}>
         {t('ipFallbackToManual')}
       </button>
-    </div>
+    </AuthStatus>
   )
 }

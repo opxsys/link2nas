@@ -1,5 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Loader2, AlertCircle, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import DashboardStorage from '@/pages/Dashboard/DashboardStorage'
+import { formatDateTime } from '@/lib/formatDate'
 import PageHeader from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import MaintenanceHealth from './MaintenanceHealth'
@@ -10,7 +14,7 @@ import type { MaintenanceStatus } from '@/pages/Admin/admin.types'
 import { useI18n } from '@/i18n'
 
 export default function Maintenance() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [status, setStatus] = useState<MaintenanceStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -21,7 +25,7 @@ export default function Maintenance() {
     try {
       setStatus(await getMaintenanceStatus())
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('maintLoadFailed'))
+      setError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -36,27 +40,17 @@ export default function Maintenance() {
         description={t('maintDesc')}
       />
       <div className="space-y-6">
-        {loading && (
-          <div className="flex items-center gap-2 py-12 text-muted-foreground">
-            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-            <span className="text-sm">{t('maintLoadingStatus')}</span>
-          </div>
-        )}
-        {error && (
-          <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
-            <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <div>
-              <p className="font-medium">{t('maintLoadFailed')}</p>
-              <p className="mt-0.5 text-xs">{error}</p>
-              <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-            </div>
-          </div>
+        {loading && <Loading label={t('maintLoadingStatus')} />}
+        {error !== null && (
+          <ServerError raw={error} fallback={t('maintLoadFailed')}>
+            <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+          </ServerError>
         )}
         {status && (
           <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">
-                {t('maintCheckedAt')} {new Date(status.generated_at).toLocaleString()}
+                {t('maintCheckedAt')} {formatDateTime(status.generated_at, lang)}
               </span>
               <Button size="sm" variant="outline" onClick={load}>
                 <RefreshCw size={13} className="mr-1.5" aria-hidden="true" />
@@ -64,7 +58,8 @@ export default function Maintenance() {
               </Button>
             </div>
             <MaintenanceHealth status={status} />
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <DashboardStorage disk={status.disk} loading={false} />
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
               <MaintenanceInfo status={status} />
               <MaintenanceDirs status={status} />
             </div>

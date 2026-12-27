@@ -46,7 +46,8 @@ async function check(item) {
     await page.keyboard.press('Escape')
     await page.locator('[role="dialog"]').waitFor({ state: 'detached', timeout: 2000 })
       .catch(() => problems.push('Escape did not close it'))
-    if (!await opener.evaluate((el) => el === document.activeElement).catch(() => false)) {
+    const back = item.returnsTo?.(page) ?? opener
+    if (!await back.evaluate((el) => el === document.activeElement).catch(() => false)) {
       problems.push('the focus did not return to the opener')
     }
     if (session.errors.length) problems.push(`script error: ${session.errors[0]}`)

@@ -3,7 +3,7 @@ import { Loader2, Info, CheckCircle2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { changePassword } from '@/api/me'
-import { ApiError } from '@/api/client'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import { invalidateMe } from '@/lib/useMe'
 import { FIELD } from '@/components/ui/field'
@@ -18,6 +18,7 @@ interface Props {
 
 export default function AccountPasswordCard({ singleUserMode }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [currentPw, setCurrentPw] = useState('')
   const [newPw, setNewPw] = useState('')
   const [confirmPw, setConfirmPw] = useState('')
@@ -46,7 +47,7 @@ export default function AccountPasswordCard({ singleUserMode }: Props) {
       if (successTimer.current) clearTimeout(successTimer.current)
       successTimer.current = setTimeout(() => setSaved(false), 4000)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('passwordChangeFailed'))
+      setError(errorText(err, t('passwordChangeFailed')))
     } finally {
       setSaving(false)
     }

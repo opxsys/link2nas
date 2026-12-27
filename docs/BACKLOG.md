@@ -32,6 +32,18 @@ The search results are kept in memory by the process that answered the search (`
 
 **Possible fix:** keep the stored value of a field that is absent from the request. This changes what the endpoint does and needs its own tests.
 
+### Password rules cannot be shown before entry
+
+The password policy (minimum length, required kinds of characters) is only readable by an administrator (`/api/v2/admin/app-settings/security`). The invitation, reset, first-account and password-change pages therefore learn a rule only when the server refuses a password. They translate that refusal, one rule at a time.
+
+**Possible fix:** expose the password policy, and nothing else of the security settings, on a public route. This adds an endpoint.
+
+### Events are written in English by the server
+
+Notification and system events store their title and message as English sentences. The interface translates the ones it knows; a message that carries the text of an exception keeps it in English, and e-mails, Gotify and webhooks receive the English sentences.
+
+**Possible fix:** store a code and its values next to the sentence, and translate at delivery in the recipient’s language. This changes what the backend stores.
+
 ---
 
 ### PostgreSQL schema initialization lock / migration runner

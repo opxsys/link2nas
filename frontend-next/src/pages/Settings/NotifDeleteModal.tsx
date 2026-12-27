@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Trash2, Loader2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import Modal from '@/components/common/Modal'
 
@@ -14,6 +15,7 @@ interface Props {
 
 export default function NotifDeleteModal({ title, description, linkedCount = 0, onClose, onConfirm }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -24,7 +26,7 @@ export default function NotifDeleteModal({ title, description, linkedCount = 0, 
       await onConfirm()
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('deleteFailed'))
+      setError(errorText(err, t('deleteFailed')))
       setDeleting(false)
     }
   }

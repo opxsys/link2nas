@@ -3,8 +3,8 @@ import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { updateMe, requestEmailVerification } from '@/api/me'
-import { ApiError } from '@/api/client'
 import type { MeProfile } from '@/api/me'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import { formatDateTime } from '@/lib/formatDate'
 import { FIELD } from '@/components/ui/field'
@@ -20,6 +20,7 @@ interface Props {
 
 export default function AccountProfileCard({ me, onUpdate }: Props) {
   const { t, lang: uiLang } = useI18n()
+  const errorText = useErrorText()
   const [displayName, setDisplayName] = useState(me.display_name ?? '')
   const [email, setEmail] = useState(me.email)
   const [lang, setLang] = useState(me.preferred_language ?? '')
@@ -63,7 +64,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
       if (successTimer.current) clearTimeout(successTimer.current)
       successTimer.current = setTimeout(() => setSaved(false), 4000)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('profileSaveFailed'))
+      setError(errorText(err, t('profileSaveFailed')))
     } finally {
       setSaving(false)
     }
@@ -74,9 +75,9 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
     setVerifyMsg(null)
     try {
       const res = await requestEmailVerification()
-      setVerifyMsg({ ok: res.ok, text: res.message ?? t('verificationEmailSent') })
+      setVerifyMsg({ ok: res.ok, text: res.message ? errorText(new Error(res.message), res.message) : t('verificationEmailSent') })
     } catch (err) {
-      setVerifyMsg({ ok: false, text: err instanceof ApiError ? err.message : t('saveFailed') })
+      setVerifyMsg({ ok: false, text: errorText(err, t('saveFailed')) })
     } finally {
       setVerifySending(false)
     }

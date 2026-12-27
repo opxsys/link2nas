@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react'
 import { Loader2, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { saveDestinationConfig } from '@/api/destination-configs'
-import { ApiError } from '@/api/client'
 import type { DestinationConfig } from '@/api/destination-configs'
 import { getMe } from '@/api/me'
 import { useAppInfo } from '@/lib/useAppInfo'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import { DESTINATION_TYPES as ALL_DEST_TYPES } from '@/lib/destination-types'
 import Modal from '@/components/common/Modal'
@@ -25,6 +25,7 @@ interface Props {
 
 export default function DestinationModal({ initial, onClose, onSaved, noDefault }: Props) {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const isEdit = initial !== null
   const { appInfo } = useAppInfo()
   const appName = appInfo.app_name || 'Link2NAS'
@@ -103,7 +104,7 @@ export default function DestinationModal({ initial, onClose, onSaved, noDefault 
       onSaved()
       onClose()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('destinationSaveFailed'))
+      setError(errorText(err, t('destinationSaveFailed')))
     } finally {
       setSaving(false)
     }
