@@ -38,6 +38,8 @@ scripts/tests/e2e/node_modules/
 prototypes/
 docs/ux-audit/
 docs/link2nas-ux-audit.zip
+docs/ui-next/
+DESIGN.md
 
 # local code-analysis output
 graphify-out/
