@@ -17,7 +17,7 @@ Le rapport 4.6 annonçait qu’un message inconnu était toujours précédé d�
 pour les actions sur les jobs jusqu’à cette correction.
 
 La CI ne réagissant pas aux branches de fonctionnalité, `feat/ui-redesign` a été ajoutée aux déclencheurs
-de `tests.yml`, qui ne publie rien. **À retirer avant la fusion.**
+de `tests.yml`, qui ne publie rien. **Retiré après votre validation** ([publication](PUBLICATION.md)).
 
 ## CI GitHub
 
@@ -143,15 +143,13 @@ deux versions se recouvrent. Recherche, sélection et changement de page : au pl
 
 ## Constats
 
-Les 31 constats sont au statut « vérifié » ([matrice](../MATRICE.md)). Aucun n’est « validé » : c’est
-l’objet de votre validation manuelle.
+Les 31 constats étaient « vérifiés » à la fin de la qualification. Vous les avez validés le 2026-12-27
+([matrice](../MATRICE.md)) ; les limites notées restent.
 
 ## Ce qui reste avant la publication
 
-1. Votre validation manuelle.
-2. Retirer le déclencheur `feat/ui-redesign` de `tests.yml`.
-3. Rédiger les notes de version `v3.7.0-beta.11` dans `docs/RELEASE_NOTES.md` (la publication les exige).
-4. Fusion, tag et publication, sur votre décision.
+Votre validation est donnée, le déclencheur est retiré et les notes de version sont écrites. La suite est dans
+[PUBLICATION.md](PUBLICATION.md).
 
 Non vérifié : appareils réels, lecteur d’écran, vrais fournisseurs, destinations, OIDC et Cloudflare
 Access, envoi d’e-mails depuis l’administration, canaux e-mail et webhook.

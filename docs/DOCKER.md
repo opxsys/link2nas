@@ -457,8 +457,9 @@ The database schema is applied automatically on startup. No manual migration ste
 **Before upgrading in production:**
 - Back up the `link2nas_data` volume (see Backup below).
 - Back up `V2_SECRET_ENCRYPTION_KEY` from your `.env` file.
-- Read the "Before upgrading" part of the [release notes](RELEASE_NOTES.md). beta.10 migrates the database at
-  its first start, and a very large PostgreSQL database does not answer until that is done.
+- Read the "Before upgrading" part of the [release notes](RELEASE_NOTES.md). beta.11 changes only the web
+  interface and migrates nothing from beta.10. Coming from beta.9 or earlier, the database is still migrated at
+  the first start, and a very large PostgreSQL database does not answer until that is done.
 
 ---
 

@@ -13,7 +13,7 @@ export function accountSteps({ env, tag, get, until, session, button, open }) {
     if (await emails.count()) await emails.click()
     await button(t('saveProfile')).click()
     await until('profile saved', async () => (await get('/api/v2/me')).display_name === tag)
-  
+
     const home = page.locator('select:has(option[value="jobs"])')
     const homeCard = home.locator('xpath=ancestor::*[.//button][1]')
     for (const value of ['jobs', 'dashboard']) {
@@ -25,7 +25,7 @@ export function accountSteps({ env, tag, get, until, session, button, open }) {
       await page.waitForTimeout(250)
       await until(`home page set to ${value}`, async () => (await get('/api/v2/me/integration-settings')).home_page === value)
     }
-  
+
     // Changed, proven by a sign-in, then put back: the other checks use it.
     let current = env.ADMIN_PASSWORD
     for (const next of [`${env.ADMIN_PASSWORD}-X1`, env.ADMIN_PASSWORD]) {
@@ -39,7 +39,7 @@ export function accountSteps({ env, tag, get, until, session, button, open }) {
       current = next
     }
   }
-  
+
   async function theme() {
     await open('accessibility')
     for (const [key, stored] of [['themeDark', 'night'], ['themeHighContrast', 'high_contrast'], ['themeColorblind', 'colorblind'], ['themeAuto', 'auto'], ['themeLight', 'light']]) {
@@ -47,7 +47,7 @@ export function accountSteps({ env, tag, get, until, session, button, open }) {
       await until(`theme ${stored} kept by the server`, async () => (await get('/api/v2/me')).ui_theme === stored)
     }
   }
-  
+
   async function magnet() {
     await open('magnet')
     if (!await page.evaluate(() => 'registerProtocolHandler' in navigator)) {
