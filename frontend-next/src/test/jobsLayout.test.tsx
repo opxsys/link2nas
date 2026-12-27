@@ -114,6 +114,11 @@ describe('inspector', () => {
     expect(screen.getByText('disk full')).toBeTruthy()
   })
 
+  it('keeps the five tabs of beta.10', () => {
+    inspect({})
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Summary', 'Destination', 'Files', 'Links', 'Technical'])
+  })
+
   it('shows the progress of the step under way, on every tab', () => {
     inspect({ status: 'downloading', progress: 42, error_message: null })
     fireEvent.click(screen.getByRole('tab', { name: 'Technical' }))

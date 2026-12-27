@@ -24,14 +24,14 @@ Relevé dans le code de `frontend-next/` au commit 3669f8b. Chaque ligne est à 
 - [x] Derniers jobs, stockage (4.4)
 
 ## Jobs (4.3)
-- [ ] Recherche, filtres (statut, fournisseur, destination), tri, pagination (25 à 200, mémorisée par compte)
-- [ ] Filtres et page dans l'adresse ; sélection conservée entre les pages ; détail au clavier
-- [ ] Sondage : 5 s si un job avance, 30 s sinon, aucun onglet masqué
-- [ ] Actions : démarrer, redémarrer, annuler, actualiser, choisir les fichiers (tous), débrider le job, débrider un fichier P
-- [ ] Envoyer, choisir la destination, renvoyer, autre destination, annuler le transfert local
-- [ ] Relancer avec un autre fournisseur P
-- [ ] Copier un lien, copier tous les liens, supprimer avec confirmation
-- [ ] Onglets : résumé, destination, fichiers, liens, technique
+- [x] Recherche, filtres (statut, fournisseur, destination), tri, pagination (25 à 200, mémorisée par compte) (4.7 : `jobsPage.test.tsx`, scénarios de la page Jobs sur SQLite et PostgreSQL)
+- [x] Filtres et page dans l'adresse ; sélection conservée entre les pages ; détail au clavier (4.7 : `jobsPage.test.tsx`, scénarios de la page Jobs)
+- [x] Sondage : 5 s si un job avance, 30 s sinon, aucun onglet masqué (4.7 : scénarios de sondage sur les deux bases)
+- [x] Actions : démarrer, redémarrer, annuler, actualiser, choisir les fichiers (tous), débrider le job, débrider un fichier P (4.7 : mêmes requêtes qu’en beta.10, `tools/parity-jobs.mjs`)
+- [x] Envoyer, choisir la destination, renvoyer, autre destination, annuler le transfert local (4.7 : mêmes requêtes qu’en beta.10, `tools/parity-jobs.mjs`)
+- [x] Relancer avec un autre fournisseur P (4.7 : mêmes requêtes qu’en beta.10, `tools/parity-jobs.mjs`)
+- [x] Copier un lien, copier tous les liens, supprimer avec confirmation (4.7 : mêmes copies qu’en beta.10 ; collage réel en `http://`, `tools/clipboard.mjs`)
+- [x] Onglets : résumé, destination, fichiers, liens, technique (4.7 : cinq onglets, `jobsLayout.test.tsx` ; parcourus par `tools/parity-jobs.mjs`)
 
 ## Création (4.4)
 - [x] Liens magnet et directs, un ou plusieurs (4.4)
