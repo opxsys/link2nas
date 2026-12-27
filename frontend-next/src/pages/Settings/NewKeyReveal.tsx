@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, CheckCircle2, AlertTriangle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { copyText } from '@/lib/copyText'
 import { useI18n } from '@/i18n'
 
 interface Props {
@@ -15,15 +16,10 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
   const [copyFailed, setCopyFailed] = useState(false)
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(rawKey)
-      setCopied(true)
-      setCopyFailed(false)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopyFailed(true)
-      setTimeout(() => setCopyFailed(false), 4000)
-    }
+    const done = await copyText(rawKey)
+    setCopied(done)
+    setCopyFailed(!done)
+    setTimeout(() => { setCopied(false); setCopyFailed(false) }, done ? 2000 : 4000)
   }
 
   return (

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CircleX, Copy, Loader2, Play, RefreshCcw, RefreshCw, Send, Trash2, Unlock, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
+import { copyText } from '@/lib/copyText'
 import InlineSelector from './InlineSelector'
 import type { JobCapabilities } from '../JobCapabilities'
 import type { JobActionPayload } from '../jobActions'
@@ -75,7 +76,7 @@ export default function JobActions({ job, cap, links, busy, onAction, onDeleteRe
       <div className="flex flex-wrap items-center gap-1.5">
         {(cap.canCopySingle || cap.canCopyAll) && (
           <Action icon={Copy} busy={false} label={links.length > 1 ? t('copyAll') : t('copyLink')}
-            onClick={() => void navigator.clipboard.writeText(links.join('\n')).catch(() => undefined)} />
+            onClick={() => void copyText(links.join('\n'))} />
         )}
         {cap.canUnrestrict && (
           <Action icon={Unlock} busy={busy} label={links.length > 0 ? t('regenerate') : t('generateLink')}

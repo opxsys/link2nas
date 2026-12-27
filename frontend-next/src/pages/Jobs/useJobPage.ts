@@ -37,7 +37,7 @@ export function useJobPage(apiQuery: string | null, onPage: (page: JobPage, reas
     } catch (err) {
       // A background failure keeps what is on screen.
       if (!superseded(signal) && (reason === 'start' || reason === 'manual')) {
-        setFailure({ key, message: err instanceof ApiError ? jobWords(err.message, lang) : t('jobsLoadFailed') })
+        setFailure({ key, message: err instanceof ApiError ? jobWords(err.message, lang, t('jobsLoadFailed')) : t('jobsLoadFailed') })
       }
       throw err
     }

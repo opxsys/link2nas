@@ -1,5 +1,6 @@
 import { Copy, Link as LinkIcon, Loader2, Unlock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { copyText } from '@/lib/copyText'
 import { useI18n } from '@/i18n'
 import CopyButton, { ICON_BUTTON } from './CopyButton'
 import type { JobActionPayload } from '../jobActions'
@@ -24,7 +25,7 @@ export default function LinksTab({ job, links, busy, onAction }: Props) {
       {links.length > 1 && (
         <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm"
-            onClick={() => void navigator.clipboard.writeText(links.join('\n')).catch(() => undefined)}>
+            onClick={() => void copyText(links.join('\n'))}>
             <Copy size={13} aria-hidden="true" /> {t('copyAll')} {links.length} {t('links')}
           </Button>
         </div>

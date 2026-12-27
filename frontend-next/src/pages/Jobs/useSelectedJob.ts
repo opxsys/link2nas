@@ -66,7 +66,7 @@ export function useSelectedJob() {
     } catch (err) {
       if (stale()) return
       if (err instanceof ApiError && err.status === 404) setId(null) // deleted elsewhere
-      else if (!detailRef.current) setDetailError(err instanceof ApiError ? jobWords(err.message, lang) : t('detailsLoadFailed'))
+      else if (!detailRef.current) setDetailError(err instanceof ApiError ? jobWords(err.message, lang, t('detailsLoadFailed')) : t('detailsLoadFailed'))
     } finally {
       window.clearTimeout(timeout)
       if (request.current?.controller === controller) request.current = null

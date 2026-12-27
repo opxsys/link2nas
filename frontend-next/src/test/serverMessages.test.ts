@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { APP_RULES } from '@/lib/serverMessages/app'
 import { EVENT_RULES } from '@/lib/serverMessages/events'
 import { jobWords } from '@/lib/serverMessages/jobs'
+import { stateWords } from '@/lib/serverMessages/states'
 import { translate } from '@/lib/serverMessages/translate'
 import { writeBytes } from '@/lib/formatBytes'
 
@@ -36,9 +37,10 @@ describe('server messages', () => {
   })
 
   it('translates job refusals without touching what it does not know', () => {
-    expect(jobWords('Job not found', 'fr')).toBe('Ce job n’existe plus.')
-    expect(jobWords('No output links available', 'en')).toBe('No link is available for this job.')
-    expect(jobWords('Fournisseur indisponible', 'fr')).toBe('Fournisseur indisponible')
+    expect(jobWords('Job not found', 'fr', 'Échec')).toBe('Ce job n’existe plus.')
+    expect(jobWords('No output links available', 'en', 'Failed')).toBe('No link is available for this job.')
+    // Not known: a sentence in the user's language first, never the server's words alone.
+    expect(jobWords('Provider profile not found', 'fr', 'Échec de l’action')).toBe('Échec de l’action (Provider profile not found)')
   })
 })
 
@@ -50,5 +52,14 @@ describe('sizes', () => {
     expect(writeBytes(1536, 'en')).toBe('1.5 KB')
     expect(writeBytes(2 * 1024 ** 3, 'fr', { precise: true })).toBe('2,00 Go')
     expect(writeBytes(3 * 1024 ** 4, 'en')).toBe('3.0 TB')
+  })
+})
+
+describe('short server states', () => {
+  it('translates the destination and diagnostic sentences, and keeps the others', () => {
+    expect(stateWords('Sent to destination', 'fr')).toBe('Envoyé à la destination')
+    expect(stateWords('Downloading to local destination (30%)', 'fr')).toBe('Téléchargement vers la destination locale (30 %)')
+    expect(stateWords('Write check failed: read-only', 'en')).toBe('Cannot write there: read-only')
+    expect(stateWords('Something new', 'fr')).toBe('Something new')
   })
 })

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { getPublicSpace } from '@/api/user-space'
 import type { PublicSpace } from '@/api/user-space'
 import { useErrorText } from '@/lib/serverMessages/useErrorText'
+import { copyText } from '@/lib/copyText'
 import { useI18n } from '@/i18n'
 import UserSpaceCleanupModal from './UserSpaceCleanupModal'
 import { writeBytes } from '@/lib/formatBytes'
@@ -35,15 +36,11 @@ export default function UserSpaceSettings() {
 
   async function copyUrl() {
     if (!space?.url) return
-    // There is no clipboard on a plain HTTP address: the address stays selectable.
-    try {
-      await navigator.clipboard.writeText(space.url)
-      setCopyFailed(false)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopyFailed(true)
-    }
+    // Refused: the address stays selectable.
+    const done = await copyText(space.url)
+    setCopyFailed(!done)
+    setCopied(done)
+    if (done) setTimeout(() => setCopied(false), 2000)
   }
 
   if (loading) {

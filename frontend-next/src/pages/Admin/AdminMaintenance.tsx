@@ -8,6 +8,7 @@ import Loading from '@/components/common/Loading'
 import ServerError from '@/components/common/ServerError'
 import { writeBytes } from '@/lib/formatBytes'
 import { formatDateTime } from '@/lib/formatDate'
+import { stateWords } from '@/lib/serverMessages/states'
 import { useI18n } from '@/i18n'
 
 function CheckItem({ label, ok, detail }: { label: string; ok: boolean; detail: string }) {
@@ -97,7 +98,7 @@ export default function AdminMaintenance() {
           <CheckItem
             label={t('adminMaintDatabase')}
             ok={status.database.ok}
-            detail={`${status.database.backend} — ${status.database.message}`}
+            detail={`${status.database.backend} — ${stateWords(status.database.message, lang)}`}
           />
           <CheckItem
             label={t('adminMaintDiskSpace')}
@@ -117,7 +118,7 @@ export default function AdminMaintenance() {
                 key={p.name}
                 label={`${p.name}${p.required ? '' : ` ${t('adminMaintOptional')}`}`}
                 ok={p.ok}
-                detail={`${p.path ?? '—'} — ${p.message}`}
+                detail={`${p.path ?? '—'} — ${stateWords(p.message, lang)}`}
               />
             ))}
           </div>

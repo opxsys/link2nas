@@ -52,7 +52,7 @@ export function useJobsState() {
       }
       void list.refresh('sync')
     } catch (err) {
-      setActionError(err instanceof ApiError ? jobWords(err.message, lang) : t('actionFailed'))
+      setActionError(err instanceof ApiError ? jobWords(err.message, lang, t('actionFailed')) : t('actionFailed'))
     } finally {
       setActionPending(null)
     }
@@ -66,7 +66,7 @@ export function useJobsState() {
       if (selection.selectedIdRef.current === jobId) selection.clearSelection()
       await list.refresh('sync')
     } catch (err) {
-      setActionError(err instanceof ApiError ? jobWords(err.message, lang) : t('deleteFailed'))
+      setActionError(err instanceof ApiError ? jobWords(err.message, lang, t('deleteFailed')) : t('deleteFailed'))
     } finally {
       setActionPending(null)
       setDeletePendingId(null)

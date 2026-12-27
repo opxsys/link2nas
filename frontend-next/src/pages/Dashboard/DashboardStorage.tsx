@@ -1,6 +1,7 @@
 // The disk of the server Link2NAS runs on: the bar is the space in use.
 import { HardDrive, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { stateWords } from '@/lib/serverMessages/states'
 import { useI18n } from '@/i18n'
 import type { MaintenanceDisk } from '@/pages/Admin/admin.types'
 import { writeBytes } from '@/lib/formatBytes'
@@ -55,7 +56,7 @@ export default function DashboardStorage({ disk, loading }: Props) {
               <TriangleAlert size={14} aria-hidden="true" />{t('storageLow')}
             </p>
           )}
-          {!disk.ok && disk.message && <p className="mt-1 text-warning">{disk.message}</p>}
+          {!disk.ok && disk.message && <p className="mt-1 text-warning">{stateWords(disk.message, lang)}</p>}
           <p className="mt-1 truncate text-xs text-muted-foreground" title={disk.path}>{disk.path}</p>
         </>
       )}

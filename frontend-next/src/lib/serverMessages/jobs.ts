@@ -15,7 +15,11 @@ const JOB_RULES: Rule[] = [
   ...AUTH_RULES,
 ]
 
-/** The refusal in the user's language; what is not known is shown as the server wrote it. */
-export function jobWords(raw: string, lang: string): string {
-  return translate(raw, lang, JOB_RULES, raw).text
+/**
+ * A refusal as one sentence in the user's language. When that sentence does not
+ * say it all (`fallback` for what is not known), the server's words follow it.
+ */
+export function jobWords(raw: string, lang: string, fallback: string): string {
+  const { text, detail } = translate(raw, lang, JOB_RULES, fallback)
+  return detail ? `${text} (${detail})` : text
 }
