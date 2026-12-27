@@ -1,8 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Loader2, AlertCircle, Pencil, Trash2, BarChart2, Plus, CheckSquare, Mail, CheckCircle2, XCircle, X, AlertTriangle } from 'lucide-react'
+import { Loader2, Plus } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import Notice from '@/components/common/Notice'
+import Loading from '@/components/common/Loading'
+import { useSay } from '@/lib/serverMessages/useSay'
+import AdminAnnouncementRow from './AdminAnnouncementRow'
 import { useI18n } from '@/i18n'
 import {
   listAnnouncements, deleteAnnouncement,
@@ -16,82 +20,14 @@ import { invalidateMe } from '@/lib/useMe'
 
 type View = 'list' | 'form' | 'tracking'
 
-const TYPE_CLASS: Record<string, string> = {
-  news:        'border-border bg-muted text-muted-foreground',
-  maintenance: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400',
-  incident:    'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400',
-  security:    'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400',
-}
-const BADGE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium capitalize'
-
-function AnnRow({
-  ann, pendingDeleteId, deleting,
-  onEdit, onTrack, onDeleteAsk, onDeleteConfirm, onDeleteCancel,
-}: {
-  ann: RealAnnouncement
-  pendingDeleteId: string | null
-  deleting: boolean
-  onEdit: () => void
-  onTrack: () => void
-  onDeleteAsk: () => void
-  onDeleteConfirm: () => void
-  onDeleteCancel: () => void
-}) {
-  const { t } = useI18n()
-  const isPending = pendingDeleteId === ann.id
-  return (
-    <li className="flex items-start justify-between gap-4 border-b border-border py-3 last:border-0">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground">{ann.title}</span>
-          <span className={`${BADGE} ${TYPE_CLASS[ann.type] ?? TYPE_CLASS.news}`}>{ann.type}</span>
-          <span className={`${BADGE} ${ann.is_active
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
-            : 'border-border bg-muted text-muted-foreground'}`}>
-            {ann.is_active ? t('badgeActive') : t('adminAnnInactive')}
-          </span>
-          {ann.require_acknowledgement && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400">
-              <CheckSquare size={10} aria-hidden="true" /> {t('adminAnnRequiresAck')}
-            </span>
-          )}
-          {ann.send_email && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              <Mail size={10} aria-hidden="true" /> Email
-            </span>
-          )}
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Created {new Date(ann.created_at).toLocaleDateString()}
-          {ann.starts_at && ` · Starts ${new Date(ann.starts_at).toLocaleString()}`}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {isPending ? (
-          <>
-            <Button size="sm" variant="destructive" className="h-7 text-xs" disabled={deleting} onClick={onDeleteConfirm}>
-              {deleting ? <Loader2 size={11} className="animate-spin" aria-hidden="true" /> : t('confirm')}
-            </Button>
-            <Button size="sm" variant="outline" className="h-7 text-xs" disabled={deleting} onClick={onDeleteCancel}>{t('cancel')}</Button>
-          </>
-        ) : (
-          <>
-            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${ann.title}`} onClick={onEdit}><Pencil size={13} /></Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Tracking ${ann.title}`} onClick={onTrack}><BarChart2 size={13} /></Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Delete ${ann.title}`} onClick={onDeleteAsk}><Trash2 size={13} /></Button>
-          </>
-        )}
-      </div>
-    </li>
-  )
-}
-
 interface Props {
   openCreate?: boolean
 }
 
 export default function AdminAnnouncements({ openCreate }: Props) {
   const { t } = useI18n()
+  const say = useSay()
+  const [toggleError, setToggleError] = useState<string | null>(null)
   const [systemEnabled, setSystemEnabled] = useState<boolean | null>(null)
   const [savingToggle, setSavingToggle] = useState(false)
 
@@ -131,12 +67,16 @@ export default function AdminAnnouncements({ openCreate }: Props) {
     if (systemEnabled === null || savingToggle) return
     const next = !systemEnabled
     setSavingToggle(true)
+    setToggleError(null)
     try {
       const result = await saveAnnouncementSystemSettings({ enabled: next })
       setSystemEnabled(result.enabled)
       invalidateMe()
       emitAnnouncementsChanged()
-    } catch { /* non-critical — keep current state */ }
+    } catch (err) {
+      // The switch stays where it was: say why.
+      setToggleError(err instanceof Error ? err.message : t('saveFailed'))
+    }
     finally { setSavingToggle(false) }
   }
 
@@ -169,7 +109,7 @@ export default function AdminAnnouncements({ openCreate }: Props) {
     setView('list')
     emitAnnouncementsChanged()
     if (successTimer.current) clearTimeout(successTimer.current)
-    setBanner(wasEdit ? `"${saved.title}" updated.` : `"${saved.title}" created.`)
+    setBanner(`${t(wasEdit ? 'adminAnnUpdated' : 'adminAnnCreated')} ${saved.title}`)
     successTimer.current = setTimeout(() => setBanner(null), 4000)
   }
 
@@ -188,44 +128,32 @@ export default function AdminAnnouncements({ openCreate }: Props) {
         title={t('adminAnnSystemTitle')}
         description={t('adminAnnSystemDesc')}
       >
-        <div className="flex items-center gap-3">
-          <button
-            role="switch"
-            aria-checked={systemEnabled ?? false}
-            onClick={handleToggleSystem}
-            disabled={systemEnabled === null || savingToggle}
-            aria-label={t('adminToggleAnnouncementsSystem')}
-            className={cn(
-              'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              systemEnabled ? 'bg-primary' : 'bg-input',
-            )}
-          >
-            <span
-              className={cn(
-                'pointer-events-none inline-block h-4 w-4 rounded-full bg-background shadow-lg transition-transform',
-                systemEnabled ? 'translate-x-4' : 'translate-x-0',
-              )}
-            />
-          </button>
-          <span className="text-sm font-medium text-foreground">
-            {systemEnabled === null
-              ? <Loader2 size={13} className="inline animate-spin" aria-hidden="true" />
-              : systemEnabled ? t('badgeActive') : t('badgeDisabled')}
-          </span>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={systemEnabled ?? false}
+              onClick={handleToggleSystem}
+              disabled={systemEnabled === null || savingToggle}
+              aria-label={t('adminToggleAnnouncementsSystem')}
+              className="group inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className={cn('inline-flex h-5 w-9 rounded-full border-2 border-transparent transition-colors', systemEnabled ? 'bg-primary' : 'bg-input')}>
+                <span className={cn('h-4 w-4 rounded-full bg-background transition-transform', systemEnabled ? 'translate-x-4' : 'translate-x-0')} />
+              </span>
+            </button>
+            <span className="text-sm font-medium text-foreground">
+              {systemEnabled === null
+                ? <Loader2 size={13} className="inline animate-spin" aria-hidden="true" />
+                : systemEnabled ? t('badgeActive') : t('badgeDisabled')}
+            </span>
+          </div>
+          {toggleError && <Notice tone="error" {...say(toggleError, t('saveFailed'))} onDismiss={() => setToggleError(null)} />}
         </div>
       </SectionCard>
 
-      {/* Disabled warning */}
-      {systemEnabled === false && (
-        <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
-          <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p>
-            {t('adminAnnSystemDisabledWarn')}
-          </p>
-        </div>
-      )}
+      {systemEnabled === false && <Notice tone="warning" text={t('adminAnnSystemDisabledWarn')} />}
 
       {/* List — only when enabled */}
       {systemEnabled === true && (
@@ -233,63 +161,34 @@ export default function AdminAnnouncements({ openCreate }: Props) {
           title={t('adminAnnListTitle')}
           description={t('adminAnnListDesc')}
           actions={
-            <Button size="sm" variant="outline" onClick={() => { setEditingAnn(null); setView('form') }}>
-              <Plus size={13} className="mr-1.5" aria-hidden="true" /> {t('adminNewAnnouncement')}
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => { setEditingAnn(null); setView('form') }}>
+              <Plus size={13} aria-hidden="true" /> {t('adminNewAnnouncement')}
             </Button>
           }
         >
-          {loading && (
-            <div className="flex items-center gap-2 py-6 text-muted-foreground">
-              <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-              <span className="text-sm">{t('loading')}</span>
-            </div>
-          )}
+          {loading && <Loading label={t('loading')} />}
           {banner && (
-            <div className="mb-2 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
-              <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{banner}</span>
-              <button
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                onClick={() => { if (successTimer.current) clearTimeout(successTimer.current); setBanner(null) }}
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <Notice className="mb-2" tone="success" text={banner}
+              onDismiss={() => { if (successTimer.current) clearTimeout(successTimer.current); setBanner(null) }} />
           )}
           {fetchError && (
-            <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-              <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <div>
-                <p className="font-medium">{t('adminLoadAnnouncements')}</p>
-                <p className="mt-0.5 text-xs">{fetchError}</p>
-                <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-              </div>
-            </div>
+            <Notice tone="error" {...say(fetchError, t('adminLoadAnnouncements'))}>
+              <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+            </Notice>
           )}
           {deleteError && (
-            <div className="mb-2 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-              <XCircle size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{deleteError}</span>
-              <button
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                onClick={() => setDeleteError(null)}
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <Notice className="mb-2" tone="error" {...say(deleteError, t('deleteFailed'))} onDismiss={() => setDeleteError(null)} />
           )}
           {!loading && !fetchError && items.length === 0 && (
             <p className="py-4 text-sm text-muted-foreground">{t('adminNoAnnouncements')}</p>
           )}
           {items.length > 0 && (
-            <ul>
+            <ul className="divide-y divide-border">
               {items.map((ann) => (
-                <AnnRow
+                <AdminAnnouncementRow
                   key={ann.id}
                   ann={ann}
-                  pendingDeleteId={pendingDeleteId}
+                  confirming={pendingDeleteId === ann.id}
                   deleting={deleting}
                   onEdit={() => { setEditingAnn(ann); setView('form') }}
                   onTrack={() => { setTrackingId(ann.id); setView('tracking') }}

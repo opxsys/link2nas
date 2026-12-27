@@ -25,6 +25,7 @@ export function saveProviderConfig(payload: {
   api_key?: string             // required for create; omit to preserve existing key on edit
   is_enabled: boolean
   is_default: boolean
+  account_expires_at?: string | null  // the server forgets it when left out
 }): Promise<ProviderConfig> {
   const body: Record<string, unknown> = {
     provider_type: payload.provider_type,
@@ -34,20 +35,27 @@ export function saveProviderConfig(payload: {
   }
   if (payload.provider_config_id) body.provider_config_id = payload.provider_config_id
   if (payload.api_key)            body.api_key = payload.api_key
+  if (payload.account_expires_at) body.account_expires_at = payload.account_expires_at
   return request<ProviderConfig>('/api/v2/providers', {
     method: 'POST',
     body: JSON.stringify(body),
   })
 }
 
+/** The server saves the whole profile: a name or an expiry date left out is reset. */
 export function updateProviderConfig(
-  id: string,
-  providerType: string,
-  payload: { is_enabled?: boolean; is_default?: boolean },
+  config: ProviderConfig,
+  change: { is_enabled?: boolean; is_default?: boolean },
 ): Promise<ProviderConfig> {
   return request<ProviderConfig>('/api/v2/providers', {
     method: 'POST',
-    body: JSON.stringify({ provider_config_id: id, provider_type: providerType, ...payload }),
+    body: JSON.stringify({
+      provider_config_id: config.id,
+      provider_type: config.provider_type,
+      name: config.name,
+      account_expires_at: config.account_expires_at,
+      ...change,
+    }),
   })
 }
 

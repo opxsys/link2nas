@@ -1,3 +1,4 @@
+import { CheckCircle2, HelpCircle, TriangleAlert, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { HealthStatus } from '@/lib/types'
@@ -10,46 +11,26 @@ interface ServiceStatusCardProps {
   detail?: string
 }
 
-const DOT_CLASS: Record<HealthStatus, string> = {
-  ok: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  error: 'bg-red-500',
-  unknown: 'bg-muted-foreground',
+const STATE: Record<HealthStatus, { Icon: LucideIcon; cls: string }> = {
+  ok: { Icon: CheckCircle2, cls: 'text-success' },
+  warning: { Icon: TriangleAlert, cls: 'text-warning' },
+  error: { Icon: XCircle, cls: 'text-destructive' },
+  unknown: { Icon: HelpCircle, cls: 'text-muted-foreground' },
 }
 
-const LABEL_CLASS: Record<HealthStatus, string> = {
-  ok: 'text-emerald-700 dark:text-emerald-400',
-  warning: 'text-amber-700 dark:text-amber-400',
-  error: 'text-red-700 dark:text-red-400',
-  unknown: 'text-muted-foreground',
-}
-
-export default function ServiceStatusCard({
-  name,
-  icon: Icon,
-  status,
-  statusLabel,
-  detail,
-}: ServiceStatusCardProps) {
+/** One service: its name, its state under it, and what it is. Nothing sits side by side that could collide. */
+export default function ServiceStatusCard({ name, icon: Icon, status, statusLabel, detail }: ServiceStatusCardProps) {
+  const state = STATE[status]
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
-        <Icon size={18} aria-hidden="true" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-foreground">{name}</p>
-        {detail && (
-          <p className="truncate text-xs text-muted-foreground">{detail}</p>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <span
-          className={cn('h-2 w-2 rounded-full', DOT_CLASS[status])}
-          aria-hidden="true"
-        />
-        <span className={cn('text-xs font-medium', LABEL_CLASS[status])}>
+    <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-3">
+      <Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-muted-foreground" />
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <p className="text-sm font-semibold text-foreground">{name}</p>
+        <p className={cn('flex items-center gap-1.5 text-sm font-medium', state.cls)}>
+          <state.Icon size={14} aria-hidden="true" className="shrink-0" />
           {statusLabel}
-        </span>
+        </p>
+        {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
       </div>
     </div>
   )

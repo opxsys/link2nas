@@ -1,37 +1,32 @@
+import { writeBytes } from '@/lib/formatBytes'
 import type { ProwlarrSearchResult } from '@/api/prowlarr'
 import type { PeriodFilter, SortState } from './prowlarr.types'
+import type { TranslationKey } from '@/i18n'
 
 export function formatCategories(cats: string[] | null | undefined): string {
   if (!cats || cats.length === 0) return '—'
   return cats.join(', ')
 }
 
-export function formatBytes(bytes: number | null | undefined): string {
-  if (bytes == null || bytes <= 0) return '—'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  let value = bytes
-  let i = 0
-  while (value >= 1024 && i < units.length - 1) {
-    value /= 1024
-    i++
-  }
-  return `${value.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
+export function formatBytes(bytes: number | null | undefined, lang = 'en'): string {
+  return bytes == null || bytes <= 0 ? '—' : writeBytes(bytes, lang)
 }
 
-/** Returns a compact age string (e.g. "2h", "3d", "1y"). Returns '—' when date is absent or unparseable. */
-export function formatAge(publishDate: string | null | undefined): string {
+/** A short age in the interface's language ("3 h", "5 j"). '—' when the date is absent or unreadable. */
+export function formatAge(publishDate: string | null | undefined, t: (key: TranslationKey) => string): string {
   if (!publishDate) return '—'
   const pub = new Date(publishDate).getTime()
   if (Number.isNaN(pub)) return '—'
   const diffMs = Date.now() - pub
   if (diffMs < 0) return '—'
   const mins = Math.floor(diffMs / 60_000)
-  if (mins < 60) return `${mins}m`
+  if (mins < 60) return `${mins} ${t('ageMinutes')}`
   const hours = Math.floor(diffMs / 3_600_000)
-  if (hours < 24) return `${hours}h`
+  if (hours < 24) return `${hours} ${t('ageHours')}`
   const days = Math.floor(diffMs / 86_400_000)
-  if (days < 365) return `${days}d`
-  return `${Math.floor(days / 365)}y`
+  if (days < 365) return `${days} ${t('ageDays')}`
+  const years = Math.floor(days / 365)
+  return `${years} ${t(years === 1 ? 'ageYear' : 'ageYears')}`
 }
 
 /**

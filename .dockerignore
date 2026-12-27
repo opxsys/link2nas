@@ -33,3 +33,13 @@ frontend-next/dist/
 
 # browser scenarios: installed on the host, never part of the image
 scripts/tests/e2e/node_modules/
+
+# design work: never part of an image
+prototypes/
+docs/ux-audit/
+docs/link2nas-ux-audit.zip
+docs/ui-next/
+DESIGN.md
+
+# local code-analysis output
+graphify-out/

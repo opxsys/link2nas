@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, CheckCircle2, AlertTriangle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { copyText } from '@/lib/copyText'
 import { useI18n } from '@/i18n'
 
 interface Props {
@@ -15,23 +16,18 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
   const [copyFailed, setCopyFailed] = useState(false)
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(rawKey)
-      setCopied(true)
-      setCopyFailed(false)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopyFailed(true)
-      setTimeout(() => setCopyFailed(false), 4000)
-    }
+    const done = await copyText(rawKey)
+    setCopied(done)
+    setCopyFailed(!done)
+    setTimeout(() => { setCopied(false); setCopyFailed(false) }, done ? 2000 : 4000)
   }
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
+    <div className="rounded-lg border border-warning/30 bg-warning-soft p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <AlertTriangle size={15} className="shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-          <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+          <AlertTriangle size={15} className="shrink-0 text-warning" aria-hidden="true" />
+          <p className="text-sm font-semibold text-warning">
             {t('newKeyTitle')}
           </p>
         </div>
@@ -39,18 +35,18 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
           type="button"
           onClick={onDismiss}
           aria-label={t('dismiss')}
-          className="rounded p-0.5 text-amber-600 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-900"
+          className="inline-flex shrink-0 items-center justify-center rounded p-0.5 text-warning hover:bg-warning/20 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
           <X size={14} aria-hidden="true" />
         </button>
       </div>
 
-      <p className="mb-3 text-xs text-amber-700 dark:text-amber-400">
+      <p className="mb-3 text-xs text-warning">
         {t('newKeyNotePre')} <strong>{keyName}</strong> {t('newKeyNotePost')}
       </p>
 
-      <div className="flex items-center gap-2">
-        <code className="flex-1 overflow-x-auto rounded border border-amber-200 bg-white px-3 py-2 text-xs font-mono text-foreground dark:border-amber-700 dark:bg-black/30 dark:text-amber-100">
+      <div className="flex flex-wrap items-center gap-2">
+        <code className="min-w-0 grow basis-48 break-all rounded border border-warning/30 bg-card px-3 py-2 text-xs font-mono text-foreground">
           {rawKey}
         </code>
         <Button
@@ -58,7 +54,7 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
           variant="outline"
           size="sm"
           onClick={handleCopy}
-          className="shrink-0 border-amber-300 bg-white text-amber-700 hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-300"
+          className="shrink-0 border-warning/30 bg-card text-warning hover:bg-warning-soft"
         >
           {copied
             ? <><CheckCircle2 size={13} className="mr-1.5" aria-hidden="true" />{t('copied')}</>
@@ -68,7 +64,7 @@ export default function NewKeyReveal({ keyName, rawKey, onDismiss }: Props) {
       </div>
 
       {copyFailed && (
-        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+        <p className="mt-2 text-xs text-warning">
           {t('copyFailed')}
         </p>
       )}

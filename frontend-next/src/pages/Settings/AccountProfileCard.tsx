@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { CheckCircle2, AlertCircle, Loader2, X } from 'lucide-react'
+import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { updateMe, requestEmailVerification } from '@/api/me'
-import { ApiError } from '@/api/client'
 import type { MeProfile } from '@/api/me'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
+import { formatDateTime } from '@/lib/formatDate'
+import { FIELD } from '@/components/ui/field'
+import DismissButton from '@/components/common/DismissButton'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {
@@ -16,7 +19,8 @@ interface Props {
 }
 
 export default function AccountProfileCard({ me, onUpdate }: Props) {
-  const { t } = useI18n()
+  const { t, lang: uiLang } = useI18n()
+  const errorText = useErrorText()
   const [displayName, setDisplayName] = useState(me.display_name ?? '')
   const [email, setEmail] = useState(me.email)
   const [lang, setLang] = useState(me.preferred_language ?? '')
@@ -60,7 +64,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
       if (successTimer.current) clearTimeout(successTimer.current)
       successTimer.current = setTimeout(() => setSaved(false), 4000)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('profileSaveFailed'))
+      setError(errorText(err, t('profileSaveFailed')))
     } finally {
       setSaving(false)
     }
@@ -71,9 +75,9 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
     setVerifyMsg(null)
     try {
       const res = await requestEmailVerification()
-      setVerifyMsg({ ok: res.ok, text: res.message ?? t('verificationEmailSent') })
+      setVerifyMsg({ ok: res.ok, text: res.message ? errorText(new Error(res.message), res.message) : t('verificationEmailSent') })
     } catch (err) {
-      setVerifyMsg({ ok: false, text: err instanceof ApiError ? err.message : t('saveFailed') })
+      setVerifyMsg({ ok: false, text: errorText(err, t('saveFailed')) })
     } finally {
       setVerifySending(false)
     }
@@ -97,11 +101,11 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
               {roleLabel}
             </span>
             {me.email_verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400">
+              <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-soft px-2 py-0.5 text-xs text-success">
                 <CheckCircle2 size={10} aria-hidden="true" /> {t('verified')}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-soft px-2 py-0.5 text-xs text-warning">
                 <AlertCircle size={10} aria-hidden="true" /> {t('emailNotVerified')}
               </span>
             )}
@@ -121,7 +125,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           <input id="acc-email" type="email" value={email}
             onChange={(e) => setEmail(e.target.value)} className={INPUT} disabled={saving} />
           {emailChanged && !me.single_user_mode && (
-            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+            <p className="mt-1 text-xs text-warning">
               {t('emailChangedNote')}
             </p>
           )}
@@ -131,14 +135,14 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           <label htmlFor="acc-lang" className={LABEL}>{t('labelPreferredLang')}</label>
           <select id="acc-lang" value={lang}
             onChange={(e) => setLang(e.target.value)} disabled={saving}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50">
+            className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 pointer-coarse:min-h-11">
             {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
         </div>
 
         {!me.single_user_mode && me.announcements_enabled && me.email_sending_available && (
           <div className="sm:col-span-1">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="checkbox" checked={receiveEmails} disabled={saving}
                 onChange={(e) => setReceiveEmails(e.target.checked)}
                 className="h-4 w-4 shrink-0 rounded border-input accent-primary disabled:opacity-50" />
@@ -151,15 +155,15 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
         <p className="text-xs text-muted-foreground sm:col-span-2">
           {t('roleAdminNote')}
           {me.last_login_at && (
-            <> · {t('lastLogin')} {new Date(me.last_login_at).toLocaleString()}</>
+            <span className="block">{t('lastLogin')} {formatDateTime(me.last_login_at, uiLang)}</span>
           )}
         </p>
       </div>
 
       {/* Email verification action */}
       {!me.email_verified && (
-        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-          <p className="text-xs text-amber-800 dark:text-amber-300">
+        <div className="mt-4 rounded-md border border-warning/30 bg-warning-soft p-3">
+          <p className="text-xs text-warning">
             {t('emailNotVerifiedNote')}
           </p>
           <div className="mt-2">
@@ -170,7 +174,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
               {t('sendVerificationEmail')}
             </Button>
             {!me.email_sending_available && (
-              <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-400">
+              <p className="mt-1.5 text-xs text-warning">
                 {t('smtpNotConfiguredAdmin')}
               </p>
             )}
@@ -180,8 +184,8 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
       {verifyMsg && (
         <div className={`mt-3 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs ${
           verifyMsg.ok
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
-            : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'
+            ? 'border-success/30 bg-success-soft text-success'
+            : 'border-destructive/30 bg-destructive-soft text-destructive'
         }`}>
           <span className="flex items-center gap-1.5">
             {verifyMsg.ok
@@ -189,9 +193,7 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
               : <AlertCircle size={12} aria-hidden="true" />}
             {verifyMsg.text}
           </span>
-          <button onClick={() => setVerifyMsg(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={13} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setVerifyMsg(null)} />
         </div>
       )}
 
@@ -204,19 +206,15 @@ export default function AccountProfileCard({ me, onUpdate }: Props) {
           </Button>
         </div>
         {saved && (
-          <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
             <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {t('profileSaved')}</span>
-            <button onClick={() => setSaved(false)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={14} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setSaved(false)} />
           </div>
         )}
         {error && (
-          <div className="flex items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-              <X size={14} aria-hidden="true" />
-            </button>
+            <DismissButton onClick={() => setError(null)} />
           </div>
         )}
       </div>

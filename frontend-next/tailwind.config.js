@@ -1,55 +1,56 @@
+import defaultTheme from 'tailwindcss/defaultTheme'
+import plugin from 'tailwindcss/plugin'
+
+/** A token of src/styles/tokens.css, usable with an opacity modifier. */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`
+const pair = (name) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) })
+const status = (name) => ({ DEFAULT: token(name), soft: token(`${name}-soft`) })
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ['class'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+      },
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
-        },
-        secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
-        },
-        muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
-        },
-        accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
-        },
-        destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
-        },
-        card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
-        },
-        popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
-        },
+        border: token('border'),
+        input: token('input'),
+        ring: token('ring'),
+        background: token('background'),
+        foreground: token('foreground'),
+        primary: { ...pair('primary'), soft: token('primary-soft') },
+        action: pair('action'),
+        secondary: pair('secondary'),
+        muted: pair('muted'),
+        accent: pair('accent'),
+        card: pair('card'),
+        popover: pair('popover'),
+        destructive: { ...pair('destructive'), soft: token('destructive-soft') },
+        success: status('success'),
+        warning: status('warning'),
+        progress: status('progress'),
         sidebar: {
-          DEFAULT: 'hsl(var(--sidebar))',
-          foreground: 'hsl(var(--sidebar-foreground))',
-          border: 'hsl(var(--sidebar-border))',
+          DEFAULT: token('sidebar'),
+          foreground: token('sidebar-foreground'),
+          muted: token('sidebar-muted'),
+          active: token('sidebar-active'),
+          border: token('sidebar-border'),
         },
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
+        md: 'var(--radius)',
         sm: 'calc(var(--radius) - 4px)',
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Touch screens get 44 px targets; a mouse keeps the compact sizes.
+    plugin(({ addVariant }) => addVariant('pointer-coarse', '@media (pointer: coarse)')),
+    // Phones held sideways: too short to keep the menu fixed around the content.
+    plugin(({ addVariant }) => addVariant('short', '@media (max-height: 400px)')),
+  ],
 }

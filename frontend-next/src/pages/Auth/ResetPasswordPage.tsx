@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
-import { Loader2, CheckCircle2, XCircle } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import AuthShell from './AuthShell'
 import { validatePasswordResetToken, confirmPasswordReset } from '@/api/auth'
 import { useAppInfo } from '@/lib/useAppInfo'
 import { useAuthI18n } from '@/i18n'
 import { ApiError } from '@/api/client'
-
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
-const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
+import { useAuthSay } from '@/lib/serverMessages/useAuthSay'
+import { AuthField, AuthLoginLink, AuthStatus } from './AuthParts'
 
 type PageState = 'checking' | 'valid' | 'invalid' | 'done'
 
@@ -23,7 +22,8 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
   const [confirmPw, setConfirmPw] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [fieldError, setFieldError] = useState<string | null>(null)
+  const say = useAuthSay()
+  const [problem, setProblem] = useState<{ field: 'password' | 'confirm'; text: string } | null>(null)
 
   // Validate the token on mount — never consumes it
   useEffect(() => {
@@ -35,9 +35,11 @@ export default function ResetPasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setFieldError(null)
-    if (!password) { setFieldError(t('passwordRequired')); return }
-    if (password !== confirmPw) { setFieldError(t('passwordMismatch')); return }
+    const found = !password ? { field: 'password' as const, text: t('passwordRequired') }
+      : password !== confirmPw ? { field: 'confirm' as const, text: t('passwordMismatch') }
+      : null
+    setProblem(found)
+    if (found) return
     setSubmitting(true)
     try {
       await confirmPasswordReset({ token: rawToken, password })
@@ -46,7 +48,7 @@ export default function ResetPasswordPage() {
       const msg = err instanceof ApiError ? err.message : ''
       // Password policy errors contain "password"; token errors (used, expired) do not.
       if (msg.toLowerCase().includes('password')) {
-        setFieldError(msg)
+        setProblem({ field: 'password', text: say(msg, t('resetFailed')).text })
       } else {
         setPageState('invalid')
       }
@@ -60,75 +62,32 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell appName={appName}>
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        {pageState !== 'valid' && <h1 className="sr-only">{t('resetPassword')}</h1>}
 
-        {pageState === 'checking' && (
-          <div className="flex flex-col items-center gap-3 py-6">
-            <Loader2 size={24} className="animate-spin text-muted-foreground" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">{t('validatingLink')}</p>
-          </div>
-        )}
+        {pageState === 'checking' && <AuthStatus tone="busy" text={t('validatingLink')} />}
 
         {pageState === 'invalid' && (
-          <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <XCircle size={24} className="text-destructive" aria-hidden="true" />
-            <p className="text-sm text-destructive">{t('invalidResetLink')}</p>
-            <Link
-              to="/login"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              ← {t('backToLogin')}
-            </Link>
-          </div>
+          <AuthStatus tone="error" text={t('invalidResetLink')}>
+            <AuthLoginLink label={t('backToLogin')} />
+          </AuthStatus>
         )}
 
         {pageState === 'done' && (
-          <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <CheckCircle2 size={24} className="text-green-600" aria-hidden="true" />
-            <p className="text-sm text-foreground">{t('passwordResetSuccess')}</p>
-            <Link
-              to="/login"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              {t('goToLogin')}
-            </Link>
-          </div>
+          <AuthStatus tone="success" text={t('passwordResetSuccess')}>
+            <AuthLoginLink label={t('goToLogin')} back={false} />
+          </AuthStatus>
         )}
 
         {pageState === 'valid' && (
           <form onSubmit={handleSubmit} noValidate>
-            <h2 className="mb-6 text-lg font-semibold text-foreground">{t('resetPassword')}</h2>
+            <h1 className="mb-6 text-lg font-semibold text-foreground">{t('resetPassword')}</h1>
 
-            <div className="mb-4">
-              <label htmlFor="reset-pw" className={LABEL}>{t('newPassword')}</label>
-              <input
-                id="reset-pw"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                className={INPUT}
-                disabled={submitting}
-              />
-            </div>
-
-            <div className="mb-5">
-              <label htmlFor="reset-confirm-pw" className={LABEL}>{t('confirmNewPassword')}</label>
-              <input
-                id="reset-confirm-pw"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPw}
-                onChange={e => setConfirmPw(e.target.value)}
-                className={INPUT}
-                disabled={submitting}
-              />
-            </div>
-
-            {fieldError && (
-              <p className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {fieldError}
-              </p>
-            )}
+            <AuthField id="reset-pw" label={t('newPassword')} type="password" autoComplete="new-password"
+              value={password} onChange={e => setPassword(e.target.value)} disabled={submitting}
+              error={problem?.field === 'password' ? problem.text : undefined} />
+            <AuthField id="reset-confirm-pw" label={t('confirmNewPassword')} type="password" autoComplete="new-password"
+              value={confirmPw} onChange={e => setConfirmPw(e.target.value)} disabled={submitting} className="mb-5"
+              error={problem?.field === 'confirm' ? problem.text : undefined} />
 
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting && <Loader2 size={14} className="mr-2 animate-spin" aria-hidden="true" />}

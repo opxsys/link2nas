@@ -1,7 +1,6 @@
 import { cn } from '@/lib/utils'
 import SectionCard from '@/components/common/SectionCard'
 import type { MaintenanceStatus } from '@/pages/Admin/admin.types'
-import { formatBytes } from './maintenance.utils'
 import { useI18n } from '@/i18n'
 
 interface InfoRow {
@@ -23,12 +22,6 @@ export default function MaintenanceInfo({ status }: Props) {
     { key: 'version',    labelKey: t('maintInfoVersion'),  value: status.app.version,        available: Boolean(status.app.version)        },
     { key: 'database',   labelKey: t('maintInfoDatabase'), value: status.database.backend,   available: Boolean(status.database.backend)   },
     {
-      key: 'diskFree',
-      labelKey: t('maintInfoDiskFree'),
-      value: `${formatBytes(status.disk.free_bytes)} (${status.disk.percent_free}%)`,
-      available: true,
-    },
-    {
       key: 'publicUrl',
       labelKey: t('maintInfoPublicUrl'),
       value: status.app.public_base_url || t('notConfigured'),
@@ -43,14 +36,14 @@ export default function MaintenanceInfo({ status }: Props) {
         {rows.map(({ key, labelKey, value, available }) => (
           <div
             key={key}
-            className="flex items-baseline gap-4 py-2.5 first:pt-0 last:pb-0"
+            className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0"
           >
             <dt className="w-28 shrink-0 text-xs font-medium text-muted-foreground">
               {labelKey}
             </dt>
             <dd
               className={cn(
-                'min-w-0 truncate text-sm',
+                'min-w-0 flex-1 basis-40 text-sm [overflow-wrap:anywhere]',
                 available ? 'text-foreground' : 'italic text-muted-foreground',
               )}
             >

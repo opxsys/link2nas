@@ -1,13 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { Loader2, XCircle, CheckCircle2, ArrowLeft, X } from 'lucide-react'
+import { Loader2, ArrowLeft } from 'lucide-react'
+import Notice from '@/components/common/Notice'
+import { useSay } from '@/lib/serverMessages/useSay'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import DateTimeField from '@/components/common/DateTimeField'
 import { updateUser, resetUserPassword } from '@/api/admin-users'
 import type { RealUser, EditUserPayload } from './admin.types'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const SELECT = INPUT
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
@@ -20,6 +23,7 @@ interface Props {
 
 export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
   const { t } = useI18n()
+  const say = useSay()
   const [email, setEmail] = useState(user.email)
   const [displayName, setDisplayName] = useState(user.display_name ?? '')
   const [language, setLanguage] = useState(user.preferred_language ?? '')
@@ -100,7 +104,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
         <ArrowLeft size={13} className="mr-1.5" aria-hidden="true" /> {t('adminBackToUsers')}
       </Button>
 
-      <SectionCard title={`Edit: ${user.display_name || user.email}`}>
+      <SectionCard title={`${t('adminEditUser')} : ${user.display_name || user.email}`}>
         <form onSubmit={handleSave} className="flex flex-col gap-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
@@ -141,7 +145,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
               [emailVerified, setEmailVerified, 'eu-verified', t('adminEmailVerifiedChk')],
               [canUseLocalSpace, setCanUseLocalSpace, 'eu-space', t('adminLocalSpaceChk')],
             ] as [boolean, (v: boolean) => void, string, string][]).map(([val, setter, id, label]) => (
-              <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+              <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
                 <input id={id} type="checkbox" className={CHECK} checked={val} disabled={saving}
                   onChange={(e) => setter(e.target.checked)} />
                 {label}
@@ -155,20 +159,7 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
               {t('saveChanges')}
             </Button>
           </div>
-          {saveError && (
-            <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-              <XCircle size={15} className="shrink-0" aria-hidden="true" />
-              <span className="flex-1">{saveError}</span>
-              <button
-                type="button"
-                onClick={() => setSaveError('')}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
-          )}
+          {saveError && <Notice tone="error" {...say(saveError, t('saveFailed'))} onDismiss={() => setSaveError('')} />}
         </form>
       </SectionCard>
 
@@ -186,24 +177,11 @@ export default function AdminUserEdit({ user, onSave, onCancel }: Props) {
             </Button>
           </div>
           {resetMsg && (
-            <div className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm ${
-              resetMsg.ok
-                ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400'
-                : 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400'
-            }`}>
-              {resetMsg.ok
-                ? <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-                : <XCircle size={15} className="shrink-0" aria-hidden="true" />}
-              <span className="flex-1">{resetMsg.text}</span>
-              <button
-                type="button"
-                onClick={() => { if (resetSuccessTimer.current) clearTimeout(resetSuccessTimer.current); setResetMsg(null) }}
-                className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                aria-label={t('dismiss')}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
+            <Notice
+              tone={resetMsg.ok ? 'success' : 'error'}
+              {...(resetMsg.ok ? { text: resetMsg.text } : say(resetMsg.text, t('resetFailed')))}
+              onDismiss={() => { if (resetSuccessTimer.current) clearTimeout(resetSuccessTimer.current); setResetMsg(null) }}
+            />
           )}
         </form>
       </SectionCard>

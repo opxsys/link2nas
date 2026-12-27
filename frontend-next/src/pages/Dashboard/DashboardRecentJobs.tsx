@@ -1,10 +1,11 @@
-import { memo } from 'react'
-import { Link } from 'react-router-dom'
-import SectionCard from '@/components/common/SectionCard'
-import StatusBadge from '@/components/status/StatusBadge'
-import UnavailableState from '@/components/common/UnavailableState'
+// The last changed jobs, written like the Jobs list; choosing one opens it there.
+import { memo, useCallback } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import JobRow from '@/pages/Jobs/JobRow'
 import { useI18n } from '@/i18n'
 import type { JobListItem } from '@/api/jobs'
+import '@/pages/Jobs/jobs.css'
+import './recentJobs.css'
 
 interface Props {
   /** Already sorted by last update and limited. */
@@ -12,71 +13,44 @@ interface Props {
   loading: boolean
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  })
-}
+const TH = 'bg-muted px-3 py-1.5 text-left text-xs font-semibold text-muted-foreground'
 
 function DashboardRecentJobs({ jobs, loading }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const navigate = useNavigate()
+  const open = useCallback((id: string) => navigate('/jobs', { state: { selectedJobId: id } }), [navigate])
 
   return (
-    <SectionCard
-      title={t('dashRecentJobs')}
-      actions={
-        <Link to="/jobs" className="text-xs text-primary hover:underline">
-          {t('viewAll')}
+    <section aria-labelledby="recent-jobs">
+      <div className="mb-1 flex items-center justify-between gap-3">
+        <h2 id="recent-jobs" className="text-base font-semibold text-foreground">{t('dashRecentJobs')}</h2>
+        <Link to="/jobs" className="inline-flex min-h-8 items-center text-sm font-medium text-primary underline underline-offset-4 hover:no-underline pointer-coarse:min-h-11">
+          {t('allJobs')}
         </Link>
-      }
-      bodyClassName="p-0"
-    >
-      {loading ? (
-        <p className="px-4 py-6 text-sm italic text-muted-foreground">{t('loading')}</p>
-      ) : !jobs || jobs.length === 0 ? (
-        <UnavailableState message={t('dashNoJobsYet')} className="py-6" />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground">{t('colName')}</th>
-                <th className="px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground">{t('colStatus')}</th>
-                <th className="hidden px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground sm:table-cell">{t('colProvider')}</th>
-                <th className="hidden px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground md:table-cell">{t('colDestination')}</th>
-                <th className="hidden px-4 pb-2.5 pt-3 text-left text-xs font-medium text-muted-foreground lg:table-cell">{t('colCreated')}</th>
+      </div>
+      <div className="jobs-list recent-jobs overflow-hidden rounded-md border border-border bg-card">
+        {loading ? (
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t('loading')}</p>
+        ) : !jobs || jobs.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t('dashNoJobsYet')}</p>
+        ) : (
+          <table role="table" className="jobs-table text-sm">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" className={`${TH} col-name`}>{t('colName')}</th>
+                <th role="columnheader" className={`${TH} col-destination`}>{t('colDestination')}</th>
+                <th role="columnheader" className={`${TH} col-status`}>{t('colStatus')}</th>
+                <th role="columnheader" className={`${TH} col-size`}>{t('colSize')}</th>
+                <th role="columnheader" className={`${TH} col-date`}>{t('colCreated')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {jobs.map(job => {
-                return (
-                  <tr key={job.id} className="hover:bg-muted/40">
-                    <td className="px-4 py-3">
-                      <span className="block max-w-[200px] truncate font-medium text-foreground" title={job.name}>
-                        {job.name}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={job.status} />
-                    </td>
-                    <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
-                      {job.provider_name || '—'}
-                    </td>
-                    <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
-                      {job.destination_name || '—'}
-                    </td>
-                    <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
-                      {formatDate(job.created_at)}
-                    </td>
-                  </tr>
-                )
-              })}
+            <tbody role="rowgroup">
+              {jobs.map((job) => <JobRow key={job.id} job={job} onSelect={open} t={t} lang={lang} />)}
             </tbody>
           </table>
-        </div>
-      )}
-    </SectionCard>
+        )}
+      </div>
+    </section>
   )
 }
 

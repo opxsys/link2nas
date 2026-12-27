@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useMe } from '@/lib/useMe'
-import { AlertCircle, AlertTriangle, Info, X, BookOpen, CheckSquare, Loader2 } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Info, X, BookOpen, CheckSquare, ChevronDown, Loader2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
   listActiveAnnouncements,
@@ -11,6 +11,7 @@ import {
 import type { UserAnnouncement } from '@/api/announcements'
 import { subscribeAnnouncementsChanged, emitAnnouncementsChanged } from '@/lib/announcementEvents'
 import { useI18n } from '@/i18n'
+import { cn } from '@/lib/utils'
 import type { TranslationKey } from '@/i18n'
 
 // ── Severity display config ────────────────────────────────────────────────
@@ -18,30 +19,26 @@ import type { TranslationKey } from '@/i18n'
 interface SevStyle {
   wrapper:  string
   text:     string
-  muted:    string
   labelKey: TranslationKey
   Icon:     LucideIcon
 }
 
 const SEV: Record<string, SevStyle> = {
   critical: {
-    wrapper:  'bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800',
-    text:     'text-red-900 dark:text-red-100',
-    muted:    'text-red-700 dark:text-red-300',
+    wrapper:  'bg-destructive-soft border-destructive/30',
+    text:     'text-destructive',
     labelKey: 'sevCritical',
     Icon:     AlertCircle,
   },
   warning: {
-    wrapper:  'bg-amber-50 border-amber-200 dark:bg-amber-950 dark:border-amber-800',
-    text:     'text-amber-900 dark:text-amber-100',
-    muted:    'text-amber-700 dark:text-amber-300',
+    wrapper:  'bg-warning-soft border-warning/30',
+    text:     'text-warning',
     labelKey: 'sevWarning',
     Icon:     AlertTriangle,
   },
   info: {
-    wrapper:  'bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800',
-    text:     'text-blue-900 dark:text-blue-100',
-    muted:    'text-blue-700 dark:text-blue-300',
+    wrapper:  'bg-primary-soft border-primary/30',
+    text:     'text-primary',
     labelKey: 'sevInfo',
     Icon:     Info,
   },
@@ -76,6 +73,8 @@ export default function AnnouncementBanner() {
   const [items, setItems] = useState<UserAnnouncement[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [acting, setActing] = useState(false)
+  /** The announcement whose message is shown. */
+  const [expanded, setExpanded] = useState<string | null>(null)
 
   const refresh = useCallback(() => {
     if (me?.announcements_enabled === false) { setItems([]); return }
@@ -145,72 +144,82 @@ export default function AnnouncementBanner() {
     finally { setActing(false) }
   }
 
-  const btnClass =
-    `inline-flex items-center gap-1 rounded border border-current/25 px-2 py-1 text-xs ` +
-    `transition-colors hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 ` +
-    `focus-visible:ring-current/40 disabled:cursor-not-allowed disabled:opacity-50 ${style.muted}`
+  const open = expanded === banner.id
+  const action =
+    'inline-flex min-h-8 items-center justify-center gap-1 rounded-md border border-current px-2 text-xs ' +
+    'transition-colors hover:bg-card disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11'
+  const heading = (
+    <>
+      <span className="shrink-0 text-xs font-semibold">{t(style.labelKey)}</span>
+      <span className={cn('min-w-0 font-medium', open ? 'break-words' : 'truncate')}>{banner.title}</span>
+    </>
+  )
 
+  // One line: the message opens on demand, so that the page keeps its room.
   return (
-    <div
-      role="region"
-      aria-label={t('ariaAnnouncementBanner')}
-      className={`shrink-0 border-b ${style.wrapper}`}
-    >
-      <div className="flex items-start gap-3 px-4 py-2.5">
-        <Icon size={15} className={`mt-0.5 shrink-0 ${style.muted}`} aria-hidden="true" />
+    <div role="region" aria-label={t('ariaAnnouncementBanner')} className={`shrink-0 border-b ${style.wrapper} ${style.text}`}>
+      <div className="flex flex-wrap items-center gap-x-2 px-3 py-1">
+        <Icon size={15} className="shrink-0" aria-hidden="true" />
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className={`text-[10px] font-semibold uppercase tracking-widest ${style.muted}`}>
-              {t(style.labelKey)}
-            </span>
-            <span className={`text-sm font-medium break-words ${style.text}`}>
-              {banner.title}
-            </span>
-          </div>
-          {banner.body && (
-            <p className={`mt-0.5 line-clamp-2 break-words text-xs ${style.muted}`}>
-              {banner.body}
-            </p>
-          )}
-        </div>
+        {banner.body ? (
+          <button
+            type="button"
+            onClick={() => setExpanded(open ? null : banner.id)}
+            aria-expanded={open}
+            className="flex min-h-8 min-w-0 grow basis-40 items-center gap-2 rounded-md text-left text-sm pointer-coarse:min-h-11"
+          >
+            {heading}
+            <ChevronDown size={14} aria-hidden="true" className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
+          </button>
+        ) : (
+          <p className="flex min-w-0 grow basis-40 items-center gap-2 text-sm">{heading}</p>
+        )}
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {needsAck && (
             <button
-              className={btnClass}
+              type="button"
+              className={action}
               onClick={handleAcknowledge}
               disabled={acting}
               aria-label={`${t('annAcknowledge')}: ${banner.title}`}
             >
               {acting
-                ? <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-                : <CheckSquare size={11} aria-hidden="true" />}
+                ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                : <CheckSquare size={13} aria-hidden="true" />}
               {t('annAcknowledge')}
             </button>
           )}
           {!needsAck && needsRead && (
             <button
-              className={btnClass}
+              type="button"
+              className={cn(action, 'pointer-coarse:min-w-11')}
               onClick={handleRead}
               disabled={acting}
               aria-label={`${t('annMarkRead')}: ${banner.title}`}
             >
               {acting
-                ? <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-                : <BookOpen size={11} aria-hidden="true" />}
+                ? <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                : <BookOpen size={13} aria-hidden="true" />}
               <span className="hidden sm:inline">{t('annMarkRead')}</span>
             </button>
           )}
           <button
-            className={`rounded p-1.5 transition-colors hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40 ${style.muted}`}
+            type="button"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-card pointer-coarse:h-11 pointer-coarse:w-11"
             onClick={dismiss}
             aria-label={`${t('ariaAnnDismiss')}: ${banner.title}`}
           >
-            <X size={14} aria-hidden="true" />
+            <X size={15} aria-hidden="true" />
           </button>
         </div>
       </div>
+
+      {open && banner.body && (
+        <p tabIndex={0} className="max-h-[30vh] overflow-y-auto whitespace-pre-line break-words px-3 pb-2 pl-9 text-sm">
+          {banner.body}
+        </p>
+      )}
     </div>
   )
 }

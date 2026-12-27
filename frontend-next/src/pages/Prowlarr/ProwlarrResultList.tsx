@@ -1,21 +1,19 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  AlertCircle, Download, Magnet, Info,
-  CheckCircle2, XCircle, Loader2, ChevronUp, ChevronDown,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { createJobFromProwlarr } from '@/api/prowlarr'
-import { useI18n } from '@/i18n'
-import { formatBytes, formatAge, formatCategories } from './prowlarr.utils'
+import { ChevronDown, ChevronUp } from 'lucide-react'
+import { FIELD } from '@/components/ui/field'
+import { useI18n, type TranslationKey } from '@/i18n'
+import { cn } from '@/lib/utils'
 import ProwlarrPaginationBar from './ProwlarrPaginationBar'
+import ProwlarrResultRow from './ProwlarrResultRow'
+import { useProwlarrAdd } from './useProwlarrAdd'
 import type { ProwlarrSearchResult } from '@/api/prowlarr'
-import type { JobStatus, SortState, SortField } from './prowlarr.types'
+import type { SortDir, SortField, SortState } from './prowlarr.types'
+import './prowlarr.css'
 
 interface Props {
   results: ProwlarrSearchResult[]
   sort: SortState
   onSort: (field: SortField) => void
+  onSortChange: (sort: SortState) => void
   page: number
   pageSize: number
   hasNext: boolean
@@ -25,159 +23,90 @@ interface Props {
   searching?: boolean
 }
 
+const COLUMNS: [SortField, TranslationKey, string][] = [
+  ['title', 'prowlarrResultTitle', 'col-title'],
+  ['size', 'prowlarrResultSize', 'col-size'],
+  ['seeders', 'prowlarrResultSeeders', 'col-seeders'],
+  ['age', 'prowlarrResultAge', 'col-age'],
+  ['indexer', 'prowlarrResultIndexer', 'col-indexer'],
+]
+
 export default function ProwlarrResultList({
-  results, sort, onSort,
+  results, sort, onSort, onSortChange,
   page, pageSize, hasNext, totalFiltered,
   onPageChange, onPageSizeChange,
   searching,
 }: Props) {
   const { t } = useI18n()
-  const navigate = useNavigate()
-  const [jobStates, setJobStates] = useState<Map<string, JobStatus>>(new Map())
-  const [jobIds, setJobIds] = useState<Map<string, string>>(new Map())
-  const [jobErrors, setJobErrors] = useState<Map<string, string>>(new Map())
-
-  async function handleAdd(result: ProwlarrSearchResult) {
-    setJobStates((prev) => new Map(prev).set(result.result_id, 'loading'))
-    setJobErrors((prev) => { const m = new Map(prev); m.delete(result.result_id); return m })
-    try {
-      const job = await createJobFromProwlarr({ result_id: result.result_id })
-      setJobIds((prev) => new Map(prev).set(result.result_id, job.id))
-      if (job.started) {
-        setJobStates((prev) => new Map(prev).set(result.result_id, 'ok'))
-      } else {
-        setJobStates((prev) => new Map(prev).set(result.result_id, 'partial_ok'))
-        setJobErrors((prev) => new Map(prev).set(
-          result.result_id,
-          job.start_error ?? t('prowlarrAddJobFailed'),
-        ))
-      }
-    } catch (err) {
-      setJobStates((prev) => new Map(prev).set(result.result_id, 'error'))
-      setJobErrors((prev) => new Map(prev).set(
-        result.result_id,
-        err instanceof Error ? err.message : t('prowlarrAddJobFailed'),
-      ))
-    }
-  }
-
-  function handleViewJob(jobId: string) {
-    navigate('/jobs', { state: { selectedJobId: jobId } })
-  }
+  const { outcomes, add } = useProwlarrAdd()
 
   if (results.length === 0) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">{t('prowlarrNoResults')}</p>
-    )
+    return <p role="status" className="py-8 text-center text-sm text-muted-foreground">{t('prowlarrNoResults')}</p>
   }
 
-  const TH = 'px-3 py-2.5 font-medium cursor-pointer select-none hover:text-foreground'
+  // "Age, descending" would read backwards: it says newest or oldest instead.
+  const order = (field: SortField, dir: SortDir): TranslationKey => {
+    if (field === 'age') return dir === 'desc' ? 'prowlarrNewest' : 'prowlarrOldest'
+    return dir === 'desc' ? 'sortDesc' : 'sortAsc'
+  }
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
-      <div className="flex items-center border-b border-border bg-muted/20 px-3 py-1.5">
-        <span className="text-xs text-muted-foreground">
+    <div className="prowlarr-results overflow-hidden rounded-lg border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-muted px-3 py-1.5">
+        <p className="text-xs text-muted-foreground" aria-live="polite">
           {totalFiltered != null && results.length < totalFiltered
             ? `${results.length} ${t('prowlarrResultsOf')} ${totalFiltered} ${t('prowlarrResultsCount')}`
             : `${totalFiltered ?? results.length} ${t('prowlarrResultsCount')}`}
-        </span>
+        </p>
+        <select
+          aria-label={t('sortBy')}
+          className={cn(FIELD, 'results-sort w-auto max-w-full')}
+          value={`${sort.field}:${sort.dir}`}
+          onChange={(event) => {
+            const [field, dir] = event.target.value.split(':') as [SortField, SortDir]
+            onSortChange({ field, dir })
+          }}
+        >
+          {COLUMNS.flatMap(([field, label]) => (['desc', 'asc'] as const).map((dir) => (
+            <option key={`${field}:${dir}`} value={`${field}:${dir}`}>{t(label)} ({t(order(field, dir))})</option>
+          )))}
+        </select>
       </div>
-      <table className="w-full text-sm">
+
+      <table className="results-table">
         <thead>
-          <tr className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
-            <SortTh field="title"   sort={sort} onSort={onSort} className={`${TH} text-left`}>
-              {t('prowlarrResultTitle')}
-            </SortTh>
-            <SortTh field="age"     sort={sort} onSort={onSort} className={`hidden ${TH} text-right sm:table-cell`}>
-              {t('prowlarrResultAge')}
-            </SortTh>
-            <SortTh field="indexer" sort={sort} onSort={onSort} className={`hidden ${TH} text-left md:table-cell`}>
-              {t('prowlarrResultIndexer')}
-            </SortTh>
-            <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">
-              {t('prowlarrResultCategories')}
-            </th>
-            <SortTh field="size"    sort={sort} onSort={onSort} className={`hidden ${TH} text-right md:table-cell`}>
-              {t('prowlarrResultSize')}
-            </SortTh>
-            <SortTh field="seeders" sort={sort} onSort={onSort} className={`hidden ${TH} text-right md:table-cell`}>
-              {t('prowlarrResultSeeders')}
-            </SortTh>
-            <th className="px-3 py-2.5 text-left font-medium">{t('prowlarrResultLinks')}</th>
-            <th className="px-3 py-2.5 text-right font-medium">{t('prowlarrResultAdd')}</th>
+          <tr className="border-t border-border bg-muted text-xs text-muted-foreground">
+            {COLUMNS.map(([field, label, column]) => {
+              const active = sort.field === field
+              const Icon = active && sort.dir === 'asc' ? ChevronUp : ChevronDown
+              return (
+                <th key={field} className={column} aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
+                  <button
+                    type="button"
+                    onClick={() => onSort(field)}
+                    className="inline-flex items-center gap-1 rounded font-semibold hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+                  >
+                    {t(label)}
+                    <Icon size={11} aria-hidden="true" className={active ? 'text-primary' : 'opacity-50'} />
+                  </button>
+                </th>
+              )
+            })}
+            <th className="col-add font-semibold">{t('prowlarrResultAdd')}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
-          {results.map((r) => {
-            const state  = jobStates.get(r.result_id) ?? 'idle'
-            const jobId  = jobIds.get(r.result_id)
-            const errMsg = jobErrors.get(r.result_id)
-            const canAdd = r.has_real_magnet || r.has_torrent_download
-            return (
-              <tr key={r.result_id} className="hover:bg-muted/20">
-                <td className="px-3 py-2.5">
-                  <span className="line-clamp-2 max-w-xs text-foreground" title={r.title}>
-                    {r.title}
-                  </span>
-                </td>
-                <td className="hidden px-3 py-2.5 text-right tabular-nums text-muted-foreground sm:table-cell">
-                  {formatAge(r.publish_date)}
-                </td>
-                <td className="hidden px-3 py-2.5 text-muted-foreground md:table-cell">{r.indexer}</td>
-                <td className="hidden max-w-[10rem] truncate px-3 py-2.5 text-muted-foreground md:table-cell"
-                  title={formatCategories(r.categories)}>
-                  {formatCategories(r.categories)}
-                </td>
-                <td className="hidden px-3 py-2.5 text-right tabular-nums text-muted-foreground md:table-cell">
-                  {formatBytes(r.size)}
-                </td>
-                <td className="hidden px-3 py-2.5 text-right tabular-nums text-muted-foreground md:table-cell">
-                  {r.seeders ?? '—'}
-                </td>
-                <td className="px-3 py-2.5">
-                  <LinkBadges result={r} />
-                </td>
-                <td className="px-3 py-2.5 text-right">
-                  {state === 'ok' && jobId ? (
-                    <button type="button" onClick={() => handleViewJob(jobId)}
-                      className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline dark:text-emerald-400">
-                      <CheckCircle2 size={12} aria-hidden="true" />
-                      {t('prowlarrGoToJob')}
-                    </button>
-                  ) : state === 'partial_ok' && jobId ? (
-                    <div className="flex flex-col items-end gap-1">
-                      <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-                        <AlertCircle size={12} aria-hidden="true" />
-                        {errMsg
-                          ? `${t('prowlarrJobNotStarted')}: ${errMsg}`
-                          : t('prowlarrJobNotStarted')}
-                      </span>
-                      <button type="button" onClick={() => handleViewJob(jobId)}
-                        className="text-xs text-muted-foreground hover:underline">
-                        {t('prowlarrGoToJob')}
-                      </button>
-                    </div>
-                  ) : state === 'error' ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400"
-                      title={errMsg}>
-                      <XCircle size={12} aria-hidden="true" />
-                      {errMsg ?? t('prowlarrAddJobFailed')}
-                    </span>
-                  ) : (
-                    <Button size="sm" variant="outline"
-                      disabled={state === 'loading' || !canAdd}
-                      onClick={() => handleAdd(r)}>
-                      {state === 'loading'
-                        ? <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-                        : t('prowlarrResultAddStart')}
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
+        <tbody>
+          {results.map((result) => (
+            <ProwlarrResultRow
+              key={result.result_id}
+              result={result}
+              outcome={outcomes.get(result.result_id)}
+              onAdd={() => void add(result)}
+            />
+          ))}
         </tbody>
       </table>
+
       <ProwlarrPaginationBar
         page={page}
         pageSize={pageSize}
@@ -187,55 +116,6 @@ export default function ProwlarrResultList({
         onPageSizeChange={onPageSizeChange}
         disabled={searching}
       />
-    </div>
-  )
-}
-
-// ── Subcomponents ──────────────────────────────────────────────────────────────
-
-interface SortThProps {
-  field: SortField
-  sort: SortState
-  onSort: (f: SortField) => void
-  className: string
-  children: React.ReactNode
-}
-
-function SortTh({ field, sort, onSort, className, children }: SortThProps) {
-  const active = sort.field === field
-  const Icon = active && sort.dir === 'asc' ? ChevronUp : ChevronDown
-  return (
-    <th className={className} onClick={() => onSort(field)}>
-      <span className="inline-flex items-center gap-0.5">
-        {children}
-        <Icon size={10} aria-hidden="true" className={active ? 'text-primary' : 'opacity-40'} />
-      </span>
-    </th>
-  )
-}
-
-function LinkBadges({ result }: { result: ProwlarrSearchResult }) {
-  const { t } = useI18n()
-  return (
-    <div className="flex flex-wrap gap-1">
-      {result.has_real_magnet && (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950 dark:text-violet-300">
-          <Magnet size={10} aria-hidden="true" />
-          {t('prowlarrMagnet')}
-        </span>
-      )}
-      {result.has_torrent_download && (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-          <Download size={10} aria-hidden="true" />
-          {t('prowlarrBadgeTorrent')}
-        </span>
-      )}
-      {result.has_info_url && (
-        <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-          <Info size={10} aria-hidden="true" />
-          {t('prowlarrBadgeInfo')}
-        </span>
-      )}
     </div>
   )
 }

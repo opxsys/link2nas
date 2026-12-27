@@ -6,6 +6,46 @@ These items are not required for the current stable release. They may be revisit
 
 ## V3 / Near-term
 
+### Readable name for `.torrent` jobs that were not started
+
+A job created from a `.torrent` file takes its list name from the provider payload. Until the job has been started, there is no payload, so lists show the job identifier (`_display_name` in `backend/services_v2/job_support/list_fields.py`). The uploaded file name is not stored.
+
+**Possible fix:** keep the file name (or the name inside the torrent metadata) at creation time and use it as a fallback. This changes what the backend stores, not the response shape.
+
+---
+
+### Destination send errors reported as provider errors
+
+On creation with automatic start and send, an exception raised by `send_to_destination` is caught by the same handler as a start failure: the job is marked `failed` and the message comes from `safe_provider_error_message` (`backend/routes_v2/jobs_support/create_routes.py`, both creation routes). Only permission refusals are handled apart. The job may have been started correctly, and the message points to the wrong service. Found by reading the code; not reproduced against a real destination.
+
+**Possible fix:** handle the destination step separately, leave the job in its provider state and record the failure in the `destination_*` fields (`apply_destination_failure`). This is a change of business behaviour and needs its own tests.
+
+### Prowlarr results are not shared between web processes
+
+The search results are kept in memory by the process that answered the search (`backend/services_v2/prowlarr_result_cache.py`). With `WEB_CONCURRENCY` above 1, adding a result can reach another process and be refused with “Result not found or has expired” although the search has just been made. The default, one process, is not affected. Present in beta.10; seen on a throwaway instance started with two processes.
+
+**Possible fix:** keep the results in Redis, with the same lifetime and the same user check.
+
+### Saving a provider profile resets the fields left out
+
+`POST /api/v2/providers` rewrites the whole profile: without `name`, the profile takes the label of its type (“Real-Debrid”), and without `account_expires_at`, the stored expiry date is erased. Up to beta.10 the interface did this on “Enable”, “Disable” and “Set as default”, and erased the date when a profile was edited. The beta.11 interface now sends both; API clients that leave them out are still affected.
+
+**Possible fix:** keep the stored value of a field that is absent from the request. This changes what the endpoint does and needs its own tests.
+
+### Password rules cannot be shown before entry
+
+The password policy (minimum length, required kinds of characters) is only readable by an administrator (`/api/v2/admin/app-settings/security`). The invitation, reset, first-account and password-change pages therefore learn a rule only when the server refuses a password. They translate that refusal, one rule at a time.
+
+**Possible fix:** expose the password policy, and nothing else of the security settings, on a public route. This adds an endpoint.
+
+### Events are written in English by the server
+
+Notification and system events store their title and message as English sentences. The interface translates the ones it knows; a message that carries the text of an exception keeps it in English, and e-mails, Gotify and webhooks receive the English sentences.
+
+**Possible fix:** store a code and its values next to the sentence, and translate at delivery in the recipient’s language. This changes what the backend stores.
+
+---
+
 ### PostgreSQL schema initialization lock / migration runner
 
 All four application services (`web`, `worker`, `scheduler`, `local-download-worker`) call `create_app()` on startup. `create_app()` may apply `schema_postgres.sql` to initialize the database. On a fresh `postgres_data` volume, this creates a race condition: multiple processes attempt to create the same PostgreSQL types concurrently, causing a `UniqueViolation` on `pg_type`.

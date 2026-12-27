@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Settings, Loader2, AlertCircle, CheckCircle2, Info } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
-import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getProwlarrStatus, getProwlarrIndexers, searchProwlarr } from '@/api/prowlarr'
 import { useI18n } from '@/i18n'
 import ProwlarrSearchForm from './ProwlarrSearchForm'
 import ProwlarrSavedSearches from './ProwlarrSavedSearches'
 import ProwlarrResultList from './ProwlarrResultList'
+import SearchFailure from './SearchFailure'
 import { sortResults } from './prowlarr.utils'
 import { loadSavedSearches, upsertSavedSearch, deleteSavedSearch } from './prowlarr.favorites'
 import type { ProwlarrStatusResult, ProwlarrSearchResult, ProwlarrIndexer } from '@/api/prowlarr'
@@ -127,59 +127,52 @@ export default function Prowlarr() {
     <>
       <PageHeader title={t('navProwlarr')} description={t('prowlarrDesc')} />
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 sm:gap-4">
         {statusLoading ? (
           <div className="flex items-center gap-2 py-12 text-muted-foreground">
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
             <span className="text-sm">{t('loading')}</span>
           </div>
         ) : statusError ? (
-          <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-            <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>{statusError}</span>
-          </div>
+          <SearchFailure message={statusError} />
         ) : !prowlarrStatus?.available ? (
-          <NotConfiguredState />
+          // Set up but not answering is not the same as not set up.
+          prowlarrStatus?.error ? <SearchFailure message={prowlarrStatus.error} /> : <NotConfiguredState />
         ) : (
           <>
             <ConnectionBanner status={prowlarrStatus} />
-            <SectionCard title={t('prowlarrSearchTitle')}>
-              <div className="flex flex-col gap-4">
-                <ProwlarrSearchForm
-                  filters={filters}
-                  onFiltersChange={setFilters}
-                  onSearch={handleSearch}
-                  searchStatus={searchStatus}
-                  indexers={indexers}
-                />
-                <ProwlarrSavedSearches
-                  saved={savedSearches}
-                  onLoad={handleLoadSaved}
-                  onDelete={handleDeleteSaved}
-                  onSave={handleSaveSearch}
-                />
-                {searchStatus === 'error' && searchError && (
-                  <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-                    <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
-                    {searchError}
-                  </div>
-                )}
-                {(searchStatus === 'done' || displayedResults.length > 0) && (
-                  <ProwlarrResultList
-                    results={displayedResults}
-                    sort={sort}
-                    onSort={handleSort}
-                    page={page}
-                    pageSize={pageSize}
-                    hasNext={hasNext}
-                    totalFiltered={totalFiltered}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                    searching={searchStatus === 'searching'}
-                  />
-                )}
-              </div>
-            </SectionCard>
+            {/* The results are not inside the form's card: on a phone they get the whole width. */}
+            <section aria-label={t('prowlarrSearchTitle')} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:p-4">
+              <ProwlarrSearchForm
+                filters={filters}
+                onFiltersChange={setFilters}
+                onSearch={handleSearch}
+                searchStatus={searchStatus}
+                indexers={indexers}
+              />
+              <ProwlarrSavedSearches
+                saved={savedSearches}
+                onLoad={handleLoadSaved}
+                onDelete={handleDeleteSaved}
+                onSave={handleSaveSearch}
+              />
+            </section>
+            {searchStatus === 'error' && searchError && <SearchFailure message={searchError} />}
+            {(searchStatus === 'done' || displayedResults.length > 0) && (
+              <ProwlarrResultList
+                results={displayedResults}
+                sort={sort}
+                onSort={handleSort}
+                onSortChange={setSort}
+                page={page}
+                pageSize={pageSize}
+                hasNext={hasNext}
+                totalFiltered={totalFiltered}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                searching={searchStatus === 'searching'}
+              />
+            )}
           </>
         )}
       </div>
@@ -197,7 +190,7 @@ function NotConfiguredState() {
         <p className="mt-1 text-xs text-muted-foreground">{t('prowlarrNotConfiguredDesc')}</p>
       </div>
       <Button asChild size="sm" variant="outline">
-        <Link to="/settings">
+        <Link to="/settings?section=prowlarr">
           <Settings size={13} className="mr-1.5" aria-hidden="true" />
           {t('goToSettingsProwlarr')}
         </Link>
@@ -210,12 +203,12 @@ function ConnectionBanner({ status }: { status: ProwlarrStatusResult }) {
   const { t } = useI18n()
   const isUser = status.source === 'user'
   const cls = isUser
-    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
-    : 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400'
+    ? 'border-success/30 bg-success-soft text-success'
+    : 'border-primary/30 bg-primary-soft text-primary'
   const Icon = isUser ? CheckCircle2 : Info
   const label = isUser ? t('prowlarrApiSourceUser') : t('prowlarrApiSourceGlobal')
   return (
-    <div className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-xs ${cls}`}>
+    <div className={`flex flex-wrap items-center gap-2 rounded-md border px-3 py-1.5 text-xs ${cls}`}>
       <Icon size={13} className="shrink-0" aria-hidden="true" />
       <span className="flex-1">{label}</span>
       {status.version && <span className="tabular-nums">v{status.version}</span>}

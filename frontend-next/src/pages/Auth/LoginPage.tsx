@@ -46,7 +46,10 @@ export default function LoginPage() {
   }
 
   const appName = appInfo.app_name || 'Link2NAS'
-  const tagline = appInfo.app_tagline || t('appTaglineFallback')
+  // The tagline Link2NAS ships with is shown in the visitor's language; a custom one as written.
+  const tagline = !appInfo.app_tagline || appInfo.app_tagline === 'Job management + debrid provider'
+    ? t('appTaglineFallback')
+    : appInfo.app_tagline
   const smtpAvailable = appInfo.email_sending_available
   const ipAutoLogin = appInfo.identity_proxy_enabled && appInfo.identity_proxy_auto_login && !bypassAutoLogin
   const ipEnabled = appInfo.identity_proxy_enabled && !ipAutoLogin

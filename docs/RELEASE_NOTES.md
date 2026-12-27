@@ -1,5 +1,149 @@
 # Release Notes
 
+## v3.7.0-beta.11
+
+Changes since `v3.7.0-beta.10`. **This is a beta.** It redesigns the web interface; the server, the API, the
+database and the configuration are unchanged. *Version française plus bas.*
+
+### Before upgrading
+
+- No database migration from `v3.7.0-beta.10` and no new setting. Back up the database and
+  `V2_SECRET_ENCRYPTION_KEY` all the same.
+- From `v3.7.0-beta.9` or earlier, the beta.10 migration still runs: read its notes below.
+- `latest` moves to this beta. To stay on beta.10, set
+  `LINK2NAS_IMAGE=ghcr.io/opxsys/link2nas:v3.7.0-beta.10`. The same setting rolls back: the database is the same.
+- Open tabs keep working; reload them to get the new interface.
+- Browsers: the full layout needs Chrome or Edge 105, Firefox 110 or Safari 16. From Firefox 98 and Safari 15.4,
+  the job list shows only names and statuses. These minimums follow from the features used; older browsers were
+  not tried.
+
+### Check your providers
+
+In beta.10, **Enable**, **Disable** and **Set as default** renamed a provider profile to its type (“Real-Debrid”,
+“AllDebrid”) and erased its known expiry date; editing a profile erased the date too. The interface no longer
+does, but it cannot bring back what was lost: check the names and expiry dates of your providers.
+
+### New interface
+
+- “Ink and tangerine” colours in the five theme settings, with the Figtree font served by the application.
+- Menu: **Home** (formerly Dashboard), Jobs, Settings, then “Menu” for the rest. The side menu folds with the
+  width and keeps your choice; a bar at the bottom on phones. Your name opens the account, theme, language and
+  sign-out.
+- Home: a field to drop links that says where they will go, four clickable counters, and on a new installation
+  the setup steps still to do.
+- Jobs: details stay in view beside the list, or take the whole screen when space is short. Columns follow the
+  width, with a sort selector and filters folded on phones. The Provider and Files columns left the list; both
+  are in the details.
+- Submitting links gives one result per link or file, with the cause and what to do. “Created but not started”
+  is told apart from “not created”.
+- The priority and folder options of a new job are gone: they had no effect.
+- Settings and Administration have one address per section. In the administration, sections are grouped,
+  “Maintenance” is now “Diagnostics” and “Notifications” is “Notification delivery”.
+- Prowlarr results are readable on phones and tablets.
+- Windows take and return the keyboard focus and close with Escape; touch targets are 44 px. Screen readers
+  were not tried.
+
+### Fixes (all present in beta.10)
+
+- Over plain HTTP, the copy buttons of a job did nothing, and invitation or password reset links never showed.
+- Unchecking “Links only” without a default destination showed a destination but sent the job without it.
+- A configured but unreachable Prowlarr was shown as not configured.
+- Long announcements could not be read in full.
+- Known server refusals are translated, instead of showing English sentences in the French interface.
+- The Docker image no longer carries old design mockups.
+
+### Performance
+
+- First load: 156 KB instead of 136 KB (Brotli), mostly the font. The entry script is slightly smaller.
+- Same number of requests and same refresh intervals.
+- With synthetic data on one machine, pages are ready within 6 % of beta.10 on PostgreSQL, and up to 17 %
+  slower on SQLite (home page with 10 000 jobs, about 30 ms).
+- The largest element of the Jobs page (LCP) appears later: it now arrives with the data.
+
+### Known limitations (already in beta.10)
+
+- A `.torrent` job that was never started is listed under its identifier.
+- A failure while sending to a destination, right after the start, can be reported as a provider error.
+- With `WEB_CONCURRENCY` above 1, adding a Prowlarr result can be refused as expired.
+- API clients that save a provider profile without `name` or `account_expires_at` reset them.
+- Password rules show only when a password is refused.
+- Notification events are written in English by the server: Gotify, webhooks and event e-mails receive English.
+
+### Version française
+
+**Version bêta.** Changements depuis `v3.7.0-beta.10` : l’interface web est refaite. Le serveur, l’API, la base
+de données et la configuration sont inchangés.
+
+#### Avant la mise à jour
+
+- Aucune migration de base depuis la `v3.7.0-beta.10` et aucun nouveau réglage. Sauvegardez tout de même la base
+  et `V2_SECRET_ENCRYPTION_KEY`.
+- Depuis la `v3.7.0-beta.9` ou antérieure, la migration de la beta.10 s’exécute : lisez ses notes plus bas.
+- `latest` passe à cette bêta. Pour rester en beta.10, définissez
+  `LINK2NAS_IMAGE=ghcr.io/opxsys/link2nas:v3.7.0-beta.10`. Le même réglage permet de revenir en arrière : la base
+  est la même.
+- Les onglets ouverts continuent de fonctionner ; rechargez-les pour voir la nouvelle interface.
+- Navigateurs : la mise en page complète demande Chrome ou Edge 105, Firefox 110 ou Safari 16. À partir de
+  Firefox 98 et Safari 15.4, la liste des jobs n’affiche que le nom et le statut. Ces minimums découlent des
+  fonctions utilisées ; les navigateurs plus anciens n’ont pas été essayés.
+
+#### Vérifiez vos fournisseurs
+
+En beta.10, **Activer**, **Désactiver** et **Définir par défaut** renommaient un profil de fournisseur d’après son
+type (« Real-Debrid », « AllDebrid ») et effaçaient sa date d’expiration connue ; modifier un profil effaçait aussi
+la date. L’interface ne le fait plus, mais elle ne peut pas rétablir ce qui a été perdu : vérifiez les noms et les
+dates d’expiration de vos fournisseurs.
+
+#### Nouvelle interface
+
+- Couleurs « Encre et Mandarine » sur les cinq réglages de thème, police Figtree servie par l’application.
+- Menu : **Accueil** (ancien Tableau de bord), Jobs, Paramètres, puis « Menu » pour le reste. Le menu latéral se
+  replie selon la largeur et retient votre choix ; barre en bas sur téléphone. Votre nom ouvre le compte, le
+  thème, la langue et la déconnexion.
+- Accueil : un champ pour déposer des liens, qui dit où ils iront, quatre compteurs cliquables et, sur une
+  installation neuve, les étapes de configuration restantes.
+- Jobs : le détail reste visible à côté de la liste, ou prend tout l’écran quand la place manque. Les colonnes
+  suivent la largeur, avec un choix de tri et des filtres repliés sur téléphone. Les colonnes Fournisseur et
+  Fichiers ont quitté la liste ; les deux sont dans le détail.
+- L’envoi de liens donne un résultat par lien ou fichier, avec la cause et la marche à suivre. « Créé, mais non
+  démarré » se distingue de « non créé ».
+- Les options de priorité et de dossier d’un nouveau job sont retirées : elles n’avaient aucun effet.
+- Paramètres et Administration ont une adresse par rubrique. Dans l’administration, les rubriques sont groupées,
+  « Maintenance » devient « Diagnostic » et « Notifications », « Envoi des notifications ».
+- Les résultats Prowlarr sont lisibles sur téléphone et tablette.
+- Les fenêtres prennent et rendent le focus clavier et se ferment avec Échap ; les cibles tactiles font 44 px.
+  Les lecteurs d’écran n’ont pas été essayés.
+
+#### Corrections (tous ces défauts existaient en beta.10)
+
+- En HTTP simple, les boutons de copie d’un job ne faisaient rien, et les liens d’invitation ou de
+  réinitialisation ne s’affichaient jamais.
+- Décocher « Liens uniquement » sans destination par défaut affichait une destination mais envoyait le job sans.
+- Un Prowlarr configuré mais injoignable était affiché comme non configuré.
+- Les annonces longues ne pouvaient pas être lues en entier.
+- Les refus connus du serveur sont traduits au lieu d’apparaître en anglais dans l’interface française.
+- L’image Docker n’embarque plus d’anciennes maquettes.
+
+#### Performances
+
+- Premier chargement : 156 Ko au lieu de 136 (Brotli), surtout à cause de la police. Le script d’entrée est un
+  peu plus petit.
+- Même nombre de requêtes et mêmes intervalles de rafraîchissement.
+- Avec des données fictives sur une seule machine, les pages sont prêtes à 6 % près de la beta.10 sur PostgreSQL,
+  et jusqu’à 17 % plus lentement sur SQLite (accueil avec 10 000 jobs, environ 30 ms).
+- Le plus grand élément de la page Jobs (LCP) apparaît plus tard : il arrive désormais avec les données.
+
+#### Limites connues (déjà présentes en beta.10)
+
+- Un job `.torrent` jamais démarré apparaît sous son identifiant.
+- Un échec d’envoi vers une destination, juste après le démarrage, peut être attribué au fournisseur.
+- Avec `WEB_CONCURRENCY` supérieur à 1, l’ajout d’un résultat Prowlarr peut être refusé comme expiré.
+- Les clients de l’API qui enregistrent un profil de fournisseur sans `name` ou `account_expires_at` les
+  réinitialisent.
+- Les règles de mot de passe n’apparaissent qu’au refus.
+- Le serveur écrit les événements de notification en anglais : Gotify, webhooks et e-mails d’événement les
+  reçoivent en anglais.
+
 ## v3.7.0-beta.10
 
 Changes since `v3.7.0-beta.9`. This release is about large job lists and about how a version gets published.

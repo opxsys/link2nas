@@ -106,7 +106,7 @@ This is not exhaustive QA. The goal is to catch regressions in critical flows be
 - [ ] Admin Runtime: test notification sends
 - [ ] Admin Cleanup: cleanup settings save and manual cleanup runs
 - [ ] Admin System Events: event list loads
-- [ ] Admin Maintenance: information displayed correctly
+- [ ] Admin Diagnostics: information displayed correctly
 
 ---
 
@@ -174,7 +174,7 @@ Requires a fresh database or an instance with `LINK2NAS_SINGLE_USER_MODE=true` i
 - [ ] Admin Security / Anti-Abuse table: only `qBittorrent Add` counter visible; all auth/account counters absent
 - [ ] Admin Security / Anti-Abuse: TTL fields for invitation, password reset, magic login, email verification absent; **Session Inactivity** field present
 - [ ] Sidebar: **Announcements** nav item absent
-- [ ] Announcements page (`/announcements`): redirects to Dashboard
+- [ ] Announcements page (`/announcements`): redirects to Home
 - [ ] Settings > API Keys: visible and usable (required for Prowlarr/qBittorrent)
 - [ ] Prowlarr / qBittorrent submission flow: works normally
 - [ ] Logout: does not block subsequent access (single-user mode bypasses token check)
@@ -269,7 +269,7 @@ Requires a standard (non-single-user) instance.
 
 ## N. Version / Release Metadata
 
-- [ ] App version is displayed in Admin > Maintenance (or equivalent) when `APP_VERSION` is set
+- [ ] App version is displayed in Admin > Diagnostics (and on the System Status page) when `APP_VERSION` is set
 - [ ] `APP_VERSION=unknown` is shown when not injected (expected for dev builds)
 - [ ] No inconsistent or outdated version strings found in README or docs
 - [ ] GHCR image tag is documented correctly (`ghcr.io/opxsys/link2nas:<TAG>`)

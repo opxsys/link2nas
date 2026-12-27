@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { getMe } from '@/api/me'
-import { ApiError } from '@/api/client'
 import type { MeProfile } from '@/api/me'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import AccountProfileCard from './AccountProfileCard'
 import AccountPasswordCard from './AccountPasswordCard'
@@ -13,6 +13,7 @@ export default function AccountSettings() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { t } = useI18n()
+  const errorText = useErrorText()
 
   useEffect(() => {
     let cancelled = false
@@ -20,7 +21,7 @@ export default function AccountSettings() {
       .then((data) => { if (!cancelled) setMe(data) })
       .catch((err) => {
         if (!cancelled)
-          setError(err instanceof ApiError ? err.message : t('accountLoadFailed'))
+          setError(errorText(err, t('accountLoadFailed')))
       })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
@@ -37,7 +38,7 @@ export default function AccountSettings() {
 
   if (error || !me) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         {error ?? t('accountUnavailable')}
       </div>

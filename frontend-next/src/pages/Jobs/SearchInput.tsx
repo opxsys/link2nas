@@ -29,7 +29,7 @@ export default function SearchInput({ value, onSearch }: { value: string; onSear
   }, [draft])
 
   return (
-    <div className="relative min-w-[180px] flex-1">
+    <div className="relative min-w-[140px] flex-1">
       <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <input
         type="search"
@@ -37,7 +37,7 @@ export default function SearchInput({ value, onSearch }: { value: string; onSear
         placeholder={t('searchJobsPlaceholder')}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        className="h-9 w-full rounded-md border border-input bg-card pl-8 pr-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring pointer-coarse:min-h-11"
         aria-label={t('ariaSearchJobs')}
       />
     </div>

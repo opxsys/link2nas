@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Loader2, AlertCircle, Plug } from 'lucide-react'
+import { Loader2, Plug } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
-import StatusBanner from '@/components/common/StatusBanner'
 import ApiKeyBadge from '@/components/common/ApiKeyBadge'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,9 +9,14 @@ import {
   testAdminProwlarr,
 } from '@/api/prowlarr'
 import type { ProwlarrConfigSafe } from '@/api/prowlarr'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import Notice from '@/components/common/Notice'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const INPUT = cn(FIELD, 'disabled:cursor-not-allowed')
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -59,7 +63,7 @@ export default function AdminProwlarr() {
       setFields(configToFields(data))
       setHasApiKey(data.has_api_key)
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadProwlarrFailed'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -97,7 +101,7 @@ export default function AdminProwlarr() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(err instanceof Error ? err.message : '')
     }
   }
 
@@ -112,7 +116,7 @@ export default function AdminProwlarr() {
         setTestStatus('ok')
         setTestMessage(
           result.version
-            ? `${t('adminProwlarrTestOk')} — v${result.version} — ${result.active_indexers ?? 0} indexers`
+            ? `${t('adminProwlarrTestOk')} — v${result.version} — ${result.active_indexers ?? 0} ${t('adminProwlarrIndexers')}`
             : t('adminProwlarrTestOk'),
         )
       } else {
@@ -121,29 +125,17 @@ export default function AdminProwlarr() {
       }
     } catch (err) {
       setTestStatus('failed')
-      setTestMessage(err instanceof Error ? err.message : t('adminProwlarrTestFailed'))
+      setTestMessage(err instanceof Error ? err.message : '')
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('loading')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('loading')} />
 
-  if (fetchError) {
+  if (fetchError !== null) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-        <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-medium">{t('adminLoadProwlarrFailed')}</p>
-          <p className="mt-0.5 text-xs">{fetchError}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-        </div>
-      </div>
+      <ServerError raw={fetchError} fallback={t('adminLoadProwlarrFailed')}>
+        <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+      </ServerError>
     )
   }
 
@@ -154,7 +146,7 @@ export default function AdminProwlarr() {
     <SectionCard title={t('adminProwlarrTitle')} description={t('adminProwlarrDesc')}>
       <form onSubmit={handleSave} className="flex flex-col gap-6">
 
-        <label className={`flex items-start gap-3 ${busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+        <label className={`flex items-start gap-3 pointer-coarse:py-2 ${busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
           <input
             type="checkbox"
             checked={fields.enabled}
@@ -235,21 +227,20 @@ export default function AdminProwlarr() {
             <p className="text-xs text-muted-foreground">{t('prowlarrSaveBeforeTest')}</p>
           )}
           {!dirty && !testable && fields.enabled && (
-            <p className="text-xs text-amber-700 dark:text-amber-400">{t('adminProwlarrNotTestable')}</p>
+            <p className="text-xs text-warning">{t('adminProwlarrNotTestable')}</p>
           )}
         </div>
 
         {saveStatus === 'saved' && (
-          <StatusBanner color="green" message={saveMessage} onDismiss={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }} />
+          <Notice tone="success" text={saveMessage}
+            onDismiss={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }} />
         )}
         {saveStatus === 'error' && (
-          <StatusBanner color="red" message={saveMessage} onDismiss={() => setSaveStatus('idle')} />
+          <ServerError raw={saveMessage} fallback={t('saveFailed')} onDismiss={() => setSaveStatus('idle')} />
         )}
-        {testStatus === 'ok' && (
-          <StatusBanner color="green" message={testMessage} onDismiss={() => setTestStatus('idle')} />
-        )}
+        {testStatus === 'ok' && <Notice tone="success" text={testMessage} onDismiss={() => setTestStatus('idle')} />}
         {testStatus === 'failed' && (
-          <StatusBanner color="red" message={testMessage} onDismiss={() => setTestStatus('idle')} />
+          <ServerError raw={testMessage} fallback={t('adminProwlarrTestFailed')} onDismiss={() => setTestStatus('idle')} />
         )}
 
       </form>

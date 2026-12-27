@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/i18n'
+import { jobWords } from '@/lib/serverMessages/jobs'
 import { getJob } from '@/api/jobs'
 import { ApiError } from '@/api/client'
 import { keepUnchanged } from '@/lib/keepUnchanged'
@@ -12,7 +13,7 @@ import type { JobPage, RealJob } from '@/api/jobs'
  * filter the list shows; its details always come from GET /api/v2/jobs/<id>.
  */
 export function useSelectedJob() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null)
   const [detail, setDetail] = useState<RealJob | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
@@ -65,7 +66,7 @@ export function useSelectedJob() {
     } catch (err) {
       if (stale()) return
       if (err instanceof ApiError && err.status === 404) setId(null) // deleted elsewhere
-      else if (!detailRef.current) setDetailError(err instanceof ApiError ? err.message : t('detailsLoadFailed'))
+      else if (!detailRef.current) setDetailError(err instanceof ApiError ? jobWords(err.message, lang, t('detailsLoadFailed')) : t('detailsLoadFailed'))
     } finally {
       window.clearTimeout(timeout)
       if (request.current?.controller === controller) request.current = null

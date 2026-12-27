@@ -1,0 +1,144 @@
+/* Design tokens of the five theme settings (see DESIGN.md), as RGB channels.
+   "auto" is not a class: it resolves to the light or the dark block. */
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 251 251 252;
+    --foreground: 24 35 58;
+    --card: 255 255 255;
+    --card-foreground: 24 35 58;
+    --popover: 255 255 255;
+    --popover-foreground: 24 35 58;
+    --muted: 238 240 245;
+    --muted-foreground: 74 84 104;
+    --secondary: 238 240 245;
+    --secondary-foreground: 24 35 58;
+    --accent: 238 240 245;
+    --accent-foreground: 24 35 58;
+    --border: 214 218 228;
+    --input: 214 218 228;
+
+    /* Links, focus, active tab, selected row */
+    --primary: 31 74 134;
+    --primary-foreground: 255 255 255;
+    --primary-soft: 229 237 248;
+    --ring: 31 74 134;
+    /* The one main action of a screen */
+    --action: 255 138 61;
+    --action-foreground: 42 18 0;
+
+    /* Statuses, always with an icon and words */
+    --success: 23 96 59;
+    --success-soft: 224 241 232;
+    --warning: 122 77 0;
+    --warning-soft: 251 239 211;
+    --destructive: 163 33 27;
+    --destructive-foreground: 255 255 255;
+    --destructive-soft: 251 230 228;
+    --progress: 86 58 148;
+    --progress-soft: 236 231 248;
+
+    /* Side menu */
+    --sidebar: 24 35 58;
+    --sidebar-foreground: 255 255 255;
+    --sidebar-muted: 196 203 219;
+    --sidebar-active: 51 65 95;
+    --sidebar-border: 51 65 95;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 17 21 31;
+    --foreground: 237 240 246;
+    --card: 25 31 44;
+    --card-foreground: 237 240 246;
+    --popover: 25 31 44;
+    --popover-foreground: 237 240 246;
+    --muted: 34 42 58;
+    --muted-foreground: 173 182 200;
+    --secondary: 34 42 58;
+    --secondary-foreground: 237 240 246;
+    --accent: 34 42 58;
+    --accent-foreground: 237 240 246;
+    --border: 53 63 85;
+    --input: 53 63 85;
+
+    --primary: 158 195 245;
+    --primary-foreground: 11 28 51;
+    --primary-soft: 34 54 83;
+    --ring: 158 195 245;
+    --action: 255 154 87;
+    --action-foreground: 42 18 0;
+
+    --success: 127 211 164;
+    --success-soft: 16 48 31;
+    --warning: 240 194 106;
+    --warning-soft: 51 38 10;
+    --destructive: 255 157 148;
+    --destructive-foreground: 28 6 4;
+    --destructive-soft: 58 22 19;
+    --progress: 195 173 245;
+    --progress-soft: 36 26 64;
+
+    --sidebar: 8 11 18;
+    --sidebar-foreground: 255 255 255;
+    --sidebar-muted: 173 182 200;
+    --sidebar-active: 42 52 72;
+    --sidebar-border: 42 52 72;
+  }
+
+  .high-contrast {
+    --background: 255 255 255;
+    --foreground: 0 0 0;
+    --card: 255 255 255;
+    --card-foreground: 0 0 0;
+    --popover: 255 255 255;
+    --popover-foreground: 0 0 0;
+    --muted: 240 240 240;
+    --muted-foreground: 31 31 31;
+    --secondary: 240 240 240;
+    --secondary-foreground: 0 0 0;
+    --accent: 240 240 240;
+    --accent-foreground: 0 0 0;
+    --border: 0 0 0;
+    --input: 0 0 0;
+
+    --primary: 0 37 122;
+    --primary-foreground: 255 255 255;
+    --primary-soft: 227 233 255;
+    --ring: 0 37 122;
+    --action: 0 37 122;
+    --action-foreground: 255 255 255;
+
+    --success: 11 74 38;
+    --warning: 92 57 0;
+    --destructive: 138 0 0;
+    --destructive-foreground: 255 255 255;
+    --progress: 0 48 122;
+
+    --sidebar: 0 0 0;
+    --sidebar-foreground: 255 255 255;
+    --sidebar-muted: 255 255 255;
+    --sidebar-active: 58 58 58;
+    --sidebar-border: 0 0 0;
+  }
+
+  /* Success turns blue and failure orange; the tangerine action gives way to
+     blue so that it cannot be mistaken for a failure. */
+  .colorblind {
+    --primary: 31 78 121;
+    --primary-soft: 224 236 247;
+    --ring: 31 78 121;
+    --action: 31 78 121;
+    --action-foreground: 255 255 255;
+
+    --success: 11 90 140;
+    --success-soft: 223 238 248;
+    --destructive: 143 66 0;
+    --destructive-soft: 253 234 217;
+    --progress: 75 58 143;
+    --progress-soft: 236 233 250;
+  }
+}

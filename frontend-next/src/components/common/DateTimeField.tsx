@@ -2,8 +2,10 @@ import { useRef } from 'react'
 import { X, CalendarDays } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT_CLS = 'h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT_CLS = cn(FIELD, 'w-auto min-w-0 flex-1')
 const LABEL_CLS = 'mb-1.5 block text-xs font-medium text-foreground'
 
 interface Props {

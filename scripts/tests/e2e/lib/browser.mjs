@@ -27,7 +27,7 @@ export async function openBrowser() {
       await page.click('form button[type=submit]')
     },
     async signOut() {
-      await page.click('header button[aria-haspopup=menu]')
+      await page.click('button[data-account]')
       await page.getByText('Sign out', { exact: true }).click()
       await at('/login')
     },

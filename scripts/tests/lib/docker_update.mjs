@@ -82,7 +82,8 @@ const loads = tabNew.loads
 // A page this browser never fetched: the ones it has stay usable from its cache.
 // The title of the top bar shows before the page does: wait for the reload itself.
 const reloaded = tabNew.waitForEvent('load', { timeout: 30000 })
-await tabNew.locator('a[href="/notifications"]').first().click()
+await tabNew.click('button[data-menu]')
+await tabNew.getByRole('dialog').locator('a[href="/notifications"]').click()
 await reloaded
 await tabNew.waitForSelector('a[href="/settings"]')
 assert.equal(new URL(tabNew.url()).pathname, '/notifications')

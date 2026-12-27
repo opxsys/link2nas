@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Loader2, XCircle, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Notice from '@/components/common/Notice'
+import { useSay } from '@/lib/serverMessages/useSay'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import DateTimeField from '@/components/common/DateTimeField'
@@ -7,8 +9,9 @@ import { createUser } from '@/api/admin-users'
 import { useSmtpStatus } from '@/lib/useSmtpStatus'
 import type { CreateUserResponse } from './admin.types'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 const SELECT = INPUT
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
@@ -21,6 +24,7 @@ interface Props {
 
 export default function AdminUserCreate({ onSave, onCancel }: Props) {
   const { t } = useI18n()
+  const say = useSay()
   const { smtpAvailable } = useSmtpStatus()
   const [mode, setMode] = useState<'password' | 'invitation'>('invitation')
   const [email, setEmail] = useState('')
@@ -64,9 +68,9 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
   return (
     <SectionCard title={t('adminCreateUserTitle')}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           {(['invitation', 'password'] as const).map((m) => (
-            <label key={m} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label key={m} className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="radio" name="mode" value={m} checked={mode === m}
                 onChange={() => setMode(m)} className={CHECK} />
               {m === 'invitation' ? t('adminInvitationLinkMode') : t('adminSetPasswordNow')}
@@ -106,7 +110,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
               <input id="cu-pw" type="password" className={INPUT} value={password} disabled={saving}
                 required autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
             </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input type="checkbox" className={CHECK} checked={forcePasswordChange} disabled={saving}
                 onChange={(e) => setForcePasswordChange(e.target.checked)} />
               {t('adminForcePasswordChange')}
@@ -127,7 +131,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
             [emailVerified, setEmailVerified, 'cu-verified', t('adminMarkEmailVerifiedChk')],
             [canUseLocalSpace, setCanUseLocalSpace, 'cu-space', t('adminCanUseLocalSpace')],
           ] as [boolean, (v: boolean) => void, string, string][]).map(([val, setter, id, label]) => (
-            <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
               <input id={id} type="checkbox" className={CHECK} checked={val} disabled={saving}
                 onChange={(e) => setter(e.target.checked)} />
               {label}
@@ -136,7 +140,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
         </div>
 
         {mode === 'invitation' && !smtpAvailable && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">
+          <p className="text-xs text-warning">
             {t('adminSmtpInviteWarning')}
           </p>
         )}
@@ -150,20 +154,7 @@ export default function AdminUserCreate({ onSave, onCancel }: Props) {
             {t('cancel')}
           </Button>
         </div>
-        {error && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{error}</span>
-            <button
-              type="button"
-              onClick={() => setError('')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label={t('dismiss')}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        {error && <Notice tone="error" {...say(error, t('adminUserCreateFailed'))} onDismiss={() => setError('')} />}
       </form>
     </SectionCard>
   )

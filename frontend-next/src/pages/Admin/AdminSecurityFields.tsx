@@ -2,8 +2,10 @@ import SectionCard from '@/components/common/SectionCard'
 import type { SecurityTokenTtl, SecurityPasswordPolicy } from './admin.types'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const NUM = 'h-9 w-24 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const NUM = cn(FIELD, 'w-24')
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
 const ROW = 'flex items-center justify-between gap-4'
 const CHECK_ROW = 'flex items-center gap-2.5'

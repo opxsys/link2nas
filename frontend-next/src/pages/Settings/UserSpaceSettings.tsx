@@ -3,24 +3,21 @@ import { Copy, Check, Trash2, Loader2, AlertCircle, File, ExternalLink } from 'l
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getPublicSpace } from '@/api/user-space'
-import { ApiError } from '@/api/client'
 import type { PublicSpace } from '@/api/user-space'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
+import { copyText } from '@/lib/copyText'
 import { useI18n } from '@/i18n'
 import UserSpaceCleanupModal from './UserSpaceCleanupModal'
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024)            return `${bytes} B`
-  if (bytes < 1024 * 1024)    return `${(bytes / 1024).toFixed(1)} KB`
-  if (bytes < 1024 ** 3)      return `${(bytes / 1024 ** 2).toFixed(1)} MB`
-  return `${(bytes / 1024 ** 3).toFixed(2)} GB`
-}
+import { writeBytes } from '@/lib/formatBytes'
 
 export default function UserSpaceSettings() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const errorText = useErrorText()
   const [space, setSpace] = useState<PublicSpace | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [showCleanup, setShowCleanup] = useState(false)
 
   const load = useCallback(async () => {
@@ -29,7 +26,7 @@ export default function UserSpaceSettings() {
     try {
       setSpace(await getPublicSpace())
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('spaceLoadFailed'))
+      setError(errorText(err, t('spaceLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -39,9 +36,11 @@ export default function UserSpaceSettings() {
 
   async function copyUrl() {
     if (!space?.url) return
-    await navigator.clipboard.writeText(space.url)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    // Refused: the address stays selectable.
+    const done = await copyText(space.url)
+    setCopyFailed(!done)
+    setCopied(done)
+    if (done) setTimeout(() => setCopied(false), 2000)
   }
 
   if (loading) {
@@ -55,7 +54,7 @@ export default function UserSpaceSettings() {
 
   if (error || !space) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         {error ?? t('spaceUnavailable')}
       </div>
@@ -82,14 +81,14 @@ export default function UserSpaceSettings() {
         <div className="flex flex-col gap-4">
           <div>
             <p className="mb-1.5 text-xs font-medium text-foreground">{t('publicUrl')}</p>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 truncate rounded bg-muted px-3 py-2 font-mono text-xs text-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="min-w-0 grow basis-48 break-all rounded bg-muted px-3 py-2 font-mono text-xs text-foreground">
                 {space.url}
               </code>
               <Button variant="outline" size="icon" className="h-8 w-8 shrink-0"
                 onClick={copyUrl} aria-label={t('ariaCopyPublicUrl')}>
                 {copied
-                  ? <Check size={13} className="text-green-600 dark:text-green-400" aria-hidden="true" />
+                  ? <Check size={13} className="text-success" aria-hidden="true" />
                   : <Copy size={13} aria-hidden="true" />}
               </Button>
               <Button variant="outline" size="icon" className="h-8 w-8 shrink-0"
@@ -99,16 +98,17 @@ export default function UserSpaceSettings() {
                 <ExternalLink size={13} aria-hidden="true" />
               </Button>
             </div>
+            {copyFailed && <p role="alert" className="mt-1.5 text-xs text-destructive">{t('copyFailed')}</p>}
           </div>
 
-          <div className="flex gap-6 text-sm">
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <p>
               <span className="text-muted-foreground">{t('labelFiles')} </span>
               <span className="font-medium text-foreground">{space.file_count}</span>
             </p>
             <p>
               <span className="text-muted-foreground">{t('labelTotalSize')} </span>
-              <span className="font-medium text-foreground">{formatBytes(space.total_size_bytes)}</span>
+              <span className="font-medium text-foreground">{writeBytes(space.total_size_bytes, lang, { precise: true })}</span>
             </p>
           </div>
         </div>
@@ -120,11 +120,11 @@ export default function UserSpaceSettings() {
             {space.files.map((file) => (
               <li key={file.relative_path} className="flex items-center gap-3 py-2.5">
                 <File size={13} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">
+                <span className="min-w-0 flex-1 break-all font-mono text-xs text-foreground">
                   {file.relative_path}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatBytes(file.size_bytes)}
+                  {writeBytes(file.size_bytes, lang, { precise: true })}
                 </span>
               </li>
             ))}

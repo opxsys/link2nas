@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '@/i18n'
+import { jobWords } from '@/lib/serverMessages/jobs'
 import { cloneWithProvider, deleteJob as apiDeleteJob } from '@/api/jobs'
 import { listProviderConfigs } from '@/api/provider-configs'
 import { ApiError } from '@/api/client'
@@ -12,7 +13,7 @@ import type { JobActionPayload } from './jobActions'
 import type { ProviderConfig } from '@/api/provider-configs'
 
 export function useJobsState() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { query, ready, setQuery } = useJobsQuery()
   const selection = useSelectedJob()
   const list = useJobPage(ready ? toApiQuery(query) : null, (page, reason) =>
@@ -51,7 +52,7 @@ export function useJobsState() {
       }
       void list.refresh('sync')
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : t('actionFailed'))
+      setActionError(err instanceof ApiError ? jobWords(err.message, lang, t('actionFailed')) : t('actionFailed'))
     } finally {
       setActionPending(null)
     }
@@ -65,7 +66,7 @@ export function useJobsState() {
       if (selection.selectedIdRef.current === jobId) selection.clearSelection()
       await list.refresh('sync')
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : t('deleteFailed'))
+      setActionError(err instanceof ApiError ? jobWords(err.message, lang, t('deleteFailed')) : t('deleteFailed'))
     } finally {
       setActionPending(null)
       setDeletePendingId(null)

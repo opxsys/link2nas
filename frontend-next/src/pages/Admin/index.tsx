@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ComponentType } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { Loader2, ShieldOff } from 'lucide-react'
+import { ShieldOff } from 'lucide-react'
 import PageHeader from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { getMe } from '@/api/me'
 import { useI18n } from '@/i18n'
-import AdminNav from './AdminNav'
+import SectionNav from '@/components/layout/SectionNav'
+import Loading from '@/components/common/Loading'
+import { adminPath, FAMILIES, resolveAdminSection } from './admin.sections'
 import AdminOverview from './AdminOverview'
 import AdminUsers from './AdminUsers'
 import AdminAnnouncements from './AdminAnnouncements'
@@ -23,14 +25,20 @@ import AdminProwlarr from './AdminProwlarr'
 import AdminNotifications from './AdminNotifications'
 import type { AdminSection } from './admin.types'
 
-const VALID_SECTIONS: AdminSection[] = [
-  'overview', 'general', 'users', 'announcements', 'emails',
-  'security', 'timeouts', 'runtime', 'notifications', 'cleanup', 'system-events', 'maintenance', 'sso',
-  'identity-proxy', 'prowlarr',
-]
-
-function toSection(raw: string | null): AdminSection {
-  return VALID_SECTIONS.includes(raw as AdminSection) ? (raw as AdminSection) : 'overview'
+const PAGES: Record<Exclude<AdminSection, 'overview' | 'announcements'>, ComponentType> = {
+  users: AdminUsers,
+  emails: AdminEmails,
+  security: AdminSecurity,
+  runtime: AdminRuntime,
+  notifications: AdminNotifications,
+  cleanup: AdminCleanup,
+  'system-events': AdminSystemEvents,
+  maintenance: AdminMaintenance,
+  general: AdminGeneral,
+  timeouts: AdminTimeouts,
+  sso: AdminSso,
+  'identity-proxy': AdminIdentityProxy,
+  prowlarr: AdminProwlarr,
 }
 
 type AuthState = 'loading' | 'allowed' | 'denied'
@@ -40,11 +48,7 @@ export default function Admin() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
-  const initialSection = toSection(searchParams.get('section'))
-  const initialAction = searchParams.get('action') ?? ''
-
   const [authState, setAuthState] = useState<AuthState>('loading')
-  const [activeSection, setActiveSection] = useState<AdminSection>(initialSection)
   const [singleUserMode, setSingleUserMode] = useState(false)
 
   useEffect(() => {
@@ -56,27 +60,7 @@ export default function Admin() {
       .catch(() => setAuthState('denied'))
   }, [])
 
-  const SINGLE_USER_HIDDEN: AdminSection[] = ['users', 'announcements', 'sso', 'identity-proxy']
-
-  // Redirect URL-driven hidden sections to overview in single-user mode
-  useEffect(() => {
-    if (singleUserMode && SINGLE_USER_HIDDEN.includes(activeSection)) {
-      setActiveSection('overview')
-    }
-  }, [singleUserMode, activeSection]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const hiddenInSingleUser =
-    singleUserMode && SINGLE_USER_HIDDEN.includes(activeSection)
-  const effectiveSection: AdminSection = hiddenInSingleUser ? 'overview' : activeSection
-
-  if (authState === 'loading') {
-    return (
-      <div className="flex items-center gap-2 py-16 text-sm text-muted-foreground">
-        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-        {t('adminVerifyingAccess')}
-      </div>
-    )
-  }
+  if (authState === 'loading') return <Loading label={t('adminVerifyingAccess')} />
 
   if (authState === 'denied') {
     return (
@@ -93,33 +77,29 @@ export default function Admin() {
     )
   }
 
+  const section = resolveAdminSection(searchParams.get('section'), singleUserMode)
+  const Page = section === 'overview' || section === 'announcements' ? null : PAGES[section]
+
   return (
     <>
       <PageHeader title={t('navAdmin')} description={t('adminDesc')} />
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <AdminNav activeSection={effectiveSection} onSelect={setActiveSection} singleUserMode={singleUserMode} />
-        <div className="min-w-0 flex-1">
-          {effectiveSection === 'overview'      && <AdminOverview singleUserMode={singleUserMode} />}
-          {effectiveSection === 'users'         && <AdminUsers />}
-          {effectiveSection === 'announcements' && (
-            <AdminAnnouncements
-              openCreate={initialSection === 'announcements' && initialAction === 'create'}
-            />
-          )}
-          {activeSection === 'emails'        && <AdminEmails />}
-          {activeSection === 'security'      && <AdminSecurity />}
-          {activeSection === 'runtime'       && <AdminRuntime />}
-          {activeSection === 'notifications' && <AdminNotifications />}
-          {activeSection === 'cleanup'       && <AdminCleanup />}
-          {activeSection === 'system-events' && <AdminSystemEvents />}
-          {activeSection === 'maintenance'   && <AdminMaintenance />}
-          {activeSection === 'general'       && <AdminGeneral />}
-          {activeSection === 'timeouts'      && <AdminTimeouts />}
-          {activeSection === 'sso'             && <AdminSso />}
-          {activeSection === 'identity-proxy' && <AdminIdentityProxy />}
-          {activeSection === 'prowlarr'       && <AdminProwlarr />}
-        </div>
-      </div>
+      <SectionNav
+        active={section}
+        selectLabel={t('adminSection')}
+        navLabel={t('ariaAdminSections')}
+        groups={FAMILIES
+          .map((family) => ({
+            label: family.labelKey && t(family.labelKey),
+            items: family.sections
+              .filter((item) => !(singleUserMode && item.multiUser))
+              .map((item) => ({ id: item.id, icon: item.icon, label: t(item.labelKey), to: adminPath(item.id) })),
+          }))
+          .filter((family) => family.items.length > 0)}
+      >
+        {section === 'overview' && <AdminOverview singleUserMode={singleUserMode} />}
+        {section === 'announcements' && <AdminAnnouncements openCreate={searchParams.get('action') === 'create'} />}
+        {Page && <Page />}
+      </SectionNav>
     </>
   )
 }

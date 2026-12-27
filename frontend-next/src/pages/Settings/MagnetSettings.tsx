@@ -70,7 +70,7 @@ export default function MagnetSettings() {
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium text-foreground">{t('magnetAfterTitle')}</legend>
             {(['stay', 'back'] as const).map((choice) => (
-              <label key={choice} className="flex items-center gap-2 text-sm text-foreground">
+              <label key={choice} className="flex items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11">
                 <input
                   type="radio"
                   name="magnet-after"

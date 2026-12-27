@@ -16,7 +16,6 @@ vi.mock('@/api/provider-configs', () => ({ listProviderConfigs: vi.fn(async () =
 vi.mock('@/api/destination-configs', () => ({ listDestinationConfigs: vi.fn(async () => []) }))
 // Only these two exist: any other job call would fail the test.
 vi.mock('@/api/jobs', () => ({ listJobPage: vi.fn(), getJobDayCounts: vi.fn() }))
-vi.mock('@/pages/Dashboard/DashboardConfigGrid', () => ({ default: () => null }))
 
 const item = (n: number) => ({
   id: `job-${n}`, name: `Release ${n}`, status: 'completed', provider_name: 'realdebrid',

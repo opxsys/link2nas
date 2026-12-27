@@ -27,6 +27,8 @@ export interface DashboardState {
   error: string | null
   canViewStorage: boolean
   refresh: () => void
+  /** The jobs and counts alone, after something was sent. */
+  refreshJobs: () => void
 }
 
 async function fetchMaintenance(): Promise<{ data: MaintenanceStatus | null; canView: boolean }> {
@@ -93,6 +95,8 @@ export function useDashboardData(): DashboardState {
 
   useMagnetJobs(() => { void refreshJobs('sync') })
 
+  const reloadJobs = useCallback(() => { void refreshJobs('manual') }, [refreshJobs])
+
   const refresh = useCallback(() => {
     void loadConfig()
     void refreshJobs('manual')
@@ -100,6 +104,6 @@ export function useDashboardData(): DashboardState {
 
   return {
     controlCenter, recentJobs, dayCounts, maintenance, providers, destinations,
-    loading: !(settled.config && settled.jobs), error, canViewStorage, refresh,
+    loading: !(settled.config && settled.jobs), error, canViewStorage, refresh, refreshJobs: reloadJobs,
   }
 }

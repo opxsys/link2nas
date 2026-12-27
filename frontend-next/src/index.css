@@ -1,155 +1,9 @@
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@layer base {
-  /* ─── Light (default) ─────────────────────────────────────────────────── */
-  :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-
-    --primary: 217 91% 50%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-
-    --accent: 210 40% 93%;
-    --accent-foreground: 222 47% 11%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 50%;
-
-    --sidebar: 220 20% 97%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-border: 214 32% 91%;
-
-    --radius: 0.5rem;
-  }
-
-  /* ─── Dark ────────────────────────────────────────────────────────────── */
-  .dark {
-    --background: 222 47% 8%;
-    --foreground: 210 40% 96%;
-
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 96%;
-
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 96%;
-
-    --primary: 217 91% 62%;
-    --primary-foreground: 222 47% 8%;
-
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 96%;
-
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 60%;
-
-    --accent: 217 33% 20%;
-    --accent-foreground: 210 40% 96%;
-
-    --destructive: 0 62% 52%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 217 91% 62%;
-
-    --sidebar: 222 47% 10%;
-    --sidebar-foreground: 210 40% 96%;
-    --sidebar-border: 217 33% 20%;
-  }
-
-  /* ─── High Contrast ───────────────────────────────────────────────────── */
-  .high-contrast {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
-
-    --primary: 220 100% 35%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 0 0% 90%;
-    --secondary-foreground: 0 0% 0%;
-
-    --muted: 0 0% 90%;
-    --muted-foreground: 0 0% 20%;
-
-    --accent: 0 0% 90%;
-    --accent-foreground: 0 0% 0%;
-
-    --destructive: 0 100% 38%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 0%;
-    --input: 0 0% 0%;
-    --ring: 220 100% 35%;
-
-    --sidebar: 0 0% 100%;
-    --sidebar-foreground: 0 0% 0%;
-    --sidebar-border: 0 0% 0%;
-  }
-
-  /* ─── Colorblind-friendly ─────────────────────────────────────────────── */
-  /* Warm cream background + orange/amber primary replaces the blue primary.
-     Orange and blue are distinguishable by all common forms of color blindness.
-     Status badges already use icon + label + color triple-coding, so they remain
-     accessible without further overrides. */
-  .colorblind {
-    --background: 45 28% 97%;
-    --foreground: 222 47% 11%;
-
-    --card: 45 20% 99%;
-    --card-foreground: 222 47% 11%;
-
-    --popover: 45 20% 99%;
-    --popover-foreground: 222 47% 11%;
-
-    /* Orange/amber primary — avoids red–green confusion, clearly ≠ blue light mode */
-    --primary: 28 90% 46%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 45 22% 93%;
-    --secondary-foreground: 222 47% 11%;
-
-    --muted: 45 22% 93%;
-    --muted-foreground: 215 16% 47%;
-
-    --accent: 45 22% 90%;
-    --accent-foreground: 222 47% 11%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 45 18% 87%;
-    --input: 45 18% 87%;
-    --ring: 28 90% 46%;
-
-    --sidebar: 45 22% 95%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-border: 45 18% 87%;
-  }
-}
 
 @layer base {
   * {
@@ -161,6 +15,26 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input,
+  select,
+  textarea {
+    accent-color: rgb(var(--primary));
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--muted-foreground));
+  }
+
+  ::selection {
+    background: rgb(var(--primary));
+    color: rgb(var(--primary-foreground));
+  }
+
   /* Visible keyboard focus for all interactive elements */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring rounded-sm;
@@ -169,6 +43,21 @@
   /* Stronger focus ring in high contrast mode */
   .high-contrast :focus-visible {
     outline-width: 3px;
-    outline-color: hsl(var(--foreground));
+    outline-color: rgb(var(--foreground));
   }
+
+  /* On the dark side menu the ring takes the menu's own text colour. */
+  .on-sidebar :focus-visible {
+    outline-color: rgb(var(--sidebar-foreground));
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+/* A checkbox or radio and its label form one touch target (DESIGN.md, 44 px). */
+@media (pointer: coarse) {
+  input[type='checkbox'] + label,
+  input[type='radio'] + label { display: flex; min-height: 2.75rem; flex: 1; align-items: center; }
 }

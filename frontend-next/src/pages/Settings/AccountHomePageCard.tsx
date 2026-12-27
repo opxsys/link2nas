@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, X } from 'lucide-react'
+import { CheckCircle2, XCircle, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { updateIntegrationSettings } from '@/api/integration-settings'
@@ -9,9 +9,13 @@ import {
   isProwlarrAvailable,
 } from '@/lib/useIntegrationSettings'
 import { useAppInfo } from '@/lib/useAppInfo'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
+import DismissButton from '@/components/common/DismissButton'
 
-const SELECT = 'h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const SELECT = cn(FIELD, 'w-auto disabled:cursor-not-allowed')
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -20,6 +24,7 @@ const KNOWN_PAGES = new Set(['dashboard', 'jobs', 'prowlarr'])
 
 export default function AccountHomePageCard() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const { settings, loading } = useIntegrationSettings()
   const { appInfo } = useAppInfo()
   const appName = appInfo.app_name || 'Link2NAS'
@@ -51,7 +56,7 @@ export default function AccountHomePageCard() {
       successTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(errorText(err, t('saveFailed')))
     }
   }
 
@@ -78,7 +83,7 @@ export default function AccountHomePageCard() {
           <p className="mt-1.5 text-xs text-muted-foreground">
             {t('homePageDescPre')} {appName}.
             {!prowlarrEnabled && homePage === 'prowlarr' && (
-              <span className="ml-1 text-amber-600 dark:text-amber-400">
+              <span className="ml-1 text-warning">
                 {t('prowlarrFallbackNote')}
               </span>
             )}
@@ -87,25 +92,21 @@ export default function AccountHomePageCard() {
 
         <div className="flex flex-col gap-3">
           <div>
-            <Button size="sm" onClick={handleSave} disabled={busy}>
+            <Button size="sm" variant="outline" onClick={handleSave} disabled={busy}>
               {busy && <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />}
               {t('save')}
             </Button>
           </div>
           {saveStatus === 'saved' && (
-            <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+            <div className="flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2.5 text-sm text-success">
               <span className="flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true" /> {saveMessage}</span>
-              <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-                <X size={14} aria-hidden="true" />
-              </button>
+              <DismissButton onClick={() => setSaveStatus('idle')} />
             </div>
           )}
           {saveStatus === 'error' && (
-            <div className="flex items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+            <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2.5 text-sm text-destructive">
               <span className="flex items-center gap-2"><XCircle size={14} aria-hidden="true" /> {saveMessage}</span>
-              <button onClick={() => setSaveStatus('idle')} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-                <X size={14} aria-hidden="true" />
-              </button>
+              <DismissButton onClick={() => setSaveStatus('idle')} />
             </div>
           )}
         </div>

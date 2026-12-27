@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Search, Loader2, ChevronDown, X } from 'lucide-react'
+import { Search, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { PROWLARR_CATEGORIES, groupedCategories } from './prowlarr.categories'
 import type { ProwlarrIndexer } from '@/api/prowlarr'
 import type { SearchFilters, PeriodFilter, SearchStatus } from './prowlarr.types'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
+import FilterDropdown from './FilterDropdown'
 
-const INPUT_CLS = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const INPUT_CLS = cn(FIELD, 'disabled:cursor-not-allowed')
 
 interface Props {
   filters: SearchFilters
@@ -114,9 +117,9 @@ export default function ProwlarrSearchForm({
             placeholder={t('prowlarrSearchQueryPlaceholder')}
             disabled={searching}
             aria-label={t('prowlarrSearchQuery')}
-            className={INPUT_CLS + ' flex-1'}
+            className={cn(INPUT_CLS, 'min-w-0 flex-1')}
           />
-          <Button type="submit" size="sm" disabled={!canSearch}>
+          <Button type="submit" disabled={!canSearch}>
             {searching
               ? <Loader2 size={13} className="mr-1.5 animate-spin" aria-hidden="true" />
               : <Search size={13} className="mr-1.5" aria-hidden="true" />}
@@ -124,7 +127,7 @@ export default function ProwlarrSearchForm({
           </Button>
         </div>
         {blockError && (
-          <p className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-destructive">
             {t('prowlarrSearchBlockedMsg')}
           </p>
         )}
@@ -136,13 +139,13 @@ export default function ProwlarrSearchForm({
       </div>
 
       {/* Filter row */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="relative flex flex-wrap items-center gap-2">
         <select
           value={filters.period}
           onChange={(e) => setField('period', e.target.value as PeriodFilter)}
           disabled={searching}
           aria-label={t('prowlarrPeriodLabel')}
-          className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+          className={cn(FIELD, 'w-auto')}
         >
           {PERIOD_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
@@ -157,7 +160,7 @@ export default function ProwlarrSearchForm({
           <div className="max-h-64 overflow-y-auto p-1">
             {Object.entries(grouped).map(([group, cats]) => (
               <div key={group}>
-                <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="px-2 py-1 text-xs font-semibold text-muted-foreground">
                   {group}
                 </p>
                 {cats.map((cat) => {
@@ -169,7 +172,7 @@ export default function ProwlarrSearchForm({
                       key={cat.id}
                       title={cat.label}
                       className={[
-                        'flex cursor-pointer items-center gap-2 rounded py-1 text-xs hover:bg-muted/60',
+                        'flex cursor-pointer items-center gap-2 rounded py-1 text-sm hover:bg-muted pointer-coarse:min-h-11',
                         isChild ? 'pl-6 pr-2 text-muted-foreground' : 'px-2',
                       ].join(' ')}
                     >
@@ -177,7 +180,7 @@ export default function ProwlarrSearchForm({
                         type="checkbox"
                         checked={filters.categories.includes(cat.id)}
                         onChange={() => toggleCategory(cat.id)}
-                        className="h-3 w-3 shrink-0 accent-primary"
+                        className="h-4 w-4 shrink-0 accent-primary"
                       />
                       {display}
                     </label>
@@ -185,7 +188,7 @@ export default function ProwlarrSearchForm({
                 })}
               </div>
             ))}
-            <p className="border-t border-border px-2 pb-1 pt-2 text-[10px] text-muted-foreground">
+            <p className="border-t border-border px-2 pb-1 pt-2 text-xs text-muted-foreground">
               {t('prowlarrCategoryHint')}
             </p>
           </div>
@@ -201,12 +204,12 @@ export default function ProwlarrSearchForm({
           ) : (
             <div className="max-h-48 overflow-y-auto p-1">
               {enabledIndexers.map((idx) => (
-                <label key={idx.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-muted/60">
+                <label key={idx.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted pointer-coarse:min-h-11">
                   <input
                     type="checkbox"
                     checked={filters.indexer_ids.includes(idx.id)}
                     onChange={() => toggleId('indexer_ids', idx.id)}
-                    className="h-3 w-3 accent-primary"
+                    className="h-4 w-4 shrink-0 accent-primary"
                   />
                   {idx.name}
                 </label>
@@ -216,68 +219,17 @@ export default function ProwlarrSearchForm({
         </FilterDropdown>
 
         {hasFilters && (
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="ghost"
             onClick={() => onFiltersChange({ ...filters, period: 'all', categories: [], indexer_ids: [] })}
-            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           >
-            <X size={11} aria-hidden="true" />
+            <X size={12} aria-hidden="true" />
             {t('prowlarrFiltersClear')}
-          </button>
+          </Button>
         )}
       </div>
     </form>
-  )
-}
-
-// ── Internal: generic multi-select dropdown ───────────────────────────────────
-
-interface DropdownProps {
-  label: string
-  active: boolean
-  disabled?: boolean
-  children: React.ReactNode
-}
-
-function FilterDropdown({ label, active, disabled, children }: DropdownProps) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open])
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => { if (!disabled) setOpen((v) => !v) }}
-        disabled={disabled}
-        className={[
-          'inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs transition-colors',
-          active
-            ? 'border-primary bg-primary/10 text-primary'
-            : 'border-input bg-background text-muted-foreground hover:text-foreground',
-          disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
-        ].join(' ')}
-      >
-        {label}
-        <ChevronDown
-          size={11}
-          aria-hidden="true"
-          className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
-        />
-      </button>
-      {open && (
-        <div className="absolute left-0 top-9 z-50 min-w-44 rounded-md border border-border bg-popover shadow-md">
-          {children}
-        </div>
-      )}
-    </div>
   )
 }

@@ -1,44 +1,53 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
-import Sidebar from './Sidebar'
-import Header from './Header'
-import MobileNav from './MobileNav'
+import Rail from './Rail'
+import MobileHeader from './MobileHeader'
+import MenuDialog from './MenuDialog'
 import AnnouncementBanner from './AnnouncementBanner'
-import { getStoredSidebarState, storeSidebarState } from '@/lib/sidebar'
-import { TooltipProvider } from '@/components/ui/tooltip'
 import { AnnouncementBadgeProvider } from '@/context/AnnouncementBadgeContext'
 import { reloadThemePreference } from '@/lib/useTheme'
+import { useDocumentTitle } from '@/lib/useDocumentTitle'
+import { useRail } from '@/lib/useRail'
+import { useI18n } from '@/i18n'
+import { useDocumentLang } from '@/lib/useDocumentLang'
 
 export default function AppShell() {
-  const [collapsed, setCollapsed] = useState<boolean>(getStoredSidebarState)
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const { phone, open, toggle } = useRail()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const { t, lang } = useI18n()
+  useDocumentLang(lang)
+  useDocumentTitle()
 
   // Sync theme with backend once on mount; localStorage cache applies first (no flash)
   useEffect(() => { reloadThemePreference() }, [])
 
-  function toggleSidebar() {
-    setCollapsed((prev) => {
-      const next = !prev
-      storeSidebarState(next)
-      return next
-    })
-  }
+  const rail = <Rail phone={phone} open={open} onToggle={toggle} menuOpen={menuOpen} onOpenMenu={() => setMenuOpen(true)} />
 
   return (
     <AnnouncementBadgeProvider>
-      <TooltipProvider delayDuration={400}>
-        <div className="flex h-screen overflow-hidden bg-background">
-          <Sidebar collapsed={collapsed} onToggle={toggleSidebar} />
-          <MobileNav open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-            <Header onOpenMobileNav={() => setMobileNavOpen(true)} mobileNavOpen={mobileNavOpen} />
-            <AnnouncementBanner />
-            <main className="flex-1 overflow-y-auto p-6">
+      {/* Only the content scrolls; on a very short screen the whole page does. */}
+      <div className="flex h-screen h-dvh flex-col overflow-hidden bg-background short:h-auto short:min-h-dvh short:overflow-visible md:flex-row">
+        <a
+          href="#content"
+          className="sr-only z-50 rounded-md border-border bg-card text-sm text-foreground focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:border focus:px-3 focus:py-2"
+        >
+          {t('skipToContent')}
+        </a>
+        {/* Elements stay in the order they are seen, for the keyboard. */}
+        {phone ? <MobileHeader /> : rail}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden short:overflow-visible">
+          <AnnouncementBanner />
+          {/* "relative" keeps screen-reader-only texts inside the scrolling area. */}
+          <main id="content" tabIndex={-1} className="relative flex-1 overflow-y-auto p-4 outline-none short:overflow-visible">
+            <div className="mx-auto w-full max-w-[1360px]">
               <Outlet />
-            </main>
-          </div>
+            </div>
+          </main>
         </div>
-      </TooltipProvider>
+        {phone && rail}
+        {menuOpen && <MenuDialog onClose={closeMenu} />}
+      </div>
     </AnnouncementBadgeProvider>
   )
 }

@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, AlertCircle, RefreshCw, X } from 'lucide-react'
+import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getRuntimeSettings, saveRuntimeSettings } from '@/api/admin-runtime'
 import type { DispatcherSettings, OrchestratorSettings, LocalWorkerSettings } from './admin.types'
 import AdminRuntimeFields from './AdminRuntimeFields'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import Notice from '@/components/common/Notice'
 import { useI18n } from '@/i18n'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -42,7 +45,7 @@ export default function AdminRuntime() {
       setOrchestrator(data.jobs.orchestrator)
       setLocalWorker(data.downloads.local_worker)
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadRuntimeFailed'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -86,29 +89,17 @@ export default function AdminRuntime() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(err instanceof Error ? err.message : '')
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('loading')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('loading')} />
 
-  if (fetchError) {
+  if (fetchError !== null) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-        <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-medium">{t('adminLoadRuntimeFailed')}</p>
-          <p className="mt-0.5 text-xs">{fetchError}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-        </div>
-      </div>
+      <ServerError raw={fetchError} fallback={t('adminLoadRuntimeFailed')}>
+        <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+      </ServerError>
     )
   }
 
@@ -129,24 +120,11 @@ export default function AdminRuntime() {
 
       <div className="flex flex-col gap-3">
         {saveStatus === 'saved' && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
-            <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{saveMessage}</span>
-            <button type="button" onClick={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <Notice tone="success" text={saveMessage}
+            onDismiss={() => { if (saveTimer.current) clearTimeout(saveTimer.current); setSaveStatus('idle') }} />
         )}
         {saveStatus === 'error' && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{saveMessage}</span>
-            <button type="button" onClick={() => setSaveStatus('idle')}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" aria-label={t('dismiss')}>
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <ServerError raw={saveMessage} fallback={t('saveFailed')} onDismiss={() => setSaveStatus('idle')} />
         )}
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="sm" disabled={busy}>

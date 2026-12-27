@@ -1,19 +1,23 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import { AlertCircle, Info } from 'lucide-react'
+import { AlertCircle, Info, PlusCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import PageHeader from '@/components/layout/PageHeader'
 import { useI18n } from '@/i18n'
 import { useJobsState } from './useJobsState'
 import { useMagnetSelection } from './useMagnetSelection'
 import JobsToolbar from './JobsToolbar'
 import JobsTable from './JobsTable'
-import JobDetailsSheet from './JobDetailsSheet'
 import JobDeleteModal from './JobDeleteModal'
-import JobDetailsPlaceholder from './JobDetailsPlaceholder'
+import JobPanel from './JobPanel'
 import JobsPagination from './JobsPagination'
 import { hasFilters } from './jobsQuery'
 import { usePanelFocus } from './usePanelFocus'
 import { useStableCallback } from '@/lib/useStableCallback'
+import { useRoom } from '@/lib/useRoom'
+
+/** From this width, the list and the detail stand side by side. */
+const TWO_PANES = 890
 
 export default function Jobs() {
   const { t } = useI18n()
@@ -42,13 +46,26 @@ export default function Jobs() {
 
   const deletePendingJob = state.deletePendingId === state.selectedJob?.id ? state.selectedJob : null
   const { data, query, setQuery } = state
+  const [zone, room] = useRoom(TWO_PANES)
+  // An empty account has its own button in the middle of the page: one is enough.
+  const empty = data?.total === 0 && !hasFilters(query)
 
   return (
     <>
-      <PageHeader title={t('navJobs')} description={t('jobsDesc')} />
+      <PageHeader
+        title={t('navJobs')}
+        actions={state.hasActiveProvider === true && !empty && (
+          <Button asChild>
+            <Link to="/jobs/new">
+              <PlusCircle size={14} aria-hidden="true" />
+              {t('navNewJob')}
+            </Link>
+          </Button>
+        )}
+      />
 
       {notice === 'no-active-provider' && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
           <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
             {t('jobsNoActiveProvider')}{' '}
@@ -69,26 +86,25 @@ export default function Jobs() {
       )}
 
       {state.error && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="mb-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
           <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
           {state.error}
         </div>
       )}
 
-      <div className="flex flex-col gap-4">
+      <div ref={zone} className="flex flex-col gap-3">
         <JobsToolbar
           query={query}
           facets={data?.facets ?? null}
-          hasActiveProvider={state.hasActiveProvider}
           onChange={setQuery}
           onRefresh={() => void state.refresh()}
         />
 
-        <div className="flex flex-col rounded-lg border border-border bg-card shadow-sm lg:flex-row">
-          <div className="min-w-0 flex-1">
+        <div className="flex items-start gap-5">
+          <div className="jobs-list min-w-0 flex-1 rounded-md border border-border bg-card">
             {/* Dimmed only if the answer is slow, to avoid flicker. */}
             <div
-              className={`overflow-x-auto transition-opacity ${data && !state.upToDate ? 'opacity-60 delay-300' : ''}`}
+              className={`transition-opacity ${data && !state.upToDate ? 'opacity-60 delay-300' : ''}`}
               aria-busy={!state.upToDate && !state.error}
             >
               <JobsTable
@@ -114,28 +130,21 @@ export default function Jobs() {
             )}
           </div>
 
-          {state.selectedJobId && (
-            <div
-              {...panel.props}
-              tabIndex={-1}
-              className="border-t border-border focus:outline-none lg:w-[clamp(480px,34vw,620px)] lg:shrink-0 lg:border-l lg:border-t-0"
-            >
-              {state.selectedJob ? (
-                <JobDetailsSheet
-                  key={state.selectedJob.id}
-                  job={state.selectedJob}
-                  actionPending={state.actionPending}
-                  actionError={state.actionError}
-                  onClose={state.clearSelection}
-                  onAction={act}
-                  onDeleteRequest={askDelete}
-                  onDismissError={dismissError}
-                />
-              ) : (
-                <JobDetailsPlaceholder error={state.detailError} onClose={state.clearSelection} />
-              )}
-            </div>
-          )}
+          <JobPanel
+            wide={room.wide}
+            height={room.height}
+            nothingListed={data?.total === 0}
+            selectedJobId={state.selectedJobId}
+            job={state.selectedJob}
+            error={state.detailError}
+            focus={panel.props}
+            actionPending={state.actionPending}
+            actionError={state.actionError}
+            onClose={state.clearSelection}
+            onAction={act}
+            onDeleteRequest={askDelete}
+            onDismissError={dismissError}
+          />
         </div>
       </div>
 

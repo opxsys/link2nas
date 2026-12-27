@@ -50,9 +50,9 @@ export default function TorrentUploadPanel({ files, onFiles }: TorrentUploadPane
           {files.map(file => (
             <li key={file.name} className="flex items-center gap-3 rounded-md border border-border bg-muted/30 px-3 py-2">
               <FileText size={15} className="shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">{file.name}</span>
+              <span className="min-w-0 flex-1 text-xs font-medium text-foreground [overflow-wrap:anywhere]">{file.name}</span>
               <button type="button" onClick={() => removeFile(file.name)}
-                className="shrink-0 rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 aria-label={`${t('delete')} ${file.name}`}>
                 <X size={14} aria-hidden="true" />
               </button>

@@ -1,11 +1,14 @@
 import SectionCard from '@/components/common/SectionCard'
 import type { DispatcherSettings, OrchestratorSettings, LocalWorkerSettings } from './admin.types'
+import { formatDateTime } from '@/lib/formatDate'
 import { useI18n } from '@/i18n'
 import type { TranslationKey } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
 const LABEL = 'text-sm text-foreground'
 const HINT = 'ml-1.5 text-xs text-muted-foreground'
-const NUM = 'h-9 w-28 rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const NUM = cn(FIELD, 'w-28')
 const CHECK = 'h-4 w-4 rounded border-input accent-primary disabled:opacity-50'
 const ROW = 'flex items-center justify-between gap-4'
 const CHECK_ROW = 'flex items-center gap-2.5'
@@ -25,7 +28,7 @@ export default function AdminRuntimeFields({
   dispatcher, dispatcherRuntime, orchestrator, localWorker, disabled,
   onDispatcher, onOrchestrator, onLocalWorker,
 }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
 
   const ORCH_CHECKS: { key: keyof OrchestratorSettings; labelKey: TranslationKey }[] = [
     { key: 'auto_refresh_enabled',          labelKey: 'adminRtAutoRefresh'   },
@@ -51,7 +54,7 @@ export default function AdminRuntimeFields({
               <input id="rt-disp-interval" type="number" className={NUM} value={dispatcher.interval_seconds}
                 disabled={disabled} min={5} max={86400}
                 onChange={(e) => onDispatcher('interval_seconds', Number(e.target.value))} />
-              <span className="text-xs text-muted-foreground">sec</span>
+              <span className="text-xs text-muted-foreground">s</span>
             </div>
           </div>
           <div className={ROW}>
@@ -65,10 +68,10 @@ export default function AdminRuntimeFields({
           {(dispatcherRuntime.last_run_at || dispatcherRuntime.last_error) && (
             <div className="rounded-md border border-border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
               {dispatcherRuntime.last_run_at && (
-                <p>{t('adminRtLastRun')} {new Date(dispatcherRuntime.last_run_at).toLocaleString()}</p>
+                <p>{t('adminRtLastRun')} {formatDateTime(dispatcherRuntime.last_run_at, lang)}</p>
               )}
               {dispatcherRuntime.last_error && (
-                <p className="mt-0.5 text-amber-700 dark:text-amber-400">
+                <p className="mt-0.5 text-warning">
                   {t('adminRtLastError')} {dispatcherRuntime.last_error}
                 </p>
               )}
@@ -93,7 +96,7 @@ export default function AdminRuntimeFields({
               <input id="rt-lw-poll" type="number" className={NUM} value={localWorker.poll_interval_seconds}
                 disabled={disabled} min={1} max={3600}
                 onChange={(e) => onLocalWorker('poll_interval_seconds', Number(e.target.value))} />
-              <span className="text-xs text-muted-foreground">sec</span>
+              <span className="text-xs text-muted-foreground">s</span>
             </div>
           </div>
           <div className={ROW}>
@@ -124,7 +127,7 @@ export default function AdminRuntimeFields({
                 <input id="rt-orch-interval" type="number" className={NUM} value={orchestrator.interval_seconds}
                   disabled={disabled} min={1} max={3600}
                   onChange={(e) => onOrchestrator('interval_seconds', Number(e.target.value))} />
-                <span className="text-xs text-muted-foreground">sec</span>
+                <span className="text-xs text-muted-foreground">s</span>
               </div>
             </div>
             <div className={ROW}>

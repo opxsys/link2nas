@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Loader2 } from 'lucide-react'
 import AuthShell from './AuthShell'
+import { AuthLoginLink, AuthStatus } from './AuthParts'
 import { completeOidcLogin, storeToken } from '@/api/auth'
 import { invalidateMe } from '@/lib/useMe'
 import { useAppInfo } from '@/lib/useAppInfo'
@@ -31,22 +31,11 @@ export default function OidcCallbackPage() {
     <AuthShell appName={appName}>
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
         {error ? (
-          <div>
-            <p className="mb-4 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
-            <a
-              href="/login"
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              {t('backToLogin')}
-            </a>
-          </div>
+          <AuthStatus tone="error" text={error}>
+            <AuthLoginLink label={t('backToLogin')} />
+          </AuthStatus>
         ) : (
-          <div className="flex items-center justify-center gap-3 py-8">
-            <Loader2 size={20} className="animate-spin text-muted-foreground" aria-hidden="true" />
-            <span className="text-sm text-muted-foreground">{t('oidcCompletingSignIn')}</span>
-          </div>
+          <AuthStatus tone="busy" text={t('oidcCompletingSignIn')} />
         )}
       </div>
     </AuthShell>

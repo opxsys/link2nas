@@ -1,0 +1,107 @@
+import { cn } from '@/lib/utils'
+import { useI18n } from '@/i18n'
+import type { ProviderConfig } from '@/api/provider-configs'
+import type { DestinationConfig } from '@/api/destination-configs'
+import { FIELD } from '@/components/ui/field'
+
+interface TargetSelectorsProps {
+  providers: ProviderConfig[]
+  destinations: DestinationConfig[]
+  providerId: string
+  destinationId: string
+  linksOnly: boolean
+  onProviderChange: (id: string) => void
+  onDestinationChange: (id: string) => void
+  onLinksOnlyChange: (value: boolean) => void
+}
+
+const SELECT_CLASS = cn(FIELD, 'disabled:cursor-not-allowed')
+
+function providerLabel(provider: ProviderConfig): string {
+  return provider.name || provider.provider_type || provider.id
+}
+
+function destinationLabel(destination: DestinationConfig): string {
+  return destination.name || destination.destination_type || destination.id
+}
+
+export default function TargetSelectors({
+  providers,
+  destinations,
+  providerId,
+  destinationId,
+  linksOnly,
+  onProviderChange,
+  onDestinationChange,
+  onLinksOnlyChange,
+}: TargetSelectorsProps) {
+  const { t } = useI18n()
+  const noDestination = destinations.length === 0
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="provider-select" className="mb-1.5 block text-xs font-medium text-foreground">
+            {t('colProvider')}
+          </label>
+          <select
+            id="provider-select"
+            value={providerId}
+            onChange={(e) => onProviderChange(e.target.value)}
+            className={SELECT_CLASS}
+            disabled={providers.length === 0}
+          >
+            {providers.length === 0 ? (
+              <option value="">{t('noActiveProvider')}</option>
+            ) : (
+              providers.map((p) => (
+                <option key={p.id} value={p.id}>{providerLabel(p)}</option>
+              ))
+            )}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="destination-select"
+            className={cn('mb-1.5 block text-xs font-medium', linksOnly ? 'text-muted-foreground' : 'text-foreground')}
+          >
+            {t('colDestination')}
+          </label>
+          <select
+            id="destination-select"
+            value={destinationId}
+            onChange={(e) => onDestinationChange(e.target.value)}
+            className={SELECT_CLASS}
+            disabled={linksOnly || noDestination}
+          >
+            {noDestination ? (
+              <option value="">{t('noActiveDestination')}</option>
+            ) : (
+              destinations.map((d) => (
+                <option key={d.id} value={d.id}>{destinationLabel(d)}</option>
+              ))
+            )}
+          </select>
+        </div>
+      </div>
+
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
+        <input
+          type="checkbox"
+          checked={linksOnly}
+          onChange={(e) => onLinksOnlyChange(e.target.checked)}
+          className="h-4 w-4 rounded border-input accent-primary"
+        />
+        <span className="text-foreground">{t('linksOnlyLabel')}</span>
+      </label>
+
+      {(linksOnly || noDestination) && (
+        <p className="rounded-md bg-primary-soft px-3 py-2 text-xs text-primary">
+          {t('linksOnlyHint')}
+        </p>
+      )}
+    </div>
+  )
+}

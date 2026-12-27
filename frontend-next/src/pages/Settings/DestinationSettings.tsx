@@ -1,17 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Plus, Loader2, X } from 'lucide-react'
+import { Plus, Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { listDestinationConfigs } from '@/api/destination-configs'
-import { ApiError } from '@/api/client'
 import type { DestinationConfig } from '@/api/destination-configs'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
 import DestinationRow from './DestinationRow'
 import DestinationModal from './DestinationModal'
 import DestinationDeleteModal from './DestinationDeleteModal'
+import DismissButton from '@/components/common/DismissButton'
 
 export default function DestinationSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [configs, setConfigs] = useState<DestinationConfig[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +28,7 @@ export default function DestinationSettings() {
     try {
       setConfigs(await listDestinationConfigs())
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('destinationLoadFailed'))
+      setError(errorText(err, t('destinationLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -65,7 +67,7 @@ export default function DestinationSettings() {
       )}
 
       {!loading && error && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -91,17 +93,16 @@ export default function DestinationSettings() {
       )}
 
       {successMessage && (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
           <span>{successMessage}</span>
-          <button onClick={() => setSuccessMessage(null)} className="shrink-0 opacity-60 hover:opacity-100" aria-label={t('dismiss')}>
-            <X size={13} aria-hidden="true" />
-          </button>
+          <DismissButton onClick={() => setSuccessMessage(null)} />
         </div>
       )}
 
       {modalTarget !== false && (
         <DestinationModal
           initial={modalTarget}
+          noDefault={!loading && !configs.some(c => c.is_default)}
           onClose={() => setModalTarget(false)}
           onSaved={handleSaved}
         />

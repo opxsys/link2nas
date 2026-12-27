@@ -24,6 +24,7 @@ const Settings = lazyPage(() => import('@/pages/Settings'))
 const Admin = lazyPage(() => import('@/pages/Admin'))
 const Announcements = lazyPage(() => import('@/pages/Announcements'))
 const Maintenance = lazyPage(() => import('@/pages/Maintenance'))
+const NotFound = lazyPage(() => import('@/pages/NotFound'))
 
 // Resolves the user's home_page preference and immediately redirects.
 // Renders null while settings load so Dashboard never flashes before a redirect.
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="admin" element={<Admin />} />
             <Route path="maintenance" element={<Maintenance />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
       </Route>

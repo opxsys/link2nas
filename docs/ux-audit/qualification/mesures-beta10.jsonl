@@ -1,0 +1,42 @@
+{"phase":"ui","size":100,"rows":50,"dom_nodes":856,"heap_mb":4,"ready_ms":172,"search_ms":332,"select_ms":46,"page_ms":47}
+{"phase":"ui","size":1000,"rows":50,"dom_nodes":850,"heap_mb":4,"ready_ms":159,"search_ms":347,"select_ms":44,"page_ms":46}
+{"phase":"ui","size":10000,"rows":50,"dom_nodes":848,"heap_mb":4,"ready_ms":210,"search_ms":380,"select_ms":35,"page_ms":71}
+{"phase":"dashboard","size":100,"ready_ms":152,"ready_samples":[135,187,152],"refused":0,"dom_nodes":313,"heap_mb":4,"polls":4,"cpu_ms_per_poll":16,"bytes_per_poll":12701,"cards":{"Active Jobs":1,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"dashboard","size":1000,"ready_ms":163,"ready_samples":[221,152,163],"refused":0,"dom_nodes":313,"heap_mb":4,"polls":4,"cpu_ms_per_poll":6,"bytes_per_poll":12709,"cards":{"Active Jobs":38,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"dashboard","size":10000,"ready_ms":297,"ready_samples":[1009,297,179],"refused":0,"dom_nodes":313,"heap_mb":4,"polls":4,"cpu_ms_per_poll":6,"bytes_per_poll":12726,"cards":{"Active Jobs":566,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"ui","size":100,"rows":50,"dom_nodes":856,"heap_mb":4,"ready_ms":363,"search_ms":382,"select_ms":88,"page_ms":85}
+{"phase":"ui","size":1000,"rows":50,"dom_nodes":850,"heap_mb":4,"ready_ms":353,"search_ms":382,"select_ms":85,"page_ms":89}
+{"phase":"ui","size":10000,"rows":50,"dom_nodes":848,"heap_mb":4,"ready_ms":375,"search_ms":399,"select_ms":86,"page_ms":100}
+{"phase":"dashboard","size":100,"ready_ms":434,"ready_samples":[456,434,420],"refused":0,"dom_nodes":313,"heap_mb":4,"polls":4,"cpu_ms_per_poll":6,"bytes_per_poll":12701,"cards":{"Active Jobs":1,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"dashboard","size":1000,"ready_ms":450,"ready_samples":[459,449,450],"refused":0,"dom_nodes":313,"heap_mb":4,"polls":4,"cpu_ms_per_poll":5,"bytes_per_poll":12709,"cards":{"Active Jobs":38,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"dashboard","size":10000,"ready_ms":460,"ready_samples":[462,458,460],"refused":0,"dom_nodes":313,"heap_mb":4,"polls":4,"cpu_ms_per_poll":7,"bytes_per_poll":12726,"cards":{"Active Jobs":566,"Waiting":0,"Completed Today":4,"Failed Today":4}}
+{"phase":"load","network":"local","route":"/dashboard","cache":"cold","static_requests":4,"static_kb":136,"fcp_ms":116,"lcp_ms":180,"ready_ms":168}
+{"phase":"load","network":"local","route":"/dashboard","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":64,"lcp_ms":112,"ready_ms":100}
+{"phase":"load","network":"local","route":"/jobs","cache":"cold","static_requests":4,"static_kb":136,"fcp_ms":96,"lcp_ms":96,"ready_ms":128}
+{"phase":"load","network":"local","route":"/jobs","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":64,"lcp_ms":64,"ready_ms":83}
+{"phase":"load","network":"local","route":"/login","cache":"cold","static_requests":4,"static_kb":136,"fcp_ms":68,"lcp_ms":68,"ready_ms":64}
+{"phase":"load","network":"local","route":"/login","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":40,"lcp_ms":40,"ready_ms":38}
+{"phase":"load","network":"wan","route":"/dashboard","cache":"cold","static_requests":4,"static_kb":136,"fcp_ms":592,"lcp_ms":820,"ready_ms":805}
+{"phase":"load","network":"wan","route":"/dashboard","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":356,"lcp_ms":572,"ready_ms":560}
+{"phase":"load","network":"wan","route":"/jobs","cache":"cold","static_requests":4,"static_kb":136,"fcp_ms":596,"lcp_ms":596,"ready_ms":733}
+{"phase":"load","network":"wan","route":"/jobs","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":352,"lcp_ms":352,"ready_ms":480}
+{"phase":"load","network":"wan","route":"/login","cache":"cold","static_requests":4,"static_kb":136,"fcp_ms":364,"lcp_ms":364,"ready_ms":470}
+{"phase":"load","network":"wan","route":"/login","cache":"warm","static_requests":4,"static_kb":0,"fcp_ms":140,"lcp_ms":140,"ready_ms":225}
+{"phase":"polling","size":100,"page":"/dashboard","activity":"busy","requests_per_min":36,"cpu_ms_per_min":42,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":100,"page":"/dashboard","activity":"hidden","requests_per_min":0,"cpu_ms_per_min":16,"commits_per_min":0,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":100,"page":"/jobs","activity":"hidden","requests_per_min":0,"cpu_ms_per_min":21,"commits_per_min":0,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":100,"page":"/jobs","activity":"busy","requests_per_min":12,"cpu_ms_per_min":34,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":100,"page":"/jobs","activity":"rest","requests_per_min":2,"cpu_ms_per_min":20,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":100,"page":"/dashboard","activity":"rest","requests_per_min":6,"cpu_ms_per_min":19,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":1000,"page":"/dashboard","activity":"busy","requests_per_min":36,"cpu_ms_per_min":43,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":1000,"page":"/jobs","activity":"busy","requests_per_min":12,"cpu_ms_per_min":36,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":1000,"page":"/jobs","activity":"hidden","requests_per_min":0,"cpu_ms_per_min":22,"commits_per_min":0,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":1000,"page":"/dashboard","activity":"hidden","requests_per_min":0,"cpu_ms_per_min":14,"commits_per_min":0,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":1000,"page":"/jobs","activity":"rest","requests_per_min":2,"cpu_ms_per_min":22,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":1000,"page":"/dashboard","activity":"rest","requests_per_min":6,"cpu_ms_per_min":22,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":10000,"page":"/jobs","activity":"busy","requests_per_min":12,"cpu_ms_per_min":35,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":10000,"page":"/jobs","activity":"hidden","requests_per_min":0,"cpu_ms_per_min":17,"commits_per_min":0,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":10000,"page":"/dashboard","activity":"hidden","requests_per_min":0,"cpu_ms_per_min":13,"commits_per_min":0,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":10000,"page":"/dashboard","activity":"busy","requests_per_min":36,"cpu_ms_per_min":47,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":10000,"page":"/jobs","activity":"rest","requests_per_min":2,"cpu_ms_per_min":21,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}
+{"phase":"polling","size":10000,"page":"/dashboard","activity":"rest","requests_per_min":6,"cpu_ms_per_min":19,"commits_per_min":1,"dom_mutations_per_min":0,"heap_mb":4}

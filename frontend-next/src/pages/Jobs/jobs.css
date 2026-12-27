@@ -1,0 +1,39 @@
+/* The columns follow the room the list really has, not the window: name and
+   status always, then size, destination and date (DESIGN.md, Layout). */
+.jobs-list { container: jobs / inline-size; }
+.jobs-table { width: 100%; table-layout: fixed; }
+.jobs-table .col-size,
+.jobs-table .col-destination,
+.jobs-table .col-date { display: none; }
+.jobs-table .col-status { width: 45%; }
+
+@container jobs (min-width: 520px) {
+  .jobs-table .col-status { width: 188px; }
+  .jobs-table .col-size { display: table-cell; width: 104px; }
+}
+@container jobs (min-width: 760px) {
+  .jobs-table .col-destination { display: table-cell; width: 176px; }
+}
+@container jobs (min-width: 960px) {
+  .jobs-table .col-date { display: table-cell; width: 148px; }
+}
+
+/* Narrow: each job on two levels, the name first on the whole width. The name's
+   button covers both, so that the whole row is one target; the status and the
+   size sit over its lower part and let the click through. */
+@container jobs (max-width: 519.98px) {
+  .jobs-table,
+  .jobs-table tbody { display: block; }
+  .jobs-table thead { display: none; }
+  .jobs-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0.75rem; padding: 0 0.75rem; }
+  .jobs-table tr:first-child { border-top-width: 0; } /* the frame already draws it */
+  .jobs-table td { padding: 0; }
+  .jobs-table .col-name { grid-column: 1 / -1; grid-row: 1 / 3; }
+  .jobs-table .col-name button { height: 100%; align-items: flex-start; padding: 0.375rem 0 1.875rem; }
+  .jobs-table .col-name span { display: block; -webkit-line-clamp: none; }
+  .jobs-table .col-status,
+  .jobs-table .col-size { display: block; align-self: end; padding-bottom: 0.375rem; pointer-events: none; }
+  .jobs-table .col-status { grid-column: 1; grid-row: 2; width: auto; }
+  .jobs-table .col-status > span { flex-wrap: nowrap; }
+  .jobs-table .col-size { grid-column: 2; grid-row: 2; text-align: right; }
+}

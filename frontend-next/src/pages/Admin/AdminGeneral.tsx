@@ -1,15 +1,19 @@
 import { useState, useEffect, useRef } from 'react'
-import { CheckCircle2, XCircle, Loader2, AlertCircle, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import { Button } from '@/components/ui/button'
 import { getGeneralSettings, saveGeneralSettings } from '@/api/admin-settings'
 import type { GeneralSettings } from './admin.types'
+import Loading from '@/components/common/Loading'
+import ServerError from '@/components/common/ServerError'
+import Notice from '@/components/common/Notice'
 import { useI18n } from '@/i18n'
+import { FIELD } from '@/components/ui/field'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
+const INPUT = FIELD
 
 export default function AdminGeneral() {
   const { t } = useI18n()
@@ -40,7 +44,7 @@ export default function AdminGeneral() {
       setAppTagline(data.app_tagline)
       setPublicBaseUrl(data.public_base_url)
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('adminLoadGeneralFailed'))
+      setFetchError(err instanceof Error ? err.message : '')
     } finally {
       setLoading(false)
     }
@@ -68,29 +72,17 @@ export default function AdminGeneral() {
       successTimer.current = setTimeout(() => { setSaveStatus('idle'); setSaveMessage('') }, 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(err instanceof Error ? err.message : '')
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12 text-muted-foreground">
-        <Loader2 size={20} className="animate-spin" aria-hidden="true" />
-        <span className="ml-2 text-sm">{t('loading')}</span>
-      </div>
-    )
-  }
+  if (loading) return <Loading label={t('loading')} />
 
-  if (fetchError) {
+  if (fetchError !== null) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-        <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-medium">{t('adminLoadGeneralFailed')}</p>
-          <p className="mt-0.5 text-xs">{fetchError}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t('retry')}</Button>
-        </div>
-      </div>
+      <ServerError raw={fetchError} fallback={t('adminLoadGeneralFailed')}>
+        <Button size="sm" variant="outline" onClick={load}>{t('retry')}</Button>
+      </ServerError>
     )
   }
 
@@ -137,7 +129,7 @@ export default function AdminGeneral() {
           <p className="mt-1 text-xs text-muted-foreground">{t('adminPublicBaseUrlHint')}</p>
           {settings?.effective_public_base_url && (
             <p className="mt-1 text-xs text-muted-foreground">
-              {t('adminEffectiveUrl')} <span className="font-mono">{settings.effective_public_base_url}</span>
+              {t('adminEffectiveUrl')} <span className="font-mono [overflow-wrap:anywhere]">{settings.effective_public_base_url}</span>
             </p>
           )}
         </div>
@@ -150,32 +142,12 @@ export default function AdminGeneral() {
         </div>
 
         {saveStatus === 'saved' && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
-            <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{saveMessage}</span>
-            <button
-              type="button"
-              onClick={() => { if (successTimer.current) clearTimeout(successTimer.current); setSaveStatus('idle'); setSaveMessage('') }}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label={t('dismiss')}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <Notice tone="success" text={saveMessage}
+            onDismiss={() => { if (successTimer.current) clearTimeout(successTimer.current); setSaveStatus('idle'); setSaveMessage('') }} />
         )}
         {saveStatus === 'error' && (
-          <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-            <XCircle size={15} className="shrink-0" aria-hidden="true" />
-            <span className="flex-1">{saveMessage}</span>
-            <button
-              type="button"
-              onClick={() => { setSaveStatus('idle'); setSaveMessage('') }}
-              className="ml-1 shrink-0 rounded hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              aria-label={t('dismiss')}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <ServerError raw={saveMessage} fallback={t('saveFailed')}
+            onDismiss={() => { setSaveStatus('idle'); setSaveMessage('') }} />
         )}
       </form>
     </SectionCard>

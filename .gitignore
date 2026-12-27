@@ -72,3 +72,8 @@ frontend-next/.vite/
 
 # browser scenarios
 scripts/tests/e2e/node_modules/
+
+# design work: prototypes, audit captures and audit archive stay out of publications
+/prototypes/
+/docs/ux-audit/captures/
+/docs/link2nas-ux-audit.zip

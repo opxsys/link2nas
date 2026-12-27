@@ -199,7 +199,8 @@ describe('search, filters and sort', () => {
     vi.mocked(listJobPage).mockRejectedValue(new ApiError('server says no', 500))
     fireEvent.change(screen.getByLabelText('Filter by provider'), { target: { value: 'main' } })
     await tick()
-    expect(screen.getByText('server says no')).toBeTruthy()
+    // A sentence in the user's language, then the server's own words.
+    expect(screen.getByText(/^.+ \(server says no\)$/)).toBeTruthy()
     expect(screen.queryByText('Release 1')).toBeNull()
   })
 })

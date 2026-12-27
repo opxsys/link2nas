@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useI18n } from '@/i18n'
+import { jobWords } from '@/lib/serverMessages/jobs'
 import { listJobPage } from '@/api/jobs'
 import { ApiError } from '@/api/client'
 import { keepUnchanged } from '@/lib/keepUnchanged'
@@ -14,7 +15,7 @@ import type { JobPage } from '@/api/jobs'
  * screen until the new ones arrive.
  */
 export function useJobPage(apiQuery: string | null, onPage: (page: JobPage, reason: PollReason) => void) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [result, setResult] = useState<{ key: string; page: JobPage } | null>(null)
   const [failure, setFailure] = useState<{ key: string; message: string } | null>(null)
   const listener = useRef(onPage)
@@ -36,7 +37,7 @@ export function useJobPage(apiQuery: string | null, onPage: (page: JobPage, reas
     } catch (err) {
       // A background failure keeps what is on screen.
       if (!superseded(signal) && (reason === 'start' || reason === 'manual')) {
-        setFailure({ key, message: err instanceof ApiError ? err.message : t('jobsLoadFailed') })
+        setFailure({ key, message: err instanceof ApiError ? jobWords(err.message, lang, t('jobsLoadFailed')) : t('jobsLoadFailed') })
       }
       throw err
     }

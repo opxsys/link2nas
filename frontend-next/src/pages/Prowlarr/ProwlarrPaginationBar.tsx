@@ -27,14 +27,15 @@ export default function ProwlarrPaginationBar({
   const canGoNext = totalPages != null ? currentPage < totalPages : hasNext
 
   return (
-    <div className="flex items-center justify-between border-t border-border bg-muted/20 px-3 py-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted px-3 py-2">
       <div className="flex items-center gap-1.5">
         <span className="text-xs text-muted-foreground">{t('prowlarrPageSize')}</span>
         <select
+          aria-label={t('prowlarrPageSize')}
           value={pageSize}
           onChange={(e) => onPageSizeChange(Number(e.target.value))}
           disabled={disabled}
-          className="h-7 rounded border border-input bg-background px-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+          className="h-7 rounded border border-input bg-card px-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 pointer-coarse:min-h-11"
         >
           {PAGE_SIZE_OPTIONS.map((s) => (
             <option key={s} value={s}>{s}</option>
@@ -52,7 +53,7 @@ export default function ProwlarrPaginationBar({
             onClick={() => onPageChange(page - 1)}
             disabled={!hasPrev || disabled}
             aria-label={t('prowlarrPagePrev')}
-            className="inline-flex h-7 items-center gap-1 rounded border border-input bg-background px-2 text-xs text-foreground hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-7 items-center gap-1 rounded border border-input bg-card px-2 text-xs text-foreground hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-11"
           >
             <ChevronLeft size={12} aria-hidden="true" />
             {t('prowlarrPagePrev')}
@@ -62,7 +63,7 @@ export default function ProwlarrPaginationBar({
             onClick={() => onPageChange(page + 1)}
             disabled={!canGoNext || disabled}
             aria-label={t('prowlarrPageNext')}
-            className="inline-flex h-7 items-center gap-1 rounded border border-input bg-background px-2 text-xs text-foreground hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-7 items-center gap-1 rounded border border-input bg-card px-2 text-xs text-foreground hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-11"
           >
             {t('prowlarrPageNext')}
             <ChevronRight size={12} aria-hidden="true" />

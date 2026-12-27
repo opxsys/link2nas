@@ -1,4 +1,5 @@
 import type { RealJob } from '@/api/jobs'
+import { writeBytes } from '@/lib/formatBytes'
 
 // Re-export for component convenience
 export type { RealJob, RealJobFile } from '@/api/jobs'
@@ -33,21 +34,7 @@ export function jobDestination(job: RealJob): string | null {
   return job.destination_profile_name || job.destination_name || null
 }
 
-/** Progress shape used by JobProgressCard. */
-export interface JobProgress {
-  percent: number | null
-  downloadedSize: string | null
-  speed: string | null
-  eta: string | null
-  connections: number | null
-  provider: string | null
-}
-
 /** Format bytes to human-readable string. */
-export function formatBytes(bytes: number | null | undefined): string {
-  if (!bytes) return '—'
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`
-  if (bytes < 1073741824) return `${(bytes / 1048576).toFixed(1)} MB`
-  return `${(bytes / 1073741824).toFixed(2)} GB`
+export function formatBytes(bytes: number | null | undefined, lang = 'en'): string {
+  return bytes ? writeBytes(bytes, lang, { precise: true }) : '—'
 }

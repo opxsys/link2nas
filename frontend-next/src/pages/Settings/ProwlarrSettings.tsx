@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { CheckCircle2, Loader2, AlertCircle, Info, Plug } from 'lucide-react'
+import { Loader2, AlertCircle, Plug } from 'lucide-react'
 import SectionCard from '@/components/common/SectionCard'
 import StatusBanner from '@/components/common/StatusBanner'
 import ApiKeyBadge from '@/components/common/ApiKeyBadge'
@@ -10,11 +10,17 @@ import {
   testMeProwlarr,
 } from '@/api/prowlarr'
 import type { ProwlarrConfigSafe, ProwlarrMeState } from '@/api/prowlarr'
+import { useErrorText } from '@/lib/serverMessages/useErrorText'
 import { useI18n } from '@/i18n'
+import EffectiveSourceBadge from './EffectiveSourceBadge'
+import { indexerCause } from '@/pages/Prowlarr/indexerCause'
+import TestFailure from './TestFailure'
 import { invalidateProwlarrSearchAvailable } from '@/lib/useProwlarrSearchAvailable'
 import ProwlarrQbittorrentGuide from '@/pages/Prowlarr/ProwlarrQbittorrentGuide'
+import { FIELD } from '@/components/ui/field'
+import { cn } from '@/lib/utils'
 
-const INPUT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+const INPUT = cn(FIELD, 'disabled:cursor-not-allowed')
 const LABEL = 'mb-1.5 block text-xs font-medium text-foreground'
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -36,6 +42,7 @@ function configToFields(c: ProwlarrConfigSafe): Fields {
 
 export default function ProwlarrSettings() {
   const { t } = useI18n()
+  const errorText = useErrorText()
   const [fields, setFields] = useState<Fields>(defaultFields())
   const [hasApiKey, setHasApiKey] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -60,7 +67,7 @@ export default function ProwlarrSettings() {
         setHasApiKey(data.user_config.has_api_key)
       }
     } catch (err) {
-      setFetchError(err instanceof Error ? err.message : t('prowlarrApiLoadFailed'))
+      setFetchError(errorText(err, t('prowlarrApiLoadFailed')))
     } finally {
       setLoading(false)
     }
@@ -100,7 +107,7 @@ export default function ProwlarrSettings() {
       saveTimer.current = setTimeout(() => setSaveStatus('idle'), 4000)
     } catch (err) {
       setSaveStatus('error')
-      setSaveMessage(err instanceof Error ? err.message : t('saveFailed'))
+      setSaveMessage(errorText(err, t('saveFailed')))
     }
   }
 
@@ -115,16 +122,16 @@ export default function ProwlarrSettings() {
         setTestStatus('ok')
         setTestMessage(
           result.version
-            ? `${t('prowlarrApiTestOk')} — v${result.version} — ${result.active_indexers ?? 0} indexers`
+            ? `${t('prowlarrApiTestOk')} — v${result.version} — ${result.active_indexers ?? 0} ${t('prowlarrIndexerCount')}`
             : t('prowlarrApiTestOk'),
         )
       } else {
         setTestStatus('failed')
-        setTestMessage(result.message ?? t('prowlarrApiTestFailed'))
+        setTestMessage(result.message ?? '')
       }
     } catch (err) {
       setTestStatus('failed')
-      setTestMessage(err instanceof Error ? err.message : t('prowlarrApiTestFailed'))
+      setTestMessage(err instanceof Error ? err.message : '')
     }
   }
 
@@ -139,7 +146,7 @@ export default function ProwlarrSettings() {
 
   if (fetchError) {
     return (
-      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+      <div className="flex items-start gap-3 rounded-md border border-destructive/30 bg-destructive-soft px-4 py-3 text-sm text-destructive">
         <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-medium">{t('prowlarrApiLoadFailed')}</p>
@@ -164,7 +171,7 @@ export default function ProwlarrSettings() {
             aria-selected={activeTab === tab}
             onClick={() => setActiveTab(tab)}
             className={[
-              'px-4 py-2.5 text-sm font-medium -mb-px border-b-2 transition-colors',
+              'px-4 py-2.5 text-sm font-medium -mb-px border-b-2 transition-colors pointer-coarse:min-h-11',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-t-sm',
               activeTab === tab
                 ? 'border-primary text-primary'
@@ -183,7 +190,7 @@ export default function ProwlarrSettings() {
           <SectionCard title={t('prowlarrApiTitle')} description={t('prowlarrApiDesc')}>
             <form onSubmit={handleSave} className="flex flex-col gap-5">
 
-              <label className={`flex items-start gap-3 ${busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+              <label className={`flex items-start gap-3 pointer-coarse:min-h-11 ${busy ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                 <input
                   type="checkbox"
                   checked={fields.enabled}
@@ -262,7 +269,9 @@ export default function ProwlarrSettings() {
                 <StatusBanner color="green" message={testMessage} onDismiss={() => setTestStatus('idle')} />
               )}
               {testStatus === 'failed' && (
-                <StatusBanner color="red" message={testMessage} onDismiss={() => setTestStatus('idle')} />
+                <StatusBanner color="red" message={testMessage
+                  ? <TestFailure message={testMessage} explain={indexerCause} />
+                  : t('prowlarrApiTestFailed')} onDismiss={() => setTestStatus('idle')} />
               )}
             </form>
           </SectionCard>
@@ -270,39 +279,6 @@ export default function ProwlarrSettings() {
       )}
 
       {activeTab === 'send' && <ProwlarrQbittorrentGuide />}
-    </div>
-  )
-}
-
-function EffectiveSourceBadge({ meState }: { meState: ProwlarrMeState | null }) {
-  const { t } = useI18n()
-  if (!meState) return null
-
-  const source = meState.effective_config_source
-  const available = meState.search_available
-
-  if (source === 'none' || !available) {
-    return (
-      <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
-        <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{t('prowlarrApiSourceNone')}</span>
-      </div>
-    )
-  }
-
-  if (source === 'global') {
-    return (
-      <div className="flex items-start gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-400">
-        <Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{t('prowlarrApiSourceGlobal')}</span>
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
-      <CheckCircle2 size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-      <span>{t('prowlarrApiSourceUser')}</span>
     </div>
   )
 }
