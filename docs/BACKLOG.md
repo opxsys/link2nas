@@ -44,6 +44,81 @@ Notification and system events store their title and message as English sentence
 
 **Possible fix:** store a code and its values next to the sentence, and translate at delivery in the recipient’s language. This changes what the backend stores.
 
+### Job status `started` has no label
+
+Right after a job starts, its status is `started` (`backend/services_v2/job_support/provider_start.py`) until the next refresh. `frontend-next/src/components/status/StatusBadge.tsx` has no entry for it, so the interface shows the raw word “Started” with the unknown-status icon, in French as in English. Present in beta.10.
+
+The status filter of the Jobs page does the same for every status missing from `JOB_STATUS_OPTIONS` (`frontend-next/src/pages/Jobs/jobs.utils.ts`), for instance `started` or `waiting_files_selection`.
+
+**Possible fix:** add a `started` entry with its translation key and icon, and build the filter labels from the badge table. Frontend only.
+
+### Local storage cannot be allowed in single-user mode
+
+A local destination needs the local space permission (`can_use_local_space`), which is off by default. It is granted in Administration, Users. In single-user mode (`LINK2NAS_SINGLE_USER_MODE=true`) that section is hidden and the user API answers 403, so only the Synology destination can be used. Present in beta.10.
+
+**Possible fix:** give the permission to the single user, or let that user set it. This changes a permission rule and needs a decision.
+
+### The public page of a personal space is in French only
+
+`routes_v2/public_files.py` writes the page of `/u/<slug>/` in French (`<html lang="fr">`, “Espace de …”, “dossier(s)”, “fichier(s)”, “Espace public”), whatever the language of the owner or of the visitor. Seen while taking the English screenshots of the user guide.
+
+**Possible fix:** choose French or English from the owner's preferred language, or from `Accept-Language`.
+
+### Destination tab shows the failure message in English
+
+The Destination tab of a job prints `destination_message` through `stateWords` (`lib/serverMessages/states.ts`), which has no rule for any of the messages of `classify_destination_error_message` (`job_support/destination_failure.py`): certificate, unavailable, connection, write access, authentication, missing folder and the generic one stay in English in the French interface. The error box above the tabs is translated (`JobError.tsx`). Already in beta.10, which translated no server message.
+
+**Possible fix:** translate the field with the same rules as the error box, keeping the raw text under “Technical detail”; check every message of the classifier in French and English. No API change.
+
+### Technical tab shows raw codes for output mode and provider status
+
+The Technical tab of a job prints `output_mode` and `provider_status` as stored (`frontend-next/src/pages/Jobs/detail/TechnicalTab.tsx`), so the French interface shows for instance “Mode de sortie : single” and “Statut fournisseur : downloaded”. Seen in production on beta.11; present in beta.10.
+
+Every value of both fields has to be covered, in French and in English, not only the two reported:
+
+- `output_mode`: `single`, `per_file`, or empty until the links are obtained.
+- `provider_status` set by Link2NAS: `submitted`, `files_selected`, `unrestricted`, `failed`, or empty.
+- `provider_status` from Real-Debrid, passed through as received. Its API documentation lists `magnet_error`, `magnet_conversion`, `waiting_files_selection`, `queued`, `downloading`, `downloaded`, `error`, `virus`, `compressing`, `uploading`, `dead`; check that list again when fixing.
+- `provider_status` from AllDebrid (`_map_status` in `alldebrid_provider.py`): `queued`, `downloading`, `magnet_conversion`, `uploading`, `downloaded`, `error`.
+
+**Possible fix:** translate both fields in the interface and keep the raw value visible beside the label, for diagnosis. An unknown value stays as received. No change to the API.
+
+### The in-app Prowlarr guide gives a wrong URL base
+
+Settings, Prowlarr, “Send from Prowlarr” says to set the URL Base to `/api/qbt` (`prowlarrStep5` in `i18n/fr.ts` and `en.ts`). The compatible API is served under `/qbittorrent/api/v2`, so the value is `/qbittorrent`: with `/api/qbt`, or with no URL base, the client cannot sign in (checked on a throwaway instance). `docs/PROWLARR.md` does not mention the field. Present in beta.10.
+
+**Possible fix:** correct both translations and add the field to `docs/PROWLARR.md`. Text only.
+
+### Wording defects in the interface
+
+Seen while writing the user guide.
+
+Introduced in beta.11:
+
+- Job actions: when the server message is not one the interface knows, the error reads “Échec de l’action : Échec de l’action : (…)”, the label twice: `jobWords` (`lib/serverMessages/jobs.ts`) falls back to the label that `JobDetailsSheet.tsx` already prints.
+
+Already present in beta.10:
+
+- Destination list: the user name line reads “Utilisateur :: …” (“User:: …”), the colon being both in `labelUser` and in `DestinationRow.tsx`.
+- Notification channel dialog: “(optional)” is not translated (`NotifChannelModal.tsx`).
+- Settings, French: “Configurez votre link2nas instance.” (word order of `settingsDescPre` and `settingsDescPost`).
+- Accessibility, French: “Palette teinte chaud” instead of “Palette à teintes chaudes” (`themeDescColorblind`).
+- Accessibility: the Light theme is described as the default (`themeDescLight`), while a new account gets Auto.
+- Accessibility: the hint under the themes places the Account menu “at the top right” (`themeMenuHint`); on a computer it is at the bottom of the side menu.
+- New job: the field says it accepts “torrent URLs” (`magnetLinksHint`), but any `http(s)` address, including one ending with `.torrent`, is treated as a direct link (`detect_source_type`).
+
+### A super admin can lock everyone out of the administration
+
+`POST /api/v2/admin/users/<id>/disable` and the delete route refuse the caller’s own account, but `PATCH /api/v2/admin/users/<id>` accepts `is_super_admin: false` and `is_active: false` on it, and nothing keeps at least one active super admin. The Edit window of the Users section allows it. Checked on a throwaway instance; present in beta.10.
+
+**Possible fix:** refuse on one’s own account what the dedicated routes refuse, or any change that would leave no active super admin. Backend.
+
+### Real-Debrid `magnet_error` and `virus` leave a job “downloading”
+
+`map_provider_status` (`backend/services_v2/job_support/status_actions.py`) turns every status it does not know into `downloading`. `magnet_error` and `virus`, which are failures, are not in its list, so such a job would keep the “Downloading” status; only the provider status on the Technical tab shows the failure. Present in beta.10. Found by reading the code; not reproduced against the provider.
+
+**Possible fix:** map both to `failed`. This changes business behaviour and needs its own tests.
+
 ---
 
 ### PostgreSQL schema initialization lock / migration runner
