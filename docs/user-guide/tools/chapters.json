@@ -1,0 +1,32 @@
+{
+  "version": "v3.7.0-beta.11",
+  "parts": [
+    { "fr": "Découvrir", "en": "Discover", "chapters": ["01", "02", "03"] },
+    { "fr": "Utiliser au quotidien", "en": "Everyday use", "chapters": ["04", "05", "06", "07", "08", "09"] },
+    { "fr": "Intégrer", "en": "Integrations", "chapters": ["10", "11"] },
+    { "fr": "Compte", "en": "Your account", "chapters": ["12", "13"] },
+    { "fr": "Administrer", "en": "Administration", "chapters": ["14", "15", "16", "17", "18"] },
+    { "fr": "Aide", "en": "Help", "chapters": ["19"] }
+  ],
+  "chapters": {
+    "01": { "fr": ["01-presentation", "Présentation"], "en": ["01-overview", "Overview"] },
+    "02": { "fr": ["02-premier-demarrage", "Premier démarrage"], "en": ["02-first-run", "First run"] },
+    "03": { "fr": ["03-interface-themes-accessibilite", "Interface, thèmes et accessibilité"], "en": ["03-interface-themes-accessibility", "Interface, themes and accessibility"] },
+    "04": { "fr": ["04-fournisseurs-destinations", "Fournisseurs et destinations"], "en": ["04-providers-destinations", "Providers and destinations"] },
+    "05": { "fr": ["05-creer-des-jobs", "Accueil et création de jobs"], "en": ["05-creating-jobs", "Home and creating jobs"] },
+    "06": { "fr": ["06-mode-liens-uniquement", "Mode Liens uniquement"], "en": ["06-links-only-mode", "Links-only mode"] },
+    "07": { "fr": ["07-suivre-les-jobs", "Suivi des jobs"], "en": ["07-tracking-jobs", "Tracking jobs"] },
+    "08": { "fr": ["08-recherche-prowlarr", "Recherche Prowlarr"], "en": ["08-prowlarr-search", "Prowlarr search"] },
+    "09": { "fr": ["09-notifications", "Notifications"], "en": ["09-notifications", "Notifications"] },
+    "10": { "fr": ["10-cles-api", "Clés API"], "en": ["10-api-keys", "API keys"] },
+    "11": { "fr": ["11-integration-qbittorrent", "Intégration qBittorrent"], "en": ["11-qbittorrent-integration", "qBittorrent integration"] },
+    "12": { "fr": ["12-connexion", "Connexion"], "en": ["12-signing-in", "Signing in"] },
+    "13": { "fr": ["13-compte-et-espace", "Mon compte et mon espace"], "en": ["13-account-and-space", "My account and my space"] },
+    "14": { "fr": ["14-utilisateurs-et-permissions", "Utilisateurs et permissions"], "en": ["14-users-and-permissions", "Users and permissions"] },
+    "15": { "fr": ["15-reglages-instance", "Réglages de l'instance"], "en": ["15-instance-settings", "Instance settings"] },
+    "16": { "fr": ["16-sso-email-notifications", "SSO, proxy d'identité, e-mails et notifications"], "en": ["16-sso-email-notifications", "SSO, identity proxy, email and notifications"] },
+    "17": { "fr": ["17-annonces-etat-diagnostic", "Annonces, état du système et diagnostic"], "en": ["17-announcements-status-diagnostics", "Announcements, system status and diagnostics"] },
+    "18": { "fr": ["18-mono-multi-utilisateur", "Modes mono-utilisateur et multi-utilisateur"], "en": ["18-single-multi-user", "Single-user and multi-user modes"] },
+    "19": { "fr": ["19-depannage-faq-limites", "Dépannage, FAQ et limites connues"], "en": ["19-troubleshooting-faq-limits", "Troubleshooting, FAQ and known limitations"] }
+  }
+}

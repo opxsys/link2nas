@@ -2,6 +2,8 @@
 
 Link2NAS is a self-hosted job management application for debrid providers. It lets you submit magnets, `.torrent` files, or direct links, unrestrict them via RealDebrid or AllDebrid, and either retrieve the direct download links or automatically send the files to a destination — including local storage or a Synology NAS. Jobs, providers, and destinations are managed per user through a web interface.
 
+**User guide** (v3.7.0-beta.11): [English](docs/user-guide/en/README.md) · [Français](docs/user-guide/fr/README.md)
+
 ---
 
 ## Project status
@@ -153,6 +155,7 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the full security model, rate limit
 
 | File | Content |
 |---|---|
+| [docs/user-guide/](docs/user-guide/README.md) | User guide with screenshots, in English and French |
 | [docs/API.md](docs/API.md) | API reference — auth, scopes, all endpoints, curl examples |
 | [docs/INSTALL.md](docs/INSTALL.md) | Installation, workers, first setup, SQLite, PostgreSQL, Redis |
 | [docs/DOCKER.md](docs/DOCKER.md) | Docker Compose deployment guide (SQLite + PostgreSQL) |
