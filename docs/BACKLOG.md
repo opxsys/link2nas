@@ -6,6 +6,8 @@ These items are not required for the current stable release. They may be revisit
 
 ## V3 / Near-term
 
+The defects found while writing the user guide are kept here as candidates for a corrective v3.7.0-beta.12.
+
 ### Readable name for `.torrent` jobs that were not started
 
 A job created from a `.torrent` file takes its list name from the provider payload. Until the job has been started, there is no payload, so lists show the job identifier (`_display_name` in `backend/services_v2/job_support/list_fields.py`). The uploaded file name is not stored.
@@ -95,6 +97,7 @@ Seen while writing the user guide.
 
 Introduced in beta.11:
 
+- English: the menu calls the system page “System Status” (`navMaintenance`) while its title reads “System state” (`maintTitle`).
 - Job actions: when the server message is not one the interface knows, the error reads “Échec de l’action : Échec de l’action : (…)”, the label twice: `jobWords` (`lib/serverMessages/jobs.ts`) falls back to the label that `JobDetailsSheet.tsx` already prints.
 
 Already present in beta.10:
@@ -106,6 +109,16 @@ Already present in beta.10:
 - Accessibility: the Light theme is described as the default (`themeDescLight`), while a new account gets Auto.
 - Accessibility: the hint under the themes places the Account menu “at the top right” (`themeMenuHint`); on a computer it is at the bottom of the side menu.
 - New job: the field says it accepts “torrent URLs” (`magnetLinksHint`), but any `http(s)` address, including one ending with `.torrent`, is treated as a direct link (`detect_source_type`).
+
+### “Auto-unrestrict links” does not stop link generation
+
+Turning the setting off only stops the scheduler from retrying jobs left in `downloaded`. A refresh that finds the provider finished still calls `unrestrict_job` (`job_support/refresh.py`), so links are generated anyway, whether the refresh is automatic or manual. Present in beta.10.
+
+Possible fix: have the refresh honour the setting, or rename the setting after what it does.
+
+### `CLEANUP_ENABLED` is not documented
+
+`config.py` reads `CLEANUP_ENABLED` (default `true`), but neither `docs/CONFIGURATION.md` nor `.env.example` mentions it. The user guide (chapter 15) does.
 
 ### A super admin can lock everyone out of the administration
 

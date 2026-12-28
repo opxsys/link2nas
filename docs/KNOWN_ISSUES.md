@@ -7,6 +7,7 @@ Present in `v3.7.0-beta.10` and `v3.7.0-beta.11`. Details and possible fixes are
 - With `WEB_CONCURRENCY` above 1, adding a Prowlarr result can be refused as expired.
 - API clients that save a provider profile without `name` or `account_expires_at` reset them.
 - Password rules show only when a password is refused.
+- Turning off “Auto-unrestrict links” does not stop links from being prepared when a job is refreshed.
 - Notification events are written in English by the server.
 - Just after a job starts, its status reads “Started”, untranslated, for a few seconds.
 - In single-user mode, local storage cannot be allowed: only the Synology destination is available.
